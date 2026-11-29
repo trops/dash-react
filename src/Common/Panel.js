@@ -347,8 +347,9 @@ const PanelBody3 = ({
     width = "w-full",
     ...props
 }) => {
+    const themeContext = useContext(ThemeContext);
     try {
-        const { currentTheme } = useContext(ThemeContext);
+        const { currentTheme } = themeContext;
         const styles = getStylesForItem(themeObjects.PANEL_3, currentTheme, {
             ...props,
             direction: props.horizontal === true ? "row" : "col",

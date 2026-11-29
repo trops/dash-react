@@ -41,15 +41,10 @@ const NEVER_BASELINE = ["react-hooks/rules-of-hooks"];
 
 /**
  * Occurrences of NEVER_BASELINE rules that were already there when the rule
- * was added: allowed, but only at or below these counts. DASH-162 fixes these
- * two; then delete them (and their baseline entries) so the list is empty.
+ * was added: allowed, but only at or below these counts. Empty: DASH-162
+ * fixed the last two.
  */
-const GRANDFATHERED = {
-    "react-hooks/rules-of-hooks": {
-        "src/Common/Composites/ThemePreviewBanner.js": 1,
-        "src/Common/Panel.js": 1,
-    },
-};
+const GRANDFATHERED = {};
 
 /** ESLint results -> { "src/x.js": { "rule": n } }, sorted. */
 function countProblems(results, root = ROOT) {

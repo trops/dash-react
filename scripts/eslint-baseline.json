@@ -14,14 +14,8 @@
     "src/Common/Composites/ChatListHeader.test.js": {
         "react/no-unescaped-entities": 1
     },
-    "src/Common/Composites/ThemePreviewBanner.js": {
-        "react-hooks/rules-of-hooks": 1
-    },
     "src/Common/Input/SelectInput.js": {
         "react-hooks/exhaustive-deps": 2
-    },
-    "src/Common/Panel.js": {
-        "react-hooks/rules-of-hooks": 1
     },
     "src/Common/ResizeHandle.stories.js": {
         "react/no-unescaped-entities": 1
