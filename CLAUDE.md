@@ -357,6 +357,15 @@ Verify components render correctly with proper theming, interactive states, and 
   allowed; any new one fails. Fix it, or disable one line with a reason
   (`// eslint-disable-next-line <rule> -- <why>`). Never raise the baseline to pass. After fixing old
   problems, `npm run lint -- --update` lowers it.
+- **The baseline only goes down (DASH-189):** `npm run lint -- --update` refuses to write a count that
+  rose (or a new file/rule) and lists them. `--allow-raise` exists for a person who has decided to;
+  bots and the Code Factory never pass it. `ci.sh` also fails when the committed baseline has a count
+  above `origin/main`'s (`npm run lint -- --check-base origin/main`; GitHub CI fetches main first), so the
+  factory doesn't need its own baseline check: this repo's CI covers it.
+- **Never-baseline rules:** `NEVER_BASELINE` in `scripts/lint.js` (`react-hooks/rules-of-hooks`) fails on
+  any occurrence, whatever the baseline says. The occurrences that were already there are in
+  `GRANDFATHERED` and may only go down; DASH-162 fixes the last two (`Panel.js`, `ThemePreviewBanner.js`).
+  When you fix one, remove it from `GRANDFATHERED` and run `npm run lint -- --update`.
 - **Components:** PascalCase (`Panel.js`)
 - **Utilities:** camelCase (`colors.js`)
 - **Constants:** SCREAMING_SNAKE_CASE (`PANEL_HEADER`)
