@@ -116,8 +116,8 @@ step "Running Jest tests"
 npm test
 
 # 2c. The release script (DASH-48): resumable, worktree-safe git workflow.
-step "Testing the release script"
-node --test scripts/release.test.js scripts/release-staging-pin.test.js
+step "Testing the release scripts"
+node --test scripts/release.test.js scripts/release-staging-pin.test.js scripts/pickReleaseVersion.test.js
 
 # 3. Build with Rollup, then copy in the rest of the published files, the
 # same steps the release workflow runs before `npm publish`. dist/ isn't
