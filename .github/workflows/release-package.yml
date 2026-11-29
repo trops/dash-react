@@ -5,6 +5,11 @@ on:
         branches:
             - "main"
 
+# One publish at a time: two quick merges must not pick the same version.
+concurrency:
+    group: publish-npm
+    cancel-in-progress: false
+
 jobs:
     publish-npm:
         runs-on: ubuntu-latest
@@ -22,7 +27,36 @@ jobs:
                   registry-url: https://registry.npmjs.org/
             - run: npm install
             - run: npm run clean-dist && npm run roll && npm run copy
-            - run: npm publish --provenance --access public
+            # DASH-192: the version is picked here, at merge time, not in the
+            # PR (same as dash-core). A PR merged without ci:release (the Code
+            # Factory's, or one merged in GitHub) keeps main's version, which
+            # is already on npm. package.json's version is used if it's past
+            # everything on npm (ci:release bumped it); otherwise the next
+            # patch after npm's highest. The bump stays in this runner; main's
+            # package.json isn't changed (it's protected), and npm's provenance
+            # records which commit each version came from. npm can lag a few
+            # minutes behind a publish, so a clash with a version it doesn't
+            # list yet moves on to the next one (3 tries).
+            - name: Pick the version and publish
+              id: publish
+              shell: bash
+              run: |
+                  taken=()
+                  for try in 1 2 3; do
+                    VERSION="$(node scripts/pickReleaseVersion.js "${taken[@]}")"
+                    npm version "$VERSION" --no-git-tag-version --allow-same-version > /dev/null
+                    cp package.json dist/  # `npm run copy` put the old version there
+                    echo "Publishing @trops/dash-react@$VERSION (try $try)"
+                    if npm publish --provenance --access public 2>&1 | tee "$RUNNER_TEMP/publish.log"; then
+                      echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+                      echo "Published @trops/dash-react@$VERSION from ${GITHUB_SHA::8}" >> "$GITHUB_STEP_SUMMARY"
+                      exit 0
+                    fi
+                    grep -qiE "previously published|EPUBLISHCONFLICT|cannot publish over" "$RUNNER_TEMP/publish.log" || exit 1
+                    taken+=(--taken "$VERSION")
+                  done
+                  echo "Couldn't find a free version after 3 tries." >&2
+                  exit 1
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
             # DASH-48: tell dash-electron a new version is out, so its
@@ -35,7 +69,7 @@ jobs:
               env:
                   GH_TOKEN: ${{ secrets.DASH_BOT_TOKEN }}
               run: |
-                  VERSION="$(node -p "require('./package.json').version")"
+                  VERSION="${{ steps.publish.outputs.version }}"
                   gh api repos/trops/dash-electron/dispatches \
                       -f event_type=dash-react-published \
                       -f "client_payload[version]=$VERSION"
