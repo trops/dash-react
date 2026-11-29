@@ -60,6 +60,25 @@ describe.each([
     });
 });
 
+describe("Panel3.Body", () => {
+    test("renders its children with the dr-panel-body class", () => {
+        const { container } = renderWithTheme(
+            <Panel3.Body>content</Panel3.Body>
+        );
+        expect(container.querySelector(".dr-panel-body")).toBeInTheDocument();
+        expect(container).toHaveTextContent("content");
+    });
+
+    test("renders null without throwing when the theme context is empty", () => {
+        const { container } = render(
+            <ThemeContext.Provider value={null}>
+                <Panel3.Body>content</Panel3.Body>
+            </ThemeContext.Provider>
+        );
+        expect(container).toBeEmptyDOMElement();
+    });
+});
+
 describe("PanelHeader / PanelFooter rounded override", () => {
     test("PanelHeader honors rounded='' for flush headers", () => {
         const { container } = renderWithTheme(

@@ -24,13 +24,17 @@ const ThemePreviewBanner = ({
     className = "",
 }) => {
     const { currentTheme } = useContext(ThemeContext);
-    const { isPreview, showPreview, togglePreview, clearPreview } =
-        useThemePreview();
+    const {
+        isPreview,
+        showPreview,
+        previewTheme,
+        togglePreview,
+        clearPreview,
+    } = useThemePreview();
 
     if (!isPreview && showPreview) return null;
 
     // Only show when there's a preview theme loaded (even if toggled off)
-    const { previewTheme } = useThemePreview();
     if (!previewTheme) return null;
 
     const buttonStyles = getStylesForItem(themeObjects.BUTTON, currentTheme, {
