@@ -98,6 +98,18 @@ step "Running ESLint (new problems only)"
 npm run lint
 node --test scripts/lint.test.js
 
+# 2a1. The baseline only goes down (DASH-189): fail if the committed
+# scripts/eslint-baseline.json has a count above the base branch's. GitHub's
+# checkout is shallow and has no origin/main, so fetch it; locally the fetch
+# is best effort (offline uses the origin/main you have).
+step "Checking the ESLint baseline didn't rise vs origin/main"
+if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
+    git fetch --no-tags --depth=1 origin "+refs/heads/main:refs/remotes/origin/main"
+else
+    git fetch --no-tags --quiet origin main 2>/dev/null || echo "(couldn't fetch origin/main: using the local copy)"
+fi
+node scripts/lint.js --check-base origin/main
+
 # 2b. Unit tests (DASH-155: `npm test` now runs jest, so dash-check's
 # node.testsPass and plain `npm test` see the real suite).
 step "Running Jest tests"
@@ -173,6 +185,7 @@ Version: {{VERSION}}
 ## Validation
 - Prettier check: passed
 - ESLint (vs baseline): passed
+- ESLint baseline not raised vs main: passed
 - Jest tests: passed
 - Rollup build: passed
 - Output verification: passed
