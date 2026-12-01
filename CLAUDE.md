@@ -370,13 +370,16 @@ Verify components render correctly with proper theming, interactive states, and 
   `http-server` (no dev server), then axe on every story in both the dark and the light frame
   (`.storybook/test-runner.js`). It fails on text contrast below WCAG AA (`color-contrast`), missing names on
   buttons and inputs (`button-name`, `input-button-name`, `label`, `select-name`) and `heading-order`. Failures
-  that were already there are in `scripts/a11y-baseline.json` (a count per story, mode and rule; a story that
-  fails to render is `no-result`). Any new one fails. Fix it; never raise the baseline. After fixing old ones,
+  that were already there are in `scripts/a11y-baseline.json` (a count per story, mode and rule). Any new one
+  fails. A story that throws on render fails the check too (DASH-219), named with its error, from the smoke
+  tests' report (`__a11y__/report.json`); there is no known-broken list, and the Algolia stories render offline
+  through `MockAlgolia` (`src/Mock`). Fix it; never raise the baseline. After fixing old ones,
   run `npm run check:a11y`, then `npm run a11y -- --update` to lower it. The baseline only goes down, like the
   ESLint one: `--update` refuses a rise, `ci.sh` fails when it rose vs `origin/main`, and **`--allow-raise` is
   for a person, never for a bot or the Code Factory.** The browser comes from `npm run install:browser` (once).
   `src/A11yFixtures/ContrastFixture.stories.js` is dark text on a dark surface and must fail:
-  `npm run check:a11y:fixture` exits 1 and `ci.sh` requires it, so the check can't quietly stop working. Fixture
+  `npm run check:a11y:fixture` exits 1 and `ci.sh` requires it (as it does `BrokenFixture.stories.js`, which
+  throws on render), so the check can't quietly stop working. Fixture
   stories (ids `a11y-fixtures-…`) are never baselined. Results are written to `__a11y__/` (not tracked).
 - **Components:** PascalCase (`Panel.js`)
 - **Utilities:** camelCase (`colors.js`)

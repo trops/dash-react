@@ -43,8 +43,8 @@
         "build:gallery": "node scripts/build-gallery.js",
         "a11y": "node scripts/a11y.js",
         "install:browser": "playwright install chromium",
-        "check:a11y": "rm -rf __a11y__ && NODE_OPTIONS=--max-old-space-size=6144 storybook build -o storybook-static --quiet && (http-server storybook-static -a 127.0.0.1 -p 6117 -s & SERVER=$!; wait-on -t 60000 http-get://127.0.0.1:6117/index.json && test-storybook --url http://127.0.0.1:6117 --browsers chromium; kill $SERVER; npm run --silent a11y)",
-        "check:a11y:fixture": "rm -rf __a11y__ && (test -f storybook-static/index.json || NODE_OPTIONS=--max-old-space-size=6144 storybook build -o storybook-static --quiet) && (http-server storybook-static -a 127.0.0.1 -p 6118 -s & SERVER=$!; wait-on -t 60000 http-get://127.0.0.1:6118/index.json && test-storybook src/A11yFixtures --url http://127.0.0.1:6118 --browsers chromium; kill $SERVER; npm run --silent a11y -- --fixture)"
+        "check:a11y": "rm -rf __a11y__ && NODE_OPTIONS=--max-old-space-size=6144 storybook build -o storybook-static --quiet && (http-server storybook-static -a 127.0.0.1 -p 6117 -s & SERVER=$!; wait-on -t 60000 http-get://127.0.0.1:6117/index.json && test-storybook --url http://127.0.0.1:6117 --browsers chromium --json --outputFile __a11y__/report.json; kill $SERVER; npm run --silent a11y)",
+        "check:a11y:fixture": "rm -rf __a11y__ && (test -f storybook-static/index.json || NODE_OPTIONS=--max-old-space-size=6144 storybook build -o storybook-static --quiet) && (http-server storybook-static -a 127.0.0.1 -p 6118 -s & SERVER=$!; wait-on -t 60000 http-get://127.0.0.1:6118/index.json && test-storybook --url http://127.0.0.1:6118 --browsers chromium --json --outputFile __a11y__/report.json src/A11yFixtures; kill $SERVER; npm run --silent a11y -- --fixture)"
     },
     "keywords": [
         "Dash"
