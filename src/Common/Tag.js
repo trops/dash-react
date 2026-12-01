@@ -31,7 +31,7 @@ const Tag = ({
         <span
             id={uuid}
             onClick={onClick}
-            className={`flex flex-row w-fit ${stylesCalculated} ${padding} whitespace-nowrap items-center justify-center transition-colors duration-150`}
+            className={`dr-tag dr-v1 flex flex-row w-fit ${stylesCalculated} ${padding} whitespace-nowrap items-center justify-center transition-colors duration-150`}
         >
             {children !== undefined ? children : text}
         </span>
@@ -69,7 +69,7 @@ const Tag2 = ({
         <span
             id={uuid}
             onClick={onClick}
-            className={`flex flex-row w-fit ${stylesCalculated} ${padding} whitespace-nowrap items-center justify-center transition-colors duration-150`}
+            className={`dr-tag dr-v2 flex flex-row w-fit ${stylesCalculated} ${padding} whitespace-nowrap items-center justify-center transition-colors duration-150`}
         >
             {children !== undefined ? children : text}
         </span>
@@ -101,7 +101,7 @@ const Tag3 = ({
         <span
             id={uuid}
             onClick={onClick}
-            className={`flex flex-row w-fit ${stylesCalculated} ${padding} whitespace-nowrap items-center justify-center transition-colors duration-150`}
+            className={`dr-tag dr-v3 flex flex-row w-fit ${stylesCalculated} ${padding} whitespace-nowrap items-center justify-center transition-colors duration-150`}
         >
             {children !== undefined ? children : text}
         </span>

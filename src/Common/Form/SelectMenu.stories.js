@@ -29,4 +29,5 @@ Value.args = {
     //👇 The args you need here will depend on your component
     selectedValue: "3",
     name: "my-select-menu",
+    ariaLabel: "Pick a number",
 };

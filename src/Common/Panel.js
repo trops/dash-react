@@ -9,6 +9,7 @@ import { LayoutContainer } from "@dash/Layout";
 
 const PanelHeader = ({
     children,
+    titleSize = "sm", // sm 14 · md 16 · lg 20 (DASH-196); never set by the variant
     border = false,
     className = "",
     padding = true,
@@ -28,6 +29,7 @@ const PanelHeader = ({
     return (
         <div
             id={id}
+            data-title-size={titleSize}
             className={`dr-panel-header flex ${direction === "horizontal" ? "flex-row" : "flex-col"} ${rounded} ${
                 border === true ? "border-b" : ""
             } justify-between items-center ${
@@ -160,6 +162,7 @@ Panel.Footer = PanelFooter;
 
 const PanelHeader2 = ({
     children,
+    titleSize = "sm", // sm 14 · md 16 · lg 20 (DASH-196); never set by the variant
     border = false,
     className = "",
     padding = true,
@@ -176,7 +179,8 @@ const PanelHeader2 = ({
     });
     return (
         <div
-            className={`dr-panel-header flex ${direction === "horizontal" ? "flex-row" : "flex-col"} ${rounded} ${
+            data-title-size={titleSize}
+            className={`dr-panel-header dr-v2 flex ${direction === "horizontal" ? "flex-row" : "flex-col"} ${rounded} ${
                 border === true ? "border-b" : ""
             } justify-between items-center ${
                 padding === true ? defaultPadding : "p-0"
@@ -211,7 +215,7 @@ const PanelBody2 = ({
     return (
         <LayoutContainer
             {...props}
-            className={`dr-panel-body ${className} ${styles.string} ${
+            className={`dr-panel-body dr-v2 ${className} ${styles.string} ${
                 padding === true ? defaultPadding : "p-0"
             }`}
             scrollable={scrollable}
@@ -242,7 +246,7 @@ const PanelFooter2 = ({
     });
     return (
         <div
-            className={`dr-panel-footer flex flex-row ${rounded} justify-between items-center ${className} ${
+            className={`dr-panel-footer dr-v2 flex flex-row ${rounded} justify-between items-center ${className} ${
                 styles.string
             } ${padding === true ? defaultPadding : "p-0"}`}
         >
@@ -280,7 +284,7 @@ const Panel2 = ({
     return (
         <LayoutContainer
             direction={horizontal === true ? "row" : "col"}
-            className={`dr-panel ${className} ${
+            className={`dr-panel dr-v2 ${className} ${
                 styles.string
             } ${height} ${width} ${rounded} ${border === true ? "border" : ""} ${
                 padding === true ? defaultPadding : "p-0"
@@ -307,6 +311,7 @@ Panel2.Footer = PanelFooter2;
 
 const PanelHeader3 = ({
     children,
+    titleSize = "sm", // sm 14 · md 16 · lg 20 (DASH-196); never set by the variant
     border = false,
     className = "",
     padding = true,
@@ -324,7 +329,8 @@ const PanelHeader3 = ({
 
     return (
         <div
-            className={`dr-panel-header flex ${direction === "horizontal" ? "flex-row" : "flex-col"} ${rounded} ${
+            data-title-size={titleSize}
+            className={`dr-panel-header dr-v3 flex ${direction === "horizontal" ? "flex-row" : "flex-col"} ${rounded} ${
                 border === true ? "border-b" : ""
             } justify-between items-center ${
                 padding === true ? defaultPadding : "p-0"
@@ -362,7 +368,7 @@ const PanelBody3 = ({
         return (
             <LayoutContainer
                 {...props}
-                className={`dr-panel-body ${className} ${styles.string} ${
+                className={`dr-panel-body dr-v3 ${className} ${styles.string} ${
                     padding === true ? defaultPadding : "p-0"
                 }`}
                 scrollable={scrollable}
@@ -396,7 +402,7 @@ const PanelFooter3 = ({
     });
     return (
         <div
-            className={`dr-panel-footer flex flex-row ${rounded} justify-between items-center ${
+            className={`dr-panel-footer dr-v3 flex flex-row ${rounded} justify-between items-center ${
                 padding === true ? defaultPadding : "p-0"
             } ${className} ${styles.string}`}
         >
@@ -434,7 +440,7 @@ const Panel3 = ({
     return (
         <LayoutContainer
             direction={horizontal === true ? "row" : "col"}
-            className={`dr-panel ${className} ${
+            className={`dr-panel dr-v3 ${className} ${
                 styles.string
             } ${height} ${width} ${rounded} ${border === true ? "border" : ""} ${
                 padding === true ? defaultPadding : "p-0"

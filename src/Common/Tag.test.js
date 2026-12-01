@@ -70,3 +70,17 @@ describe.each([
         expect(container.firstChild.className).toMatch(/rounded-full/);
     });
 });
+
+// DASH-196: Tag = neutral, Tag2 = outlined, Tag3 = accent tint, by hook.
+describe.each([
+    [Tag, "dr-v1"],
+    [Tag2, "dr-v2"],
+    [Tag3, "dr-v3"],
+])("variant hook (%#)", (Component, hook) => {
+    test(`carries dr-tag and ${hook}`, () => {
+        const { container } = renderWithTheme(<Component text="hi" />);
+        expect(container.firstChild.className).toMatch(
+            new RegExp(`(^| )dr-tag ${hook}( |$)`)
+        );
+    });
+});

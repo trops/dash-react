@@ -1,5 +1,6 @@
 import React from "react";
 import { AlertBanner } from "./AlertBanner";
+import { Button, Button2 } from "./Button";
 
 export default {
     title: "Common/AlertBanner",
@@ -117,12 +118,8 @@ WithCustomContent.args = {
         <div className="mt-2">
             <p className="mb-2">A new version of the dashboard is available.</p>
             <div className="flex gap-2">
-                <button className="px-3 py-1 bg-blue-600 text-white rounded text-sm font-medium hover:bg-blue-700">
-                    Update Now
-                </button>
-                <button className="px-3 py-1 border border-blue-600 text-blue-600 rounded text-sm font-medium hover:bg-blue-50">
-                    Later
-                </button>
+                <Button title="Update Now" />
+                <Button2 title="Later" />
             </div>
         </div>
     ),

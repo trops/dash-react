@@ -61,7 +61,7 @@ const MenuItem = ({
         <div
             id={uuid}
             {...menuItemProps(onClick)}
-            className={`flex flex-row ${styles.string} ${
+            className={`dr-menu-item dr-v1 flex flex-row ${styles.string} ${
                 border === true && "border-4"
             } ${padding} ${rounded} items-center space-x-2 text-sm transition-colors duration-150 focus-visible:outline-none ${className}`}
         >
@@ -115,7 +115,7 @@ const MenuItem2 = ({
         <div
             id={uuid}
             {...menuItemProps(onClick)}
-            className={`flex flex-row ${baseStyles} ${
+            className={`dr-menu-item dr-v2 flex flex-row ${baseStyles} ${
                 className !== "" ? className : baseTextStyles
             } ${styles.string} transition-colors duration-150`}
         >
@@ -171,7 +171,7 @@ const MenuItem3 = ({
         <div
             id={uuid}
             {...menuItemProps(onClick)}
-            className={`flex flex-row ${baseStyles} ${
+            className={`dr-menu-item dr-v3 flex flex-row ${baseStyles} ${
                 className !== "" ? className : baseTextStyles
             } ${styles.string} transition-colors duration-150`}
         >

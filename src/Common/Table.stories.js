@@ -88,12 +88,12 @@ const TemplateWithCustomRender = (args) => {
         {
             key: "status",
             label: "Status",
-            render: (value) => (
-                <Tag
-                    text={value}
-                    className={value === "Active" ? "" : "opacity-50"}
-                />
-            ),
+            render: (value) =>
+                value === "Active" ? (
+                    <Tag text={value} />
+                ) : (
+                    <Tag2 text={value} />
+                ),
         },
     ];
 
@@ -274,18 +274,6 @@ export const AllVariants = () => (
                     data={simpleData}
                     bordered={true}
                 />
-                <div className="text-sm text-gray-600 mt-2 font-mono">
-                    Padding: Uses paddingClass variable
-                    <br />
-                    Structure: w-full, overflow-x-auto
-                    <br />
-                    Borders: border-b on rows
-                    <br />
-                    <span className="text-amber-600">
-                        ⚠️ Note: Variants may differ only in theme colors and
-                        padding size - check implementation
-                    </span>
-                </div>
             </div>
             <div className="border-b pb-6">
                 <h3 className="text-lg font-semibold mb-4">
@@ -296,17 +284,6 @@ export const AllVariants = () => (
                     data={simpleData}
                     bordered={true}
                 />
-                <div className="text-sm text-gray-600 mt-2 font-mono">
-                    Padding: Uses paddingClass variable
-                    <br />
-                    Structure: w-full, overflow-x-auto
-                    <br />
-                    Borders: border-b on rows
-                    <br />
-                    <span className="text-amber-600">
-                        ⚠️ Note: Check if padding differs from primary
-                    </span>
-                </div>
             </div>
             <div className="pb-6">
                 <h3 className="text-lg font-semibold mb-4">
@@ -317,18 +294,6 @@ export const AllVariants = () => (
                     data={simpleData}
                     bordered={true}
                 />
-                <div className="text-sm text-gray-600 mt-2 font-mono">
-                    Padding: Uses paddingClass variable
-                    <br />
-                    Structure: w-full, overflow-x-auto
-                    <br />
-                    Borders: border-b on rows
-                    <br />
-                    <span className="text-amber-600">
-                        ⚠️ Note: Check if padding differs from primary and
-                        secondary
-                    </span>
-                </div>
             </div>
         </div>
     </MockWrapper>

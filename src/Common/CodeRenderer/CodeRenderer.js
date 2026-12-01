@@ -35,7 +35,7 @@ export const CodeRenderer = ({ template, data, Component = "div" }) => {
                 <Component
                     dangerouslySetInnerHTML={{
                         __html: sanitizeTemplate(
-                            '<div className="text-red-600 font-bold">Something is wonky...</div>',
+                            '<div className="dr-error-text text-red-600 font-bold">Something is wonky...</div>',
                             {}
                         ),
                     }}

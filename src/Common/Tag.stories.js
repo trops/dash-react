@@ -83,18 +83,6 @@ export const AllVariants = () => (
                     Tag (Primary Variant)
                 </h3>
                 <Tag text="Primary Tag" />
-                <div
-                    className="text-sm mt-2 font-mono"
-                    style={{ color: "var(--text-2)" }}
-                >
-                    Text size: text-sm (default)
-                    <br />
-                    Padding: px-3 py-1.5
-                    <br />
-                    Font: font-medium
-                    <br />
-                    Rounded: rounded
-                </div>
             </div>
             <div className="border-b pb-6">
                 <h3
@@ -104,18 +92,6 @@ export const AllVariants = () => (
                     Tag2 (Secondary Variant)
                 </h3>
                 <Tag2 text="Secondary Tag" />
-                <div
-                    className="text-sm mt-2 font-mono"
-                    style={{ color: "var(--text-2)" }}
-                >
-                    Text size: text-xs (default)
-                    <br />
-                    Padding: px-2 py-1
-                    <br />
-                    Font: font-medium
-                    <br />
-                    Rounded: rounded
-                </div>
             </div>
             <div className="pb-6">
                 <h3
@@ -125,18 +101,6 @@ export const AllVariants = () => (
                     Tag3 (Tertiary Variant)
                 </h3>
                 <Tag3 text="Tertiary Tag" />
-                <div
-                    className="text-sm mt-2 font-mono"
-                    style={{ color: "var(--text-2)" }}
-                >
-                    Text size: text-xs (default)
-                    <br />
-                    Padding: px-1.5 py-0.5
-                    <br />
-                    Font: font-normal
-                    <br />
-                    Rounded: rounded
-                </div>
             </div>
         </div>
     </MockWrapper>

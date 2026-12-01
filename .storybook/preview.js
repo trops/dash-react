@@ -14,7 +14,7 @@ const ThemeFrame = ({ theme, mode, children }) => (
         data-mode={mode}
         data-testid={`frame-${mode}`}
         style={{
-            ...theme.cssVars,
+            ...(theme.cssVarsByMode?.[mode] || theme.cssVars),
             flex: "1 1 0",
             minWidth: 0,
             padding: "20px",

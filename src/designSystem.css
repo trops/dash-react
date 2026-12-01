@@ -86,6 +86,26 @@
         "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono",
         Menlo, monospace;
 
+    /* Type scale (DASH-196): six sizes, three weights. Titles of panels and
+       cards are --fs-14/600; body and rows --fs-13; labels and meta --fs-12. */
+    --fs-12: 12px;
+    --fs-13: 13px;
+    --fs-14: 14px;
+    --fs-16: 16px;
+    --fs-20: 20px;
+    --fs-24: 24px;
+    --fw-regular: 400;
+    --fw-medium: 500;
+    --fw-semibold: 600;
+
+    /* Spacing scale (DASH-196): a 4px base. */
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-6: 24px;
+    --sp-8: 32px;
+
     /* Atmosphere — tight gradient-mesh from the two accents (subtle, cornered) */
     --mesh:
         radial-gradient(
@@ -783,7 +803,10 @@
    roles (light-mode theme shades read as faint links otherwise). Text given
    its own colour keeps it. */
 [data-design="aurora"] .dr-paragraph {
-    color: var(--text-2);
+    /* !important (DASH-196): the theme's variant colours (PARAGRAPH_2/3 →
+       blue, indigo) are generated with !important. dr-paragraph is only
+       emitted when the caller gave no colour of its own. */
+    color: var(--text-2) !important;
 }
 [data-design="aurora"] .dr-caption-text {
     color: var(--text-3);
@@ -901,4 +924,254 @@
     :root .animate-ping {
         animation: none !important;
     }
+}
+
+/* ============================================================================
+   DASH-196 — design pass on the defaults: neutral surfaces, one accent,
+   quieter tags and badges, one type scale. Variants (…2, …3) change how much
+   a container stands out (shadow, border, padding), never its colour. The
+   theme's secondary/tertiary class colours are overridden here so they don't
+   paint panels, tables and tags.
+   ============================================================================ */
+
+/* ---- Panel variants --------------------------------------------------------
+   Header, body and footer sit on the panel's own surface (no colour bands).
+   2 = flatter (no shadow). 3 = no frame at all, sits on what's behind it. */
+[data-design="aurora"] .dr-panel-header,
+[data-design="aurora"] .dr-panel-body,
+[data-design="aurora"] .dr-panel-footer {
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--text) !important;
+}
+[data-design="aurora"] .dr-panel-footer {
+    color: var(--text-2) !important;
+    font-size: var(--fs-13) !important;
+}
+[data-design="aurora"] .dr-panel.dr-v2 {
+    background: var(--solid) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-radius: var(--r-md) !important;
+}
+[data-design="aurora"] .dr-panel.dr-v3 {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-radius: var(--r-md) !important;
+}
+[data-design="aurora"] .dr-panel.dr-v3 .dr-panel-header.dr-v3 {
+    border-bottom-color: var(--hairline) !important;
+}
+
+/* ---- Titles inside panels and cards ----------------------------------------
+   One default title size: a heading in a panel header or a card is its title
+   (14/600); a heading inside a panel's body is a section heading (16/600).
+   Page-level headings outside panels keep their own sizes. */
+[data-design="aurora"] .dr-panel-title,
+[data-design="aurora"] .dr-panel-header .dr-heading,
+[data-design="aurora"] .dr-panel-header h1,
+[data-design="aurora"] .dr-panel-header h2,
+[data-design="aurora"] .dr-panel-header h3 {
+    font-size: var(--fs-14) !important;
+    font-weight: var(--fw-semibold) !important;
+    line-height: 1.4 !important;
+    letter-spacing: -0.005em !important;
+    color: var(--text) !important;
+    padding: 0 !important;
+}
+[data-design="aurora"] .dr-card .dr-heading,
+[data-design="aurora"] .dr-card h1,
+[data-design="aurora"] .dr-card h2 {
+    font-size: var(--fs-14) !important;
+    font-weight: var(--fw-semibold) !important;
+    line-height: 1.4 !important;
+    letter-spacing: -0.005em !important;
+}
+[data-design="aurora"] .dr-panel-body .dr-heading {
+    font-size: var(--fs-16) !important;
+    font-weight: var(--fw-semibold) !important;
+    line-height: 1.4 !important;
+    letter-spacing: -0.005em !important;
+}
+
+/* A bigger title is a choice, not a variant: titleSize on the panel header
+   or card. sm (14) is the default for widgets; md (16) a featured panel or a
+   page section; lg (20) a panel that is the whole page. */
+[data-design="aurora"] [data-title-size="md"].dr-panel-header .dr-panel-title,
+[data-design="aurora"] [data-title-size="md"].dr-panel-header .dr-heading,
+[data-design="aurora"] [data-title-size="md"].dr-panel-header h1,
+[data-design="aurora"] [data-title-size="md"].dr-panel-header h2,
+[data-design="aurora"] [data-title-size="md"].dr-panel-header h3,
+[data-design="aurora"] [data-title-size="md"].dr-card .dr-heading,
+[data-design="aurora"] [data-title-size="md"].dr-card h1,
+[data-design="aurora"] [data-title-size="md"].dr-card h2 {
+    font-size: var(--fs-16) !important;
+}
+[data-design="aurora"] [data-title-size="lg"].dr-panel-header .dr-panel-title,
+[data-design="aurora"] [data-title-size="lg"].dr-panel-header .dr-heading,
+[data-design="aurora"] [data-title-size="lg"].dr-panel-header h1,
+[data-design="aurora"] [data-title-size="lg"].dr-panel-header h2,
+[data-design="aurora"] [data-title-size="lg"].dr-panel-header h3,
+[data-design="aurora"] [data-title-size="lg"].dr-card .dr-heading,
+[data-design="aurora"] [data-title-size="lg"].dr-card h1,
+[data-design="aurora"] [data-title-size="lg"].dr-card h2 {
+    font-size: var(--fs-20) !important;
+    letter-spacing: -0.01em !important;
+}
+
+/* ---- Card variants ---------------------------------------------------------
+   Same surface; 2 drops the shadow, 3 drops shadow and frame. Text from the
+   design tokens, never the theme's secondary/tertiary colours. */
+[data-design="aurora"] .dr-card {
+    color: var(--text) !important;
+}
+[data-design="aurora"] .dr-card.dr-v2 {
+    box-shadow: none !important;
+    border-radius: var(--r-md) !important;
+}
+[data-design="aurora"] .dr-card.dr-v3 {
+    box-shadow: none !important;
+    background: var(--raised-2) !important;
+    border-color: transparent !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-radius: var(--r-md) !important;
+}
+[data-design="aurora"] .dr-card hr,
+[data-design="aurora"] .dr-panel hr {
+    border-color: var(--hairline) !important;
+}
+
+/* ---- Tags: quiet chips ------------------------------------------------------
+   Tag = neutral fill, Tag2 = outlined, Tag3 = accent tint (a selected/filter
+   chip). 12px, medium. Never a saturated block. */
+[data-design="aurora"] .dr-tag {
+    font-size: var(--fs-12) !important;
+    font-weight: var(--fw-medium) !important;
+    line-height: 1.5 !important;
+    padding: 1px 8px !important;
+    border-radius: 6px !important;
+    border: 1px solid transparent !important;
+    color: var(--text-2) !important;
+}
+[data-design="aurora"] .dr-tag.dr-v1 {
+    background: color-mix(in srgb, var(--text) 8%, transparent) !important;
+}
+[data-design="aurora"] .dr-tag.dr-v2 {
+    background: transparent !important;
+    border-color: var(--hairline-strong) !important;
+}
+[data-design="aurora"] .dr-tag.dr-v3 {
+    background: var(--accent-soft) !important;
+    border-color: color-mix(in srgb, var(--accent) 30%, transparent) !important;
+    color: var(--text) !important;
+}
+
+/* ---- Tables -----------------------------------------------------------------
+   Neutral in every variant: a quiet header row (12px, muted), hairline rows,
+   primary text. Variants differ in density only (set by the component). */
+[data-design="aurora"] .dr-table table {
+    border-color: var(--hairline) !important;
+    color: var(--text) !important;
+}
+[data-design="aurora"] .dr-table thead {
+    background: transparent !important;
+    border-color: var(--hairline-strong) !important;
+}
+[data-design="aurora"] .dr-table thead tr {
+    border-color: var(--hairline-strong) !important;
+}
+[data-design="aurora"] .dr-table th {
+    font-size: var(--fs-12) !important;
+    font-weight: var(--fw-medium) !important;
+    color: var(--text-3) !important;
+}
+[data-design="aurora"] .dr-table td {
+    color: var(--text) !important;
+}
+[data-design="aurora"] .dr-table tbody tr {
+    border-color: var(--hairline) !important;
+}
+[data-design="aurora"] .dr-table tbody tr:hover {
+    background: color-mix(in srgb, var(--text) 3%, transparent) !important;
+}
+
+/* ---- Tabs content: body text, not the theme's accent colour ---------------- */
+[data-design="aurora"] .dr-tabs-content {
+    color: var(--text-2) !important;
+}
+
+/* ---- Stat card: an opaque surface, so it separates in light mode ------------ */
+[data-design="aurora"] .dr-stat {
+    background: var(--solid) !important;
+    border-color: var(--hairline) !important;
+    border-radius: var(--r-md) !important;
+}
+
+/* ---- Data list (label / value rows) ---------------------------------------- */
+[data-design="aurora"] .dr-datalist-label {
+    color: var(--text-3) !important;
+}
+
+/* ---- Default border colour --------------------------------------------------
+   Tailwind's preflight gives every border a fixed light grey, which shows as a
+   bright line on dark surfaces (dividers in cards, list separators). Under
+   Aurora a border with no colour of its own is a hairline in both modes. Not
+   !important: an explicit border-colour class still wins. */
+[data-design="aurora"] *,
+[data-design="aurora"] ::before,
+[data-design="aurora"] ::after {
+    border-color: var(--hairline-strong);
+}
+
+/* ---- Menu items, icon buttons, alerts and toasts: variants (DASH-196) -------
+   Same rule as panels: 2 and 3 change emphasis, never paint the theme's
+   secondary/tertiary colour (blue text on blue fill read at ~2.8:1). */
+[data-design="aurora"] .dr-menu-item.dr-v2,
+[data-design="aurora"] .dr-menu-item.dr-v3 {
+    background: transparent !important;
+    color: var(--text) !important;
+}
+[data-design="aurora"] .dr-menu-item.dr-v2:hover,
+[data-design="aurora"] .dr-menu-item.dr-v3:hover {
+    background: color-mix(in srgb, var(--text) 6%, transparent) !important;
+}
+[data-design="aurora"] .dr-btn-icon.dr-v2 {
+    background: var(--raised) !important;
+    border-color: var(--hairline-strong) !important;
+    color: var(--text) !important;
+}
+[data-design="aurora"] .dr-btn-icon.dr-v3 {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: var(--text-2) !important;
+}
+[data-design="aurora"] .dr-alert.dr-v2,
+[data-design="aurora"] .dr-alert.dr-v3 {
+    background: var(--accent-soft) !important;
+    border-color: var(--hairline-strong) !important;
+    border-left-color: var(--accent) !important;
+    color: var(--text) !important;
+}
+
+/* ---- Choice and filter chips ------------------------------------------------
+   Text from the tokens: the theme's neutral-light shade is a light grey in
+   both modes, unreadable on a light surface. */
+[data-design="aurora"] .dr-choice-menu,
+[data-design="aurora"] .dr-choice-menu-panel,
+[data-design="aurora"] .dr-filter-menu-panel,
+[data-design="aurora"] .dr-filter-menu.dr-filter-menu-active {
+    color: var(--text) !important;
+}
+[data-design="aurora"] .dr-filter-menu {
+    color: var(--text-2) !important;
+}
+
+/* ---- Error text (CodeRenderer's fallback) ---------------------------------- */
+[data-design="aurora"] .dr-error-text {
+    color: var(--red) !important;
 }
