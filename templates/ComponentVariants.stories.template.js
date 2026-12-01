@@ -62,21 +62,6 @@ export const AllVariants = () => (
                     This is the primary variant with the largest size and
                     boldest styling.
                 </ComponentName>
-                <div className="text-sm text-gray-600 mt-2 font-mono">
-                    Text size: text-lg
-                    <br />
-                    Padding: p-6
-                    <br />
-                    Font: font-bold
-                    <br />
-                    Rounded: rounded-lg
-                    <br />
-                    Shadow: shadow-md
-                    <br />
-                    <span className="text-green-600">
-                        ✅ GOOD: Largest variant with clear hierarchy
-                    </span>
-                </div>
             </div>
             <div className="border-b pb-6">
                 <h3 className="text-lg font-semibold mb-4">
@@ -86,21 +71,6 @@ export const AllVariants = () => (
                     This is the secondary variant with medium size and moderate
                     styling.
                 </ComponentName2>
-                <div className="text-sm text-gray-600 mt-2 font-mono">
-                    Text size: text-base
-                    <br />
-                    Padding: p-4
-                    <br />
-                    Font: font-medium
-                    <br />
-                    Rounded: rounded-md
-                    <br />
-                    Shadow: shadow
-                    <br />
-                    <span className="text-green-600">
-                        ✅ GOOD: Medium variant, smaller than primary
-                    </span>
-                </div>
             </div>
             <div className="pb-6">
                 <h3 className="text-lg font-semibold mb-4">
@@ -110,21 +80,6 @@ export const AllVariants = () => (
                     This is the tertiary variant with the smallest size and
                     lightest styling.
                 </ComponentName3>
-                <div className="text-sm text-gray-600 mt-2 font-mono">
-                    Text size: text-sm
-                    <br />
-                    Padding: p-2
-                    <br />
-                    Font: font-normal
-                    <br />
-                    Rounded: rounded
-                    <br />
-                    Shadow: shadow-sm
-                    <br />
-                    <span className="text-green-600">
-                        ✅ GOOD: Smallest variant, clear hierarchy
-                    </span>
-                </div>
             </div>
         </div>
     </MockWrapper>

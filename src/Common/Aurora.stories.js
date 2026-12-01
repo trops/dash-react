@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Button, Button2, Button3 } from "./Button";
 import { Card } from "./Card";
 import { Panel } from "./Panel";
@@ -9,49 +9,36 @@ import "../tailwind.css";
 /**
  * Aurora design system showcase.
  *
- * The `.dr-*` treatment is gated behind `[data-design="aurora"]`, so this story
- * wraps everything in a container carrying that attribute (in the app,
- * dash-electron sets it on <html>). A mode toggle sets `data-mode` to preview
- * light/dark — surfaces flip, accents stay theme-driven.
+ * The `.dr-*` treatment is gated behind `[data-design="aurora"]`. The
+ * Storybook preview decorator (.storybook/preview.js) sets that attribute and
+ * the mode on a frame per mode, so every story shows dark and light side by
+ * side.
  */
 export default {
     title: "Design System/Aurora",
 };
 
-const Stage = ({ children }) => {
-    const [mode, setMode] = useState("dark");
-    return (
+const Stage = ({ children }) => (
+    <div
+        style={{
+            background: "var(--mesh), var(--bg)",
+            color: "var(--text)",
+            fontFamily: "var(--font)",
+            padding: "8px",
+        }}
+    >
         <div
-            data-design="aurora"
-            data-mode={mode}
             style={{
-                background: "var(--mesh), var(--bg)",
-                color: "var(--text)",
-                fontFamily: "var(--font)",
-                minHeight: "100vh",
-                padding: "28px",
+                marginBottom: "24px",
+                fontSize: "20px",
+                fontWeight: 700,
             }}
         >
-            <div
-                style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    marginBottom: "24px",
-                }}
-            >
-                <div style={{ fontSize: "20px", fontWeight: 700 }}>
-                    Aurora — dash-react primitives
-                </div>
-                <Button3
-                    title={mode === "dark" ? "◐ Light" : "◑ Dark"}
-                    onClick={() => setMode(mode === "dark" ? "light" : "dark")}
-                />
-            </div>
-            {children}
+            Aurora — dash-react primitives
         </div>
-    );
-};
+        {children}
+    </div>
+);
 
 const Section = ({ label, children }) => (
     <div style={{ marginBottom: "28px" }}>
@@ -111,7 +98,7 @@ export const Primitives = () => (
                             Third card
                         </div>
                         <div style={{ color: "var(--text-2)", fontSize: 13 }}>
-                            Toggle the mode top-right.
+                            Dark and light render side by side.
                         </div>
                     </Card>
                 </div>

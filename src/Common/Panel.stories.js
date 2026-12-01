@@ -257,15 +257,6 @@ export const AllVariants = () => (
                         <Panel.Footer>Panel Footer</Panel.Footer>
                     </Panel>
                 </div>
-                <div className="text-sm text-gray-600 mt-2 font-mono">
-                    Default padding: p-6 (Panel, Header, Body, Footer)
-                    <br />
-                    Rounded: rounded-lg
-                    <br />
-                    <span className="text-green-600">
-                        ✅ GOOD: Progressive padding pattern
-                    </span>
-                </div>
             </div>
             <div className="border-b pb-6">
                 <h3 className="text-lg font-semibold mb-4">
@@ -282,15 +273,6 @@ export const AllVariants = () => (
                         <Panel2.Footer>Panel Footer 2</Panel2.Footer>
                     </Panel2>
                 </div>
-                <div className="text-sm text-gray-600 mt-2 font-mono">
-                    Default padding: p-4 (Panel, Header, Body, Footer)
-                    <br />
-                    Rounded: rounded-md
-                    <br />
-                    <span className="text-green-600">
-                        ✅ GOOD: Medium padding, less rounded
-                    </span>
-                </div>
             </div>
             <div className="pb-6">
                 <h3 className="text-lg font-semibold mb-4">
@@ -306,15 +288,6 @@ export const AllVariants = () => (
                         </Panel3.Body>
                         <Panel3.Footer>Panel Footer 3</Panel3.Footer>
                     </Panel3>
-                </div>
-                <div className="text-sm text-gray-600 mt-2 font-mono">
-                    Default padding: p-2 (Panel, Header, Body, Footer)
-                    <br />
-                    Rounded: rounded
-                    <br />
-                    <span className="text-green-600">
-                        ✅ GOOD: Compact padding, minimal rounding
-                    </span>
                 </div>
             </div>
         </div>

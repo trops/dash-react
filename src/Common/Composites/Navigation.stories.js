@@ -362,7 +362,10 @@ export const NavbarDemo = () => {
                         >
                             <IconBell />
                         </button>
-                        <div className="h-7 w-7 rounded-full bg-gray-600 flex items-center justify-center">
+                        <div
+                            className="h-7 w-7 rounded-full flex items-center justify-center"
+                            style={{ background: "var(--raised-2)" }}
+                        >
                             <IconUser />
                         </div>
                     </Navbar.Actions>
