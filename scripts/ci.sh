@@ -98,6 +98,10 @@ step "Running ESLint (new problems only)"
 npm run lint
 node --test scripts/lint.test.js
 
+# 2a0. Storybook's test runner can load this repo's stories (CommonJS .js):
+# .storybook/test-runner-transform.js serves them synchronously.
+node --test scripts/test-runner-transform.test.js
+
 # 2a1. The baseline only goes down (DASH-189): fail if the committed
 # scripts/eslint-baseline.json has a count above the base branch's. GitHub's
 # checkout is shallow and has no origin/main, so fetch it; locally the fetch
@@ -109,6 +113,27 @@ else
     git fetch --no-tags --quiet origin main 2>/dev/null || echo "(couldn't fetch origin/main: using the local copy)"
 fi
 node scripts/lint.js --check-base origin/main
+
+# 2a2. Storybook accessibility (DASH-195): axe on every story in dark and
+# light, from a static Storybook build (no dev server), against
+# scripts/a11y-baseline.json, which only goes down like the ESLint one.
+step "Checking the a11y baseline didn't rise vs origin/main"
+node scripts/a11y.js --check-base origin/main
+node --test scripts/a11y.test.js
+
+step "Checking Storybook accessibility (axe, dark and light, new failures only)"
+npm run check:a11y
+
+# The fixture story has dark-on-dark text: the check must fail on it
+# (exit 1), or it has stopped catching contrast problems (exit 2 or other).
+step "Proving the a11y check catches dark-on-dark text"
+FIXTURE_RC=0
+npm run check:a11y:fixture || FIXTURE_RC=$?
+if [[ "$FIXTURE_RC" -ne 1 ]]; then
+    echo "Error: check:a11y:fixture exited $FIXTURE_RC, expected 1 (the fixture story must fail on color-contrast)"
+    exit 1
+fi
+echo "OK: the fixture story fails the contrast check, as it must"
 
 # 2b. Unit tests (DASH-155: `npm test` now runs jest, so dash-check's
 # node.testsPass and plain `npm test` see the real suite).
@@ -186,6 +211,9 @@ Version: {{VERSION}}
 - Prettier check: passed
 - ESLint (vs baseline): passed
 - ESLint baseline not raised vs main: passed
+- Storybook a11y (axe, dark and light, vs baseline): passed
+- Storybook a11y fixture fails the contrast check: passed
+- a11y baseline not raised vs main: passed
 - Jest tests: passed
 - Rollup build: passed
 - Output verification: passed

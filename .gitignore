@@ -35,9 +35,14 @@ yarn.lock
 
 /package/*
 storybook-static/
+__a11y__/
+__screenshots__/
 webpack.config.js
 ws.bak
 
 dist/.npmrc
 *storybook.log
 src/Widgets
+
+# Storybook test runner output
+__screenshots__/
