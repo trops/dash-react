@@ -14,6 +14,12 @@ const RULES = [
     "heading-order",
 ];
 const MODES = ["dark", "light"];
+// Left out of axe: third-party content whose colours aren't dash-react's and
+// whose look depends on timing. The Monaco editor (CodeEditorVS) loads from a
+// CDN and applies its monaco-themes theme a moment later, so axe saw contrast
+// failures on CI's runner and none locally. Our own chrome around it is still
+// checked.
+const EXCLUDE = [".monaco-editor"];
 
 module.exports = {
     async preVisit(page) {
@@ -63,9 +69,11 @@ module.exports = {
                 result.noFrame = true;
                 continue;
             }
-            const violations = await getViolations(page, selector, {
-                runOnly: { type: "rule", values: RULES },
-            });
+            const violations = await getViolations(
+                page,
+                { include: [[selector]], exclude: EXCLUDE.map((x) => [x]) },
+                { runOnly: { type: "rule", values: RULES } }
+            );
             const counts = {};
             for (const v of violations) {
                 counts[v.id] = (counts[v.id] || 0) + v.nodes.length;

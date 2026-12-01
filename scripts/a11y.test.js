@@ -300,3 +300,12 @@ test("addon-a11y is on in Storybook", () => {
     const main = fs.readFileSync(path.join(root, ".storybook/main.js"), "utf8");
     assert.ok(main.includes("@storybook/addon-a11y"));
 });
+
+test("axe leaves out the Monaco editor (third-party, loads from a CDN)", () => {
+    const runner = fs.readFileSync(
+        path.join(__dirname, "../.storybook/test-runner.js"),
+        "utf8"
+    );
+    assert.match(runner, /EXCLUDE = \[".monaco-editor"\]/);
+    assert.match(runner, /exclude: EXCLUDE/);
+});
