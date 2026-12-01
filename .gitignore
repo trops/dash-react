@@ -35,6 +35,8 @@ yarn.lock
 
 /package/*
 storybook-static/
+__a11y__/
+__screenshots__/
 webpack.config.js
 ws.bak
 

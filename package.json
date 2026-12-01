@@ -40,7 +40,11 @@
         "ci:push": "./scripts/ci.sh --push",
         "ci:pr": "./scripts/ci.sh --pr",
         "ci:release": "./scripts/ci.sh --release",
-        "build:gallery": "node scripts/build-gallery.js"
+        "build:gallery": "node scripts/build-gallery.js",
+        "a11y": "node scripts/a11y.js",
+        "install:browser": "playwright install chromium",
+        "check:a11y": "rm -rf __a11y__ && storybook build -o storybook-static --quiet && (http-server storybook-static -a 127.0.0.1 -p 6117 -s & SERVER=$!; wait-on -t 60000 http-get://127.0.0.1:6117/index.json && test-storybook --url http://127.0.0.1:6117 --browsers chromium; kill $SERVER; npm run --silent a11y)",
+        "check:a11y:fixture": "rm -rf __a11y__ && (test -f storybook-static/index.json || storybook build -o storybook-static --quiet) && (http-server storybook-static -a 127.0.0.1 -p 6118 -s & SERVER=$!; wait-on -t 60000 http-get://127.0.0.1:6118/index.json && test-storybook src/A11yFixtures --url http://127.0.0.1:6118 --browsers chromium; kill $SERVER; npm run --silent a11y -- --fixture)"
     },
     "keywords": [
         "Dash"
@@ -90,6 +94,7 @@
         "@rollup/plugin-node-resolve": "^15.0.1",
         "@rollup/plugin-strip": "^3.0.2",
         "@rollup/plugin-typescript": "^11.1.2",
+        "@storybook/addon-a11y": "^8.6.12",
         "@storybook/addon-actions": "^8.6.12",
         "@storybook/addon-essentials": "^8.6.12",
         "@storybook/addon-interactions": "^8.6.12",
@@ -111,6 +116,8 @@
         "algoliasearch": "^4.13.0",
         "algoliasearch-helper": "^3.8.2",
         "autoprefixer": "^10.4.13",
+        "axe-core": "^4.10.3",
+        "axe-playwright": "^2.1.0",
         "babel-jest": "^30.3.0",
         "babel-loader": "^9.1.2",
         "babel-plugin-module-resolver": "^5.0.0",
@@ -126,6 +133,7 @@
         "eslint-plugin-react": "7.37.5",
         "eslint-plugin-react-hooks": "4.6.2",
         "fast-mhtml": "^2.1.0",
+        "http-server": "^14.1.1",
         "instantsearch.js": "^4.41.0",
         "jest": "^29.5.0",
         "jest-environment-jsdom": "^30.3.0",
