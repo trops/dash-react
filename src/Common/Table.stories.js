@@ -88,12 +88,12 @@ const TemplateWithCustomRender = (args) => {
         {
             key: "status",
             label: "Status",
-            render: (value) => (
-                <Tag
-                    text={value}
-                    className={value === "Active" ? "" : "opacity-50"}
-                />
-            ),
+            render: (value) =>
+                value === "Active" ? (
+                    <Tag text={value} />
+                ) : (
+                    <Tag2 text={value} />
+                ),
         },
     ];
 

@@ -75,7 +75,7 @@ const Alert2 = (props) => {
     return (
         <div
             id={uuid}
-            className={`border ${
+            className={`dr-alert dr-v2 border ${
                 divider ? "border-l-4" : ""
             } ${styles.backgroundColor} ${styles.borderColor} ${styles.textColor} ${rounded} ${padding} text-sm ${props.className || ""}`}
             role="alert"
@@ -120,7 +120,7 @@ const Alert3 = (props) => {
     return (
         <div
             id={uuid}
-            className={`border ${
+            className={`dr-alert dr-v3 border ${
                 divider ? "border-l-4" : ""
             } ${styles.backgroundColor} ${styles.borderColor} ${styles.textColor} ${rounded} ${padding} text-sm ${props.className || ""}`}
             role="alert"

@@ -1067,7 +1067,8 @@
 }
 [data-design="aurora"] .dr-tag.dr-v3 {
     background: var(--accent-soft) !important;
-    color: var(--accent-text) !important;
+    border-color: color-mix(in srgb, var(--accent) 30%, transparent) !important;
+    color: var(--text) !important;
 }
 
 /* ---- Tables -----------------------------------------------------------------
@@ -1125,4 +1126,52 @@
 [data-design="aurora"] ::before,
 [data-design="aurora"] ::after {
     border-color: var(--hairline-strong);
+}
+
+/* ---- Menu items, icon buttons, alerts and toasts: variants (DASH-196) -------
+   Same rule as panels: 2 and 3 change emphasis, never paint the theme's
+   secondary/tertiary colour (blue text on blue fill read at ~2.8:1). */
+[data-design="aurora"] .dr-menu-item.dr-v2,
+[data-design="aurora"] .dr-menu-item.dr-v3 {
+    background: transparent !important;
+    color: var(--text) !important;
+}
+[data-design="aurora"] .dr-menu-item.dr-v2:hover,
+[data-design="aurora"] .dr-menu-item.dr-v3:hover {
+    background: color-mix(in srgb, var(--text) 6%, transparent) !important;
+}
+[data-design="aurora"] .dr-btn-icon.dr-v2 {
+    background: var(--raised) !important;
+    border-color: var(--hairline-strong) !important;
+    color: var(--text) !important;
+}
+[data-design="aurora"] .dr-btn-icon.dr-v3 {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: var(--text-2) !important;
+}
+[data-design="aurora"] .dr-alert.dr-v2,
+[data-design="aurora"] .dr-alert.dr-v3 {
+    background: var(--accent-soft) !important;
+    border-color: var(--hairline-strong) !important;
+    border-left-color: var(--accent) !important;
+    color: var(--text) !important;
+}
+
+/* ---- Choice and filter chips ------------------------------------------------
+   Text from the tokens: the theme's neutral-light shade is a light grey in
+   both modes, unreadable on a light surface. */
+[data-design="aurora"] .dr-choice-menu,
+[data-design="aurora"] .dr-choice-menu-panel,
+[data-design="aurora"] .dr-filter-menu-panel,
+[data-design="aurora"] .dr-filter-menu.dr-filter-menu-active {
+    color: var(--text) !important;
+}
+[data-design="aurora"] .dr-filter-menu {
+    color: var(--text-2) !important;
+}
+
+/* ---- Error text (CodeRenderer's fallback) ---------------------------------- */
+[data-design="aurora"] .dr-error-text {
+    color: var(--red) !important;
 }

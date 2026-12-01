@@ -47,6 +47,7 @@ export const Placeholder = Template.bind({});
 Value.args = {
     //👇 The args you need here will depend on your component
     value: "Search entered here",
+    ariaLabel: "Search",
 };
 
 Placeholder.args = {

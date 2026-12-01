@@ -8,6 +8,8 @@ export const SelectMenu = ({
     selectedValue,
     children,
     textSize = "text-base",
+    // Accessible name when there's no visible <label> for this select.
+    ariaLabel = null,
     ...props
 }) => {
     const { currentTheme } = useContext(ThemeContext);
@@ -22,6 +24,7 @@ export const SelectMenu = ({
         <select
             className={`p-2 rounded ${styles.string} ${textSize} font-normal focus:outline-none cursor-pointer min-w-lg w-full`}
             name={name}
+            aria-label={ariaLabel || undefined}
             onChange={onChange}
             value={selectedValue}
         >
