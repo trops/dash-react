@@ -6,7 +6,6 @@ import { Hits } from "react-instantsearch-hooks-web";
 import { Tag } from "../Tag";
 import { DashPanel } from "../DashPanel";
 
-console.log("MOCK: ", mock);
 //👇 This default export determines where your story goes in the story list
 export default {
     title: "Common/AlgoliaUI/AlgoliaRefinementList",
@@ -21,7 +20,9 @@ const Template = (args, ...props) => {
             style={{ background: "var(--raised-2)", color: "var(--text)" }}
         >
             <Tag text={hit.objectID} />
-            <p className="text-xs font-mono bg-green-500 p-2">{hit.title}</p>
+            <p className="text-xs p-2" style={{ color: "var(--text)" }}>
+                {hit.title}
+            </p>
         </div>
     );
 
@@ -64,7 +65,11 @@ const Template = (args, ...props) => {
                 direction="row"
                 space={true}
                 scrollable={true}
-                className="bg-red-500 rounded p-4"
+                className="rounded p-4"
+                style={{
+                    background: "var(--solid)",
+                    color: "var(--text-2)",
+                }}
             >
                 Footer
             </LayoutContainer>
@@ -80,7 +85,9 @@ const TemplateTwoRows = (args, ...props) => {
             style={{ background: "var(--raised-2)", color: "var(--text)" }}
         >
             <Tag text={hit.objectID} />
-            <p className="text-xs font-mono bg-green-500 p-2">{hit.title}</p>
+            <p className="text-xs p-2" style={{ color: "var(--text)" }}>
+                {hit.title}
+            </p>
         </div>
     );
 
@@ -132,7 +139,11 @@ const TemplateTwoRows = (args, ...props) => {
                 direction="row"
                 space={true}
                 scrollable={true}
-                className="bg-red-500 rounded p-4"
+                className="rounded p-4"
+                style={{
+                    background: "var(--solid)",
+                    color: "var(--text-2)",
+                }}
                 height={"h-auto"}
             >
                 Footer
