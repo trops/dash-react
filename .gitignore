@@ -41,3 +41,6 @@ ws.bak
 dist/.npmrc
 *storybook.log
 src/Widgets
+
+# Storybook test runner output
+__screenshots__/
