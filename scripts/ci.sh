@@ -98,6 +98,10 @@ step "Running ESLint (new problems only)"
 npm run lint
 node --test scripts/lint.test.js
 
+# 2a0. Storybook's test runner can load this repo's stories (CommonJS .js):
+# .storybook/test-runner-transform.js serves them synchronously.
+node --test scripts/test-runner-transform.test.js
+
 # 2a1. The baseline only goes down (DASH-189): fail if the committed
 # scripts/eslint-baseline.json has a count above the base branch's. GitHub's
 # checkout is shallow and has no origin/main, so fetch it; locally the fetch
