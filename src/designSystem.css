@@ -968,8 +968,8 @@
 }
 
 /* ---- Titles inside panels and cards ----------------------------------------
-   One title size: a heading placed in a panel header is the panel's title
-   (14/600); anywhere else in a panel or card it's a section heading (16/600).
+   One default title size: a heading in a panel header or a card is its title
+   (14/600); a heading inside a panel's body is a section heading (16/600).
    Page-level headings outside panels keep their own sizes. */
 [data-design="aurora"] .dr-panel-title,
 [data-design="aurora"] .dr-panel-header .dr-heading,
@@ -983,14 +983,44 @@
     color: var(--text) !important;
     padding: 0 !important;
 }
-[data-design="aurora"] .dr-panel-body .dr-heading,
 [data-design="aurora"] .dr-card .dr-heading,
 [data-design="aurora"] .dr-card h1,
 [data-design="aurora"] .dr-card h2 {
+    font-size: var(--fs-14) !important;
+    font-weight: var(--fw-semibold) !important;
+    line-height: 1.4 !important;
+    letter-spacing: -0.005em !important;
+}
+[data-design="aurora"] .dr-panel-body .dr-heading {
     font-size: var(--fs-16) !important;
     font-weight: var(--fw-semibold) !important;
     line-height: 1.4 !important;
     letter-spacing: -0.005em !important;
+}
+
+/* A bigger title is a choice, not a variant: titleSize on the panel header
+   or card. sm (14) is the default for widgets; md (16) a featured panel or a
+   page section; lg (20) a panel that is the whole page. */
+[data-design="aurora"] [data-title-size="md"].dr-panel-header .dr-panel-title,
+[data-design="aurora"] [data-title-size="md"].dr-panel-header .dr-heading,
+[data-design="aurora"] [data-title-size="md"].dr-panel-header h1,
+[data-design="aurora"] [data-title-size="md"].dr-panel-header h2,
+[data-design="aurora"] [data-title-size="md"].dr-panel-header h3,
+[data-design="aurora"] [data-title-size="md"].dr-card .dr-heading,
+[data-design="aurora"] [data-title-size="md"].dr-card h1,
+[data-design="aurora"] [data-title-size="md"].dr-card h2 {
+    font-size: var(--fs-16) !important;
+}
+[data-design="aurora"] [data-title-size="lg"].dr-panel-header .dr-panel-title,
+[data-design="aurora"] [data-title-size="lg"].dr-panel-header .dr-heading,
+[data-design="aurora"] [data-title-size="lg"].dr-panel-header h1,
+[data-design="aurora"] [data-title-size="lg"].dr-panel-header h2,
+[data-design="aurora"] [data-title-size="lg"].dr-panel-header h3,
+[data-design="aurora"] [data-title-size="lg"].dr-card .dr-heading,
+[data-design="aurora"] [data-title-size="lg"].dr-card h1,
+[data-design="aurora"] [data-title-size="lg"].dr-card h2 {
+    font-size: var(--fs-20) !important;
+    letter-spacing: -0.01em !important;
 }
 
 /* ---- Card variants ---------------------------------------------------------

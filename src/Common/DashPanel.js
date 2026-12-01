@@ -4,7 +4,12 @@ import { getStylesForItem, themeObjects, getUUID } from "../Utils";
 import { Panel, Panel2, Panel3 } from "./Panel";
 import { LayoutContainer } from "@dash/Layout";
 
-const DashPanelHeader = ({ title, ping = false, ...props }) => {
+const DashPanelHeader = ({
+    title,
+    ping = false,
+    titleSize = "sm",
+    ...props
+}) => {
     const { currentTheme } = useContext(ThemeContext);
     const styles = getStylesForItem(
         themeObjects.DASH_PANEL_HEADER,
@@ -20,6 +25,7 @@ const DashPanelHeader = ({ title, ping = false, ...props }) => {
     return (
         <div
             id={uuid}
+            data-title-size={titleSize}
             className={`dr-panel-header flex flex-row rounded-t p-2 border-b justify-between items-center ${styles.string}`}
         >
             <span
@@ -125,7 +131,12 @@ DashPanel.Header = DashPanelHeader;
 DashPanel.Body = DashPanelBody;
 DashPanel.Footer = DashPanelFooter;
 
-const DashPanelHeader2 = ({ title, ping = false, ...props }) => {
+const DashPanelHeader2 = ({
+    title,
+    ping = false,
+    titleSize = "sm",
+    ...props
+}) => {
     const { currentTheme } = useContext(ThemeContext);
     const styles = getStylesForItem(
         themeObjects.DASH_PANEL_HEADER_2,
@@ -138,6 +149,7 @@ const DashPanelHeader2 = ({ title, ping = false, ...props }) => {
     );
     return (
         <div
+            data-title-size={titleSize}
             className={`dr-panel-header flex flex-row rounded-t p-2 border-b justify-between items-center ${styles.string}`}
         >
             <span
@@ -230,7 +242,12 @@ DashPanel2.Header = DashPanelHeader2;
 DashPanel2.Body = DashPanelBody2;
 DashPanel2.Footer = DashPanelFooter2;
 
-const DashPanelHeader3 = ({ title, ping = false, ...props }) => {
+const DashPanelHeader3 = ({
+    title,
+    ping = false,
+    titleSize = "sm",
+    ...props
+}) => {
     const { currentTheme } = useContext(ThemeContext);
     const styles = getStylesForItem(
         themeObjects.DASH_PANEL_HEADER_3,
@@ -239,6 +256,7 @@ const DashPanelHeader3 = ({ title, ping = false, ...props }) => {
     );
     return (
         <div
+            data-title-size={titleSize}
             className={`dr-panel-header flex flex-row rounded-t p-2 border-b justify-between items-center ${styles.string}`}
         >
             <span

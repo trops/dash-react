@@ -40,4 +40,12 @@ describe("variant rules (DASH-196)", () => {
             ".dr-stat",
         ].forEach((sel) => expect(section).toContain(sel));
     });
+    test("titleSize md and lg map to the 16 and 20 steps", () => {
+        expect(section).toMatch(
+            /\[data-title-size="md"\][^{]*\{\s*font-size: var\(--fs-16\)/
+        );
+        expect(section).toMatch(
+            /\[data-title-size="lg"\][^{]*\{\s*font-size: var\(--fs-20\)/
+        );
+    });
 });

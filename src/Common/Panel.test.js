@@ -110,3 +110,16 @@ describe.each([
         else expect(cls).not.toMatch(/dr-v[23]/);
     });
 });
+
+describe("titleSize (DASH-196)", () => {
+    test("the header carries data-title-size, sm by default", () => {
+        const { container } = renderWithTheme(<Panel.Header>t</Panel.Header>);
+        expect(container.firstChild).toHaveAttribute("data-title-size", "sm");
+    });
+    test.each(["md", "lg"])("titleSize=%s reaches the header", (size) => {
+        const { container } = renderWithTheme(
+            <Panel2.Header titleSize={size}>t</Panel2.Header>
+        );
+        expect(container.firstChild).toHaveAttribute("data-title-size", size);
+    });
+});
