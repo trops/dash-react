@@ -73,7 +73,7 @@ const StatCard = ({
 
     return (
         <div
-            className={`flex flex-col ${styles.spacing || "p-4"} ${styles.borderRadius || "rounded-lg"} border ${styles.backgroundColor || ""} ${styles.borderColor || ""} ${className}`}
+            className={`dr-stat flex flex-col ${styles.spacing || "p-4"} ${styles.borderRadius || "rounded-lg"} border ${styles.backgroundColor || ""} ${styles.borderColor || ""} ${className}`}
         >
             {children ? (
                 children

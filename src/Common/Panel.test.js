@@ -95,3 +95,18 @@ describe("PanelHeader / PanelFooter rounded override", () => {
         expect(container.firstChild.className).toMatch(/rounded-none/);
     });
 });
+
+// DASH-196: the design layer styles variants by these hooks, not by colour.
+describe.each([
+    [Panel, ""],
+    [Panel2, "dr-v2"],
+    [Panel3, "dr-v3"],
+])("variant hook (%#)", (Component, hook) => {
+    test("the panel carries dr-panel and its variant hook", () => {
+        const { container } = renderWithTheme(<Component>body</Component>);
+        const cls = container.firstChild.className;
+        expect(cls).toMatch(/(^| )dr-panel( |$)/);
+        if (hook) expect(cls).toMatch(new RegExp(`(^| )${hook}( |$)`));
+        else expect(cls).not.toMatch(/dr-v[23]/);
+    });
+});

@@ -139,7 +139,7 @@ const Card2 = forwardRef(
                 id={uuid}
                 data-testid={testId}
                 {...clickableProps(onClick, { disabled, ariaLabel })}
-                className={`dr-card ${selected ? selectedBg : styles.backgroundColor} ${selected ? selectedBorder : styles.borderColor} ${styles.textColor} ${padding} ${rounded} ${shadow} transition-all duration-200 ${hoverStyles} ${clickableStyles} border ${className}`}
+                className={`dr-card dr-v2 ${selected ? selectedBg : styles.backgroundColor} ${selected ? selectedBorder : styles.borderColor} ${styles.textColor} ${padding} ${rounded} ${shadow} transition-all duration-200 ${hoverStyles} ${clickableStyles} border ${className}`}
             >
                 {children}
             </div>
@@ -198,7 +198,7 @@ const Card3 = forwardRef(
                 id={uuid}
                 data-testid={testId}
                 {...clickableProps(onClick, { disabled, ariaLabel })}
-                className={`dr-card ${selected ? selectedBg : styles.backgroundColor} ${selected ? selectedBorder : styles.borderColor} ${styles.textColor} ${padding} ${rounded} ${shadow} transition-all duration-200 ${hoverStyles} ${clickableStyles} border ${className}`}
+                className={`dr-card dr-v3 ${selected ? selectedBg : styles.backgroundColor} ${selected ? selectedBorder : styles.borderColor} ${styles.textColor} ${padding} ${rounded} ${shadow} transition-all duration-200 ${hoverStyles} ${clickableStyles} border ${className}`}
             >
                 {children}
             </div>

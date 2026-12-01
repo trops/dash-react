@@ -24,14 +24,26 @@ const Probe = ({ id = "probe" }) => {
 };
 
 describe("theme fixtures", () => {
-    it("export theme-1 and hex, each with dark and light entries and cssVars", () => {
+    it("export theme-1 and hex, each with dark and light entries and per-mode cssVars", () => {
         expect(Object.keys(themes)).toEqual(["theme-1", "hex"]);
         [theme1, hex].forEach((t) => {
             expect(t.dark["bg-primary-medium"]).toBeTruthy();
             expect(t.light["bg-primary-medium"]).toBeTruthy();
-            expect(Object.keys(t.cssVars).length).toBeGreaterThan(0);
+            ["dark", "light"].forEach((mode) => {
+                expect(t.cssVarsByMode[mode]["--accent"]).toMatch(/^#/);
+                expect(t.cssVarsByMode[mode]["--bg"]).toBeTruthy();
+            });
         });
-        expect(theme1.cssVars).not.toEqual(hex.cssVars);
+    });
+
+    it("give each theme the app's accent: the first colourful channel", () => {
+        // theme-1's primary is grey, so its accent comes from blue; hex's
+        // from emerald. The two themes must look different.
+        expect(theme1.cssVarsByMode.light["--accent"]).toBe("#3b82f6");
+        expect(hex.cssVarsByMode.light["--accent"]).toBe("#10b981");
+        expect(theme1.cssVarsByMode.dark["--bg"]).not.toEqual(
+            hex.cssVarsByMode.dark["--bg"]
+        );
     });
 });
 
@@ -58,7 +70,7 @@ describe("preview decorator", () => {
         );
     });
 
-    it("has a toolbar select listing theme-1 and hex, and uses the chosen theme's cssVars", () => {
+    it("has a toolbar select listing theme-1 and hex, and uses the chosen theme's cssVars for each mode", () => {
         const { toolbar } = preview.globalTypes.theme;
         expect(toolbar.items.map((i) => i.value)).toEqual(["theme-1", "hex"]);
         expect(preview.decorators).toContain(withThemes);
@@ -68,7 +80,7 @@ describe("preview decorator", () => {
         );
         const frame = container.querySelector("[data-mode='dark']");
         expect(frame.style.getPropertyValue("--secondary-500")).toBe(
-            hex.cssVars["--secondary-500"]
+            hex.cssVarsByMode.dark["--secondary-500"]
         );
         expect(screen.getAllByTestId("probe")[0]).toHaveAttribute(
             "data-key",

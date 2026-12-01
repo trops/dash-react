@@ -20,9 +20,11 @@ const DashPanelHeader = ({ title, ping = false, ...props }) => {
     return (
         <div
             id={uuid}
-            className={`flex flex-row rounded-t p-2 border-b justify-between items-center ${styles.string}`}
+            className={`dr-panel-header flex flex-row rounded-t p-2 border-b justify-between items-center ${styles.string}`}
         >
-            <span className={`text-sm font-semibold ${styles.textColor}`}>
+            <span
+                className={`dr-panel-title text-sm font-semibold ${styles.textColor}`}
+            >
                 {title}
             </span>
             {ping && (
@@ -56,7 +58,7 @@ const DashPanelBody = ({
         <LayoutContainer
             {...props}
             prefix="dash-panel-body"
-            className={`${styles.string} p-4`}
+            className={`dr-panel-body ${styles.string} p-4`}
             scrollable={scrollable}
             width={width}
             height={height}
@@ -85,7 +87,7 @@ const DashPanelFooter = ({ children, ...props }) => {
     return (
         <div
             id={uuid}
-            className={`flex flex-row rounded-b p-2 border-t justify-between items-center text-xs font-medium ${styles.string}`}
+            className={`dr-panel-footer flex flex-row rounded-b p-2 border-t justify-between items-center text-xs font-medium ${styles.string}`}
         >
             {children}
         </div>
@@ -136,9 +138,11 @@ const DashPanelHeader2 = ({ title, ping = false, ...props }) => {
     );
     return (
         <div
-            className={`flex flex-row rounded-t p-2 border-b justify-between items-center ${styles.string}`}
+            className={`dr-panel-header flex flex-row rounded-t p-2 border-b justify-between items-center ${styles.string}`}
         >
-            <span className={`text-sm font-semibold ${styles.textColor}`}>
+            <span
+                className={`dr-panel-title text-sm font-semibold ${styles.textColor}`}
+            >
                 {title}
             </span>
             {ping && (
@@ -169,7 +173,7 @@ const DashPanelBody2 = ({
     return (
         <LayoutContainer
             {...props}
-            className={`${styles.string} p-4`}
+            className={`dr-panel-body ${styles.string} p-4`}
             scrollable={scrollable}
             width={width}
             height={height}
@@ -194,7 +198,7 @@ const DashPanelFooter2 = ({ children, ...props }) => {
     );
     return (
         <div
-            className={`flex flex-row rounded-b p-2 border-t justify-between items-center ${styles.string}`}
+            className={`dr-panel-footer flex flex-row rounded-b p-2 border-t justify-between items-center ${styles.string}`}
         >
             {children}
         </div>
@@ -235,9 +239,11 @@ const DashPanelHeader3 = ({ title, ping = false, ...props }) => {
     );
     return (
         <div
-            className={`flex flex-row rounded-t p-2 border-b justify-between items-center ${styles.string}`}
+            className={`dr-panel-header flex flex-row rounded-t p-2 border-b justify-between items-center ${styles.string}`}
         >
-            <span className={`text-sm font-semibold ${styles.textColor}`}>
+            <span
+                className={`dr-panel-title text-sm font-semibold ${styles.textColor}`}
+            >
                 {title}
             </span>
             {ping && (
@@ -267,7 +273,7 @@ const DashPanelBody3 = ({
     return (
         <LayoutContainer
             {...props}
-            className={`${styles.string} p-4`}
+            className={`dr-panel-body ${styles.string} p-4`}
             scrollable={scrollable}
             width={width}
             height={height}
@@ -290,7 +296,7 @@ const DashPanelFooter3 = ({ children, ...props }) => {
     );
     return (
         <div
-            className={`flex flex-row rounded-b p-2 border-t justify-between items-center text-xs font-medium ${styles.string}`}
+            className={`dr-panel-footer flex flex-row rounded-b p-2 border-t justify-between items-center text-xs font-medium ${styles.string}`}
         >
             {children}
         </div>

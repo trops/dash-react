@@ -61,7 +61,10 @@ const Table = ({
     const borderClass = bordered ? "border" : "";
 
     return (
-        <div id={uuid} className={`overflow-x-auto ${className}`}>
+        <div
+            id={uuid}
+            className={`dr-table dr-v1 overflow-x-auto ${className}`}
+        >
             <table className={`w-full ${borderClass} ${styles.borderColor}`}>
                 <thead
                     className={`${styles.backgroundColor} ${styles.borderColor}`}
@@ -195,7 +198,10 @@ const Table2 = ({
     const borderClass = bordered ? "border" : "";
 
     return (
-        <div id={uuid} className={`overflow-x-auto ${className}`}>
+        <div
+            id={uuid}
+            className={`dr-table dr-v2 overflow-x-auto ${className}`}
+        >
             <table className={`w-full ${borderClass} ${styles.borderColor}`}>
                 <thead
                     className={`${styles.backgroundColor} ${styles.borderColor}`}
@@ -329,7 +335,10 @@ const Table3 = ({
     const borderClass = bordered ? "border" : "";
 
     return (
-        <div id={uuid} className={`overflow-x-auto ${className}`}>
+        <div
+            id={uuid}
+            className={`dr-table dr-v3 overflow-x-auto ${className}`}
+        >
             <table className={`w-full ${borderClass} ${styles.borderColor}`}>
                 <thead
                     className={`${styles.backgroundColor} ${styles.borderColor}`}

@@ -1,4 +1,5 @@
 import { generateMockTheme } from "@dash/Mock";
+import { cssVarsFor } from "./aurora";
 
 // A second real Dash theme (the "hex" preset): other palettes, other accents.
 export const hex = {
@@ -9,9 +10,5 @@ export const hex = {
         secondary: "emerald",
         tertiary: "amber",
     }),
-    cssVars: {
-        "--primary-500": "#64748b",
-        "--secondary-500": "#10b981",
-        "--tertiary-500": "#f59e0b",
-    },
+    cssVarsByMode: cssVarsFor({ primary: "slate", secondary: "emerald", tertiary: "amber" }),
 };

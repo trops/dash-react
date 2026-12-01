@@ -144,7 +144,7 @@ const TabsContent = ({ value, children, className = "", ...props }) => {
         <div
             role="tabpanel"
             style={styles.inlineStyle?.textColor}
-            className={`${styles.spacing || "mt-2"} ${styles.textColor || ""} focus-visible:outline-none ${className}`}
+            className={`dr-tabs-content ${styles.spacing || "mt-2"} ${styles.textColor || ""} focus-visible:outline-none ${className}`}
         >
             {children}
         </div>
@@ -286,7 +286,7 @@ const TabsContent2 = ({ value, children, className = "", ...props }) => {
         <div
             role="tabpanel"
             style={styles.inlineStyle?.textColor}
-            className={`${styles.spacing || "mt-2"} ${styles.textColor || ""} focus-visible:outline-none ${className}`}
+            className={`dr-tabs-content ${styles.spacing || "mt-2"} ${styles.textColor || ""} focus-visible:outline-none ${className}`}
         >
             {children}
         </div>
@@ -428,7 +428,7 @@ const TabsContent3 = ({ value, children, className = "", ...props }) => {
         <div
             role="tabpanel"
             style={styles.inlineStyle?.textColor}
-            className={`${styles.spacing || "mt-2"} ${styles.textColor || ""} focus-visible:outline-none ${className}`}
+            className={`dr-tabs-content ${styles.spacing || "mt-2"} ${styles.textColor || ""} focus-visible:outline-none ${className}`}
         >
             {children}
         </div>
