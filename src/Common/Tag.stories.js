@@ -105,3 +105,12 @@ export const AllVariants = () => (
         </div>
     </MockWrapper>
 );
+
+// DASH-196: one size prop across components; for a tag, md is 12px.
+export const Sizes = () => (
+    <div className="flex flex-row items-center gap-3">
+        {["sm", "md", "lg", "xl"].map((size) => (
+            <Tag key={size} text={`Tag ${size}`} size={size} />
+        ))}
+    </div>
+);

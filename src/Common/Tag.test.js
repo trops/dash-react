@@ -84,3 +84,25 @@ describe.each([
         );
     });
 });
+
+describe("size (DASH-196)", () => {
+    test("md by default", () => {
+        const { container } = renderWithTheme(<Tag text="hi" />);
+        expect(container.firstChild).toHaveAttribute("data-size", "md");
+    });
+    test("size reaches the tag", () => {
+        const { container } = renderWithTheme(<Tag2 text="hi" size="lg" />);
+        expect(container.firstChild).toHaveAttribute("data-size", "lg");
+    });
+    test("an explicit textSize wins: no data-size, the class is kept", () => {
+        const { container } = renderWithTheme(
+            <Tag3 text="hi" textSize="text-lg" />
+        );
+        expect(container.firstChild).not.toHaveAttribute("data-size");
+        expect(container.firstChild.className).toMatch(/text-lg/);
+    });
+    test("without textSize the old default class stays (non-Aurora look)", () => {
+        const { container } = renderWithTheme(<Tag text="hi" />);
+        expect(container.firstChild.className).toMatch(/text-sm/);
+    });
+});

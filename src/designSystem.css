@@ -998,31 +998,6 @@
     letter-spacing: -0.005em !important;
 }
 
-/* A bigger title is a choice, not a variant: titleSize on the panel header
-   or card. sm (14) is the default for widgets; md (16) a featured panel or a
-   page section; lg (20) a panel that is the whole page. */
-[data-design="aurora"] [data-title-size="md"].dr-panel-header .dr-panel-title,
-[data-design="aurora"] [data-title-size="md"].dr-panel-header .dr-heading,
-[data-design="aurora"] [data-title-size="md"].dr-panel-header h1,
-[data-design="aurora"] [data-title-size="md"].dr-panel-header h2,
-[data-design="aurora"] [data-title-size="md"].dr-panel-header h3,
-[data-design="aurora"] [data-title-size="md"].dr-card .dr-heading,
-[data-design="aurora"] [data-title-size="md"].dr-card h1,
-[data-design="aurora"] [data-title-size="md"].dr-card h2 {
-    font-size: var(--fs-16) !important;
-}
-[data-design="aurora"] [data-title-size="lg"].dr-panel-header .dr-panel-title,
-[data-design="aurora"] [data-title-size="lg"].dr-panel-header .dr-heading,
-[data-design="aurora"] [data-title-size="lg"].dr-panel-header h1,
-[data-design="aurora"] [data-title-size="lg"].dr-panel-header h2,
-[data-design="aurora"] [data-title-size="lg"].dr-panel-header h3,
-[data-design="aurora"] [data-title-size="lg"].dr-card .dr-heading,
-[data-design="aurora"] [data-title-size="lg"].dr-card h1,
-[data-design="aurora"] [data-title-size="lg"].dr-card h2 {
-    font-size: var(--fs-20) !important;
-    letter-spacing: -0.01em !important;
-}
-
 /* ---- Card variants ---------------------------------------------------------
    Same surface; 2 drops the shadow, 3 drops shadow and frame. Text from the
    design tokens, never the theme's secondary/tertiary colours. */
@@ -1050,7 +1025,6 @@
    Tag = neutral fill, Tag2 = outlined, Tag3 = accent tint (a selected/filter
    chip). 12px, medium. Never a saturated block. */
 [data-design="aurora"] .dr-tag {
-    font-size: var(--fs-12) !important;
     font-weight: var(--fw-medium) !important;
     line-height: 1.5 !important;
     padding: 1px 8px !important;
@@ -1174,4 +1148,134 @@
 /* ---- Error text (CodeRenderer's fallback) ---------------------------------- */
 [data-design="aurora"] .dr-error-text {
     color: var(--red) !important;
+}
+
+/* ============================================================================
+   Sizes (DASH-196): one prop, `size` (xs · sm · md · lg · xl, default md),
+   on every component that carries text. The component's role picks the step
+   on the type scale, so md is always "the right size for this kind of thing":
+
+     role      xs   sm   md   lg   xl
+     title     12   13   14   16   20    panel / DashPanel / card header
+     control   12   12   13   14   16    Button, ButtonIcon, MenuItem
+     label     12   12   12   13   14    Tag, StatusBadge
+     body      12   13   14   16   20    Paragraph (2 = sm, 3 = xs by default)
+
+   Components set data-size from the prop. A caller's explicit textSize (a
+   Tailwind class) wins: the component then sets no data-size.
+   ============================================================================ */
+[data-design="aurora"] .dr-panel-header[data-size="xs"] .dr-panel-title,
+[data-design="aurora"] .dr-panel-header[data-size="xs"] .dr-heading,
+[data-design="aurora"] .dr-panel-header[data-size="xs"] h1,
+[data-design="aurora"] .dr-panel-header[data-size="xs"] h2,
+[data-design="aurora"] .dr-panel-header[data-size="xs"] h3,
+[data-design="aurora"] .dr-card[data-size="xs"] .dr-heading,
+[data-design="aurora"] .dr-card[data-size="xs"] h1,
+[data-design="aurora"] .dr-card[data-size="xs"] h2 {
+    font-size: var(--fs-12) !important;
+}
+[data-design="aurora"] .dr-panel-header[data-size="sm"] .dr-panel-title,
+[data-design="aurora"] .dr-panel-header[data-size="sm"] .dr-heading,
+[data-design="aurora"] .dr-panel-header[data-size="sm"] h1,
+[data-design="aurora"] .dr-panel-header[data-size="sm"] h2,
+[data-design="aurora"] .dr-panel-header[data-size="sm"] h3,
+[data-design="aurora"] .dr-card[data-size="sm"] .dr-heading,
+[data-design="aurora"] .dr-card[data-size="sm"] h1,
+[data-design="aurora"] .dr-card[data-size="sm"] h2 {
+    font-size: var(--fs-13) !important;
+}
+[data-design="aurora"] .dr-panel-header[data-size="md"] .dr-panel-title,
+[data-design="aurora"] .dr-panel-header[data-size="md"] .dr-heading,
+[data-design="aurora"] .dr-panel-header[data-size="md"] h1,
+[data-design="aurora"] .dr-panel-header[data-size="md"] h2,
+[data-design="aurora"] .dr-panel-header[data-size="md"] h3,
+[data-design="aurora"] .dr-card[data-size="md"] .dr-heading,
+[data-design="aurora"] .dr-card[data-size="md"] h1,
+[data-design="aurora"] .dr-card[data-size="md"] h2 {
+    font-size: var(--fs-14) !important;
+}
+[data-design="aurora"] .dr-panel-header[data-size="lg"] .dr-panel-title,
+[data-design="aurora"] .dr-panel-header[data-size="lg"] .dr-heading,
+[data-design="aurora"] .dr-panel-header[data-size="lg"] h1,
+[data-design="aurora"] .dr-panel-header[data-size="lg"] h2,
+[data-design="aurora"] .dr-panel-header[data-size="lg"] h3,
+[data-design="aurora"] .dr-card[data-size="lg"] .dr-heading,
+[data-design="aurora"] .dr-card[data-size="lg"] h1,
+[data-design="aurora"] .dr-card[data-size="lg"] h2 {
+    font-size: var(--fs-16) !important;
+}
+[data-design="aurora"] .dr-panel-header[data-size="xl"] .dr-panel-title,
+[data-design="aurora"] .dr-panel-header[data-size="xl"] .dr-heading,
+[data-design="aurora"] .dr-panel-header[data-size="xl"] h1,
+[data-design="aurora"] .dr-panel-header[data-size="xl"] h2,
+[data-design="aurora"] .dr-panel-header[data-size="xl"] h3,
+[data-design="aurora"] .dr-card[data-size="xl"] .dr-heading,
+[data-design="aurora"] .dr-card[data-size="xl"] h1,
+[data-design="aurora"] .dr-card[data-size="xl"] h2 {
+    font-size: var(--fs-20) !important;
+}
+[data-design="aurora"] .dr-btn[data-size="xs"],
+[data-design="aurora"] .dr-btn-icon[data-size="xs"],
+[data-design="aurora"] .dr-menu-item[data-size="xs"] {
+    font-size: var(--fs-12) !important;
+}
+[data-design="aurora"] .dr-btn[data-size="sm"],
+[data-design="aurora"] .dr-btn-icon[data-size="sm"],
+[data-design="aurora"] .dr-menu-item[data-size="sm"] {
+    font-size: var(--fs-12) !important;
+}
+[data-design="aurora"] .dr-btn[data-size="md"],
+[data-design="aurora"] .dr-btn-icon[data-size="md"],
+[data-design="aurora"] .dr-menu-item[data-size="md"] {
+    font-size: var(--fs-13) !important;
+}
+[data-design="aurora"] .dr-btn[data-size="lg"],
+[data-design="aurora"] .dr-btn-icon[data-size="lg"],
+[data-design="aurora"] .dr-menu-item[data-size="lg"] {
+    font-size: var(--fs-14) !important;
+}
+[data-design="aurora"] .dr-btn[data-size="xl"],
+[data-design="aurora"] .dr-btn-icon[data-size="xl"],
+[data-design="aurora"] .dr-menu-item[data-size="xl"] {
+    font-size: var(--fs-16) !important;
+}
+[data-design="aurora"] .dr-tag[data-size="xs"],
+[data-design="aurora"] .dr-badge[data-size="xs"],
+[data-design="aurora"] .dr-badge[data-size="xs"] span {
+    font-size: var(--fs-12) !important;
+}
+[data-design="aurora"] .dr-tag[data-size="sm"],
+[data-design="aurora"] .dr-badge[data-size="sm"],
+[data-design="aurora"] .dr-badge[data-size="sm"] span {
+    font-size: var(--fs-12) !important;
+}
+[data-design="aurora"] .dr-tag[data-size="md"],
+[data-design="aurora"] .dr-badge[data-size="md"],
+[data-design="aurora"] .dr-badge[data-size="md"] span {
+    font-size: var(--fs-12) !important;
+}
+[data-design="aurora"] .dr-tag[data-size="lg"],
+[data-design="aurora"] .dr-badge[data-size="lg"],
+[data-design="aurora"] .dr-badge[data-size="lg"] span {
+    font-size: var(--fs-13) !important;
+}
+[data-design="aurora"] .dr-tag[data-size="xl"],
+[data-design="aurora"] .dr-badge[data-size="xl"],
+[data-design="aurora"] .dr-badge[data-size="xl"] span {
+    font-size: var(--fs-14) !important;
+}
+[data-design="aurora"] .dr-p.dr-size-xs {
+    font-size: var(--fs-12) !important;
+}
+[data-design="aurora"] .dr-p.dr-size-sm {
+    font-size: var(--fs-13) !important;
+}
+[data-design="aurora"] .dr-p.dr-size-md {
+    font-size: var(--fs-14) !important;
+}
+[data-design="aurora"] .dr-p.dr-size-lg {
+    font-size: var(--fs-16) !important;
+}
+[data-design="aurora"] .dr-p.dr-size-xl {
+    font-size: var(--fs-20) !important;
 }

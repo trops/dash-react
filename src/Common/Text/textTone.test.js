@@ -45,3 +45,30 @@ describe("text tone hooks", () => {
         expect(screen.getByText("own")).not.toHaveClass("dr-caption-text");
     });
 });
+
+describe("Paragraph size (DASH-196)", () => {
+    const wrap = (ui) =>
+        render(
+            <ThemeContext.Provider value={{ currentTheme: {} }}>
+                {ui}
+            </ThemeContext.Provider>
+        );
+    test("md by default, size reaches it, an explicit textSize wins", () => {
+        wrap(
+            <>
+                <Paragraph text="body" />
+                <Paragraph text="big" size="lg" />
+                <Paragraph text="own" textSize="text-2xl" />
+            </>
+        );
+        expect(screen.getByText("body").closest(".dr-p")).toHaveClass(
+            "dr-size-md"
+        );
+        expect(screen.getByText("big").closest(".dr-p")).toHaveClass(
+            "dr-size-lg"
+        );
+        expect(screen.getByText("own").closest(".dr-p").className).not.toMatch(
+            /dr-size-/
+        );
+    });
+});
