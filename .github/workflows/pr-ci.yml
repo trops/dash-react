@@ -22,5 +22,7 @@ jobs:
               with:
                   node-version: 20
             - run: npm ci
+            # Storybook's test runner (axe checks, DASH-195) drives Chromium.
+            - run: npx playwright install --with-deps chromium
             - name: Validate (scripts/ci.sh)
               run: ./scripts/ci.sh
