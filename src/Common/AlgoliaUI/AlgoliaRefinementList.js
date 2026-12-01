@@ -23,16 +23,21 @@ export const AlgoliaRefinementList = ({
                     {items.map((item) => (
                         <li
                             key={item.label}
-                            className="px-2 py-1 cursor-pointer hover:text-indigo-600 hover:bg-gray-800 rounded justify-between flex flex-row xl:flex-row w-full"
+                            className="px-2 py-1 cursor-pointer hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] rounded justify-between flex flex-row xl:flex-row w-full"
                             onClick={(event) => {
                                 event.preventDefault();
                                 refine(item.value);
                             }}
                         >
                             <span
-                                className={`text-sm text-gray-300 hover:text-indigo-500 ${
-                                    item.isRefined && "font-bold text-green-500"
-                                }`}
+                                // Colours from the design tokens (readable in
+                                // dark and light); a chosen value is the accent.
+                                className={`text-sm ${item.isRefined ? "font-semibold" : ""}`}
+                                style={{
+                                    color: item.isRefined
+                                        ? "var(--accent-text)"
+                                        : "var(--text-2)",
+                                }}
                             >
                                 {item.label}
                             </span>

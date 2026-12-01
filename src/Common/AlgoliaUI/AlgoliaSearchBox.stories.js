@@ -3,7 +3,6 @@ import { mock, MockAlgolia } from "@dash";
 import { Hits } from "react-instantsearch-hooks-web";
 import { Tag } from "../Tag";
 
-console.log("MOCK: ", mock);
 //👇 This default export determines where your story goes in the story list
 export default {
     title: "Common/AlgoliaUI/AlgoliaSearchBox",
@@ -18,7 +17,9 @@ const Template = (args, ...props) => {
             style={{ background: "var(--raised-2)", color: "var(--text)" }}
         >
             <Tag text={hit.objectID} />
-            <p className="text-xs font-mono bg-green-500 p-2">{hit.title}</p>
+            <p className="text-xs p-2" style={{ color: "var(--text)" }}>
+                {hit.title}
+            </p>
         </div>
     );
 
