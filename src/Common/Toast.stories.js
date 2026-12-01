@@ -62,17 +62,6 @@ export const AllVariants = () => (
                     message="This is the primary toast notification."
                     onClose={() => {}}
                 />
-                <div className="text-sm text-gray-600 mt-2 font-mono">
-                    Padding: p-4
-                    <br />
-                    Rounded: rounded-md
-                    <br />
-                    Shadow: shadow-lg
-                    <br />
-                    <span className="text-green-600">
-                        ✅ GOOD: Progressive padding hierarchy established
-                    </span>
-                </div>
             </div>
             <div className="border-b pb-6">
                 <h3 className="text-lg font-semibold mb-4">
@@ -83,17 +72,6 @@ export const AllVariants = () => (
                     message="This is the secondary toast notification."
                     onClose={() => {}}
                 />
-                <div className="text-sm text-gray-600 mt-2 font-mono">
-                    Padding: p-3
-                    <br />
-                    Rounded: rounded-md
-                    <br />
-                    Shadow: shadow-lg
-                    <br />
-                    <span className="text-green-600">
-                        ✅ GOOD: Smaller than primary
-                    </span>
-                </div>
             </div>
             <div className="pb-6">
                 <h3 className="text-lg font-semibold mb-4">
@@ -104,17 +82,6 @@ export const AllVariants = () => (
                     message="This is the tertiary toast notification."
                     onClose={() => {}}
                 />
-                <div className="text-sm text-gray-600 mt-2 font-mono">
-                    Padding: p-2
-                    <br />
-                    Rounded: rounded-md
-                    <br />
-                    Shadow: shadow-lg
-                    <br />
-                    <span className="text-green-600">
-                        ✅ GOOD: Smallest variant, clear hierarchy
-                    </span>
-                </div>
             </div>
         </div>
     </MockWrapper>

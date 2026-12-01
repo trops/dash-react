@@ -54,7 +54,6 @@ export const TertiaryClassName = Template4.bind({});
 Primary.args = {
     //👇 The args you need here will depend on your component
     text: "Tag",
-    textColor: "text-gray-200",
 };
 
 Secondary.args = {
@@ -77,11 +76,17 @@ export const AllVariants = () => (
     <MockWrapper api={mock.api} theme={mock.themes}>
         <div className="space-y-8 p-4">
             <div className="border-b pb-6">
-                <h3 className="text-lg font-semibold mb-4">
+                <h3
+                    className="text-lg font-semibold mb-4"
+                    style={{ color: "var(--text)" }}
+                >
                     Tag (Primary Variant)
                 </h3>
                 <Tag text="Primary Tag" />
-                <div className="text-sm text-gray-600 mt-2 font-mono">
+                <div
+                    className="text-sm mt-2 font-mono"
+                    style={{ color: "var(--text-2)" }}
+                >
                     Text size: text-sm (default)
                     <br />
                     Padding: px-3 py-1.5
@@ -89,19 +94,20 @@ export const AllVariants = () => (
                     Font: font-medium
                     <br />
                     Rounded: rounded
-                    <br />
-                    <span className="text-green-600">
-                        ✅ GOOD: Progressive text/padding/font hierarchy
-                        established
-                    </span>
                 </div>
             </div>
             <div className="border-b pb-6">
-                <h3 className="text-lg font-semibold mb-4">
+                <h3
+                    className="text-lg font-semibold mb-4"
+                    style={{ color: "var(--text)" }}
+                >
                     Tag2 (Secondary Variant)
                 </h3>
                 <Tag2 text="Secondary Tag" />
-                <div className="text-sm text-gray-600 mt-2 font-mono">
+                <div
+                    className="text-sm mt-2 font-mono"
+                    style={{ color: "var(--text-2)" }}
+                >
                     Text size: text-xs (default)
                     <br />
                     Padding: px-2 py-1
@@ -109,18 +115,20 @@ export const AllVariants = () => (
                     Font: font-medium
                     <br />
                     Rounded: rounded
-                    <br />
-                    <span className="text-green-600">
-                        ✅ GOOD: Smaller than primary
-                    </span>
                 </div>
             </div>
             <div className="pb-6">
-                <h3 className="text-lg font-semibold mb-4">
+                <h3
+                    className="text-lg font-semibold mb-4"
+                    style={{ color: "var(--text)" }}
+                >
                     Tag3 (Tertiary Variant)
                 </h3>
                 <Tag3 text="Tertiary Tag" />
-                <div className="text-sm text-gray-600 mt-2 font-mono">
+                <div
+                    className="text-sm mt-2 font-mono"
+                    style={{ color: "var(--text-2)" }}
+                >
                     Text size: text-xs (default)
                     <br />
                     Padding: px-1.5 py-0.5
@@ -128,10 +136,6 @@ export const AllVariants = () => (
                     Font: font-normal
                     <br />
                     Rounded: rounded
-                    <br />
-                    <span className="text-green-600">
-                        ✅ GOOD: Smallest variant, clear hierarchy
-                    </span>
                 </div>
             </div>
         </div>

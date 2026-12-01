@@ -1,6 +1,5 @@
 import React from "react";
 import { AlertBanner } from "./AlertBanner";
-import { ThemeContext } from "@dash/Context/ThemeContext";
 
 export default {
     title: "Common/AlertBanner",
@@ -177,31 +176,19 @@ Compact.args = {
     animate: false,
 };
 
-// Light vs dark theme variant, side by side
-const VariantColumn = ({ themeVariant }) => (
-    <ThemeContext.Provider value={{ currentTheme: {}, themeVariant }}>
-        <div
-            className={`space-y-2 p-4 rounded ${
-                themeVariant === "light" ? "bg-white" : "bg-gray-900"
-            }`}
-        >
-            {["info", "success", "warning", "error"].map((v) => (
-                <AlertBanner
-                    key={v}
-                    variant={v}
-                    size="compact"
-                    title={v}
-                    message={`${themeVariant} theme ${v} message.`}
-                    animate={false}
-                />
-            ))}
-        </div>
-    </ThemeContext.Provider>
-);
+// Every variant; the preview decorator shows it in dark and light
 export const LightAndDark = () => (
-    <div className="grid grid-cols-2 gap-4">
-        <VariantColumn themeVariant="light" />
-        <VariantColumn themeVariant="dark" />
+    <div className="space-y-2">
+        {["info", "success", "warning", "error"].map((v) => (
+            <AlertBanner
+                key={v}
+                variant={v}
+                size="compact"
+                title={v}
+                message={`${v} message.`}
+                animate={false}
+            />
+        ))}
     </div>
 );
 LightAndDark.parameters = {

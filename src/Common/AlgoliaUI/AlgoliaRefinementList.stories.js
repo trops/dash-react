@@ -16,7 +16,10 @@ export default {
 //👇 We create a “template” of how args map to rendering
 const Template = (args, ...props) => {
     const Hit = ({ hit }) => (
-        <div className="flex flex-row bg-gray-900 p-2 rounded space-x-2">
+        <div
+            className="flex flex-row p-2 rounded space-x-2"
+            style={{ background: "var(--raised-2)", color: "var(--text)" }}
+        >
             <Tag text={hit.objectID} />
             <p className="text-xs font-mono bg-green-500 p-2">{hit.title}</p>
         </div>
@@ -72,7 +75,10 @@ const Template = (args, ...props) => {
 //👇 We create a “template” of how args map to rendering
 const TemplateTwoRows = (args, ...props) => {
     const Hit = ({ hit }) => (
-        <div className="flex flex-row bg-gray-900 p-2 rounded space-x-2">
+        <div
+            className="flex flex-row p-2 rounded space-x-2"
+            style={{ background: "var(--raised-2)", color: "var(--text)" }}
+        >
             <Tag text={hit.objectID} />
             <p className="text-xs font-mono bg-green-500 p-2">{hit.title}</p>
         </div>

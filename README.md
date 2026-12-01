@@ -169,6 +169,21 @@ npm run storybook
 - Document component props and usage
 - Visual regression testing
 
+Every story renders twice, dark and light side by side, in a real Dash theme.
+Pick the theme (`theme-1` or `hex`) with the **Theme** control in the toolbar.
+
+#### Adding a story
+
+Create `src/Common/<Component>.stories.js` next to the component (copy
+`templates/ComponentVariants.stories.template.js` for a 1/2/3 family). Give it a
+`title`, and render only the component: the preview decorator
+(`.storybook/preview.js`) already provides `ThemeContext`, `data-design`,
+`data-mode`, the theme's CSS variables and the background. Don't add your own
+`ThemeContext.Provider`, `data-mode` or background colors, and don't write notes
+in the story. For text or surfaces around the component use the Aurora variables
+(`var(--text)`, `var(--text-2)`, `var(--raised-2)`), never fixed colors like
+`text-gray-600` or `bg-white`, so the story reads in both modes.
+
 ---
 
 ## Build Process

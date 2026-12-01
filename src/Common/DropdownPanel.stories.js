@@ -33,7 +33,12 @@ export const Primary = () => {
                 <button
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
-                    className="px-3 py-1.5 text-sm rounded-md bg-white/10 hover:bg-white/20 transition-colors"
+                    className="px-3 py-1.5 text-sm rounded-md transition-colors"
+                    style={{
+                        background: "var(--raised-2)",
+                        color: "var(--text)",
+                        border: "1px solid var(--hairline-strong)",
+                    }}
                 >
                     Toggle Dropdown
                 </button>
@@ -67,7 +72,12 @@ export const Secondary = () => {
                 <button
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
-                    className="px-3 py-1.5 text-sm rounded-md bg-white/10 hover:bg-white/20 transition-colors"
+                    className="px-3 py-1.5 text-sm rounded-md transition-colors"
+                    style={{
+                        background: "var(--raised-2)",
+                        color: "var(--text)",
+                        border: "1px solid var(--hairline-strong)",
+                    }}
                 >
                     Toggle Dropdown
                 </button>
@@ -106,7 +116,12 @@ export const Tertiary = () => {
                 <button
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
-                    className="px-3 py-1.5 text-sm rounded-md bg-white/10 hover:bg-white/20 transition-colors"
+                    className="px-3 py-1.5 text-sm rounded-md transition-colors"
+                    style={{
+                        background: "var(--raised-2)",
+                        color: "var(--text)",
+                        border: "1px solid var(--hairline-strong)",
+                    }}
                 >
                     Toggle Dropdown
                 </button>
@@ -146,7 +161,12 @@ export const WithDescriptions = () => {
                 <button
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
-                    className="px-3 py-1.5 text-sm rounded-md bg-white/10 hover:bg-white/20 transition-colors"
+                    className="px-3 py-1.5 text-sm rounded-md transition-colors"
+                    style={{
+                        background: "var(--raised-2)",
+                        color: "var(--text)",
+                        border: "1px solid var(--hairline-strong)",
+                    }}
                 >
                     Select Provider
                 </button>
@@ -187,7 +207,12 @@ export const EmptyState = () => {
                 <button
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
-                    className="px-3 py-1.5 text-sm rounded-md bg-white/10 hover:bg-white/20 transition-colors"
+                    className="px-3 py-1.5 text-sm rounded-md transition-colors"
+                    style={{
+                        background: "var(--raised-2)",
+                        color: "var(--text)",
+                        border: "1px solid var(--hairline-strong)",
+                    }}
                 >
                     Toggle Dropdown
                 </button>
@@ -233,7 +258,10 @@ export const AllVariants = () => (
                         </MenuItem>
                     </DropdownPanel>
                 </div>
-                <div className="text-sm text-gray-600 mt-2 font-mono">
+                <div
+                    className="text-sm mt-2 font-mono"
+                    style={{ color: "var(--text-2)" }}
+                >
                     Theme: bg-primary-very-dark / border-primary-dark /
                     text-primary-medium
                     <br />
@@ -268,7 +296,10 @@ export const AllVariants = () => (
                         </MenuItem2>
                     </DropdownPanel2>
                 </div>
-                <div className="text-sm text-gray-600 mt-2 font-mono">
+                <div
+                    className="text-sm mt-2 font-mono"
+                    style={{ color: "var(--text-2)" }}
+                >
                     Theme: bg-secondary-very-dark / border-secondary-dark /
                     text-secondary-medium
                     <br />
@@ -303,7 +334,10 @@ export const AllVariants = () => (
                         </MenuItem3>
                     </DropdownPanel3>
                 </div>
-                <div className="text-sm text-gray-600 mt-2 font-mono">
+                <div
+                    className="text-sm mt-2 font-mono"
+                    style={{ color: "var(--text-2)" }}
+                >
                     Theme: bg-tertiary-very-dark / border-tertiary-dark /
                     text-tertiary-medium
                     <br />

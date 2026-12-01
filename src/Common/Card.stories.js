@@ -216,17 +216,6 @@ export const AllVariants = () => (
                         <span className="text-sm">Card Footer</span>
                     </Card.Footer>
                 </Card>
-                <div className="text-sm text-gray-600 mt-2 font-mono">
-                    Padding: p-6 (default)
-                    <br />
-                    Rounded: rounded-lg (default)
-                    <br />
-                    Shadow: shadow-md (default)
-                    <br />
-                    <span className="text-green-600">
-                        ✅ GOOD: Progressive sizing hierarchy established
-                    </span>
-                </div>
             </div>
             <div className="border-b pb-6">
                 <h3 className="text-lg font-semibold mb-4">
@@ -243,17 +232,6 @@ export const AllVariants = () => (
                         <span className="text-sm">Card Footer 2</span>
                     </Card2.Footer>
                 </Card2>
-                <div className="text-sm text-gray-600 mt-2 font-mono">
-                    Padding: p-4 (default)
-                    <br />
-                    Rounded: rounded-md (default)
-                    <br />
-                    Shadow: shadow (default)
-                    <br />
-                    <span className="text-green-600">
-                        ✅ GOOD: Medium sizing, smaller than primary
-                    </span>
-                </div>
             </div>
             <div className="pb-6">
                 <h3 className="text-lg font-semibold mb-4">
@@ -270,17 +248,6 @@ export const AllVariants = () => (
                         <span className="text-sm">Card Footer 3</span>
                     </Card3.Footer>
                 </Card3>
-                <div className="text-sm text-gray-600 mt-2 font-mono">
-                    Padding: p-2 (default)
-                    <br />
-                    Rounded: rounded (default)
-                    <br />
-                    Shadow: shadow-sm (default)
-                    <br />
-                    <span className="text-green-600">
-                        ✅ GOOD: Smallest variant, clear hierarchy
-                    </span>
-                </div>
             </div>
         </div>
     </MockWrapper>

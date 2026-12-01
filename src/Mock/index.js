@@ -1,17 +1,25 @@
 // Mock utilities for Storybook
 // This is a minimal mock for UI component stories
 
+import { createContext, useContext } from "react";
 import { ThemeContext } from "@dash/Context";
+
+// True inside the Storybook preview decorator, which already provides the
+// theme, mode and background (DASH-194). MockWrapper then renders only its
+// children.
+export const MockFrameContext = createContext(false);
+
+const DEFAULT_MOCK_COLORS = {
+    primary: "gray",
+    secondary: "blue",
+    tertiary: "indigo",
+};
 
 // Generate a realistic theme object similar to what ThemeModel produces
 // This mimics the structure from dash/src/Models/ThemeModel.js
-const generateMockTheme = () => {
+export const generateMockTheme = (colors = DEFAULT_MOCK_COLORS) => {
     const colorTypes = ["primary", "secondary", "tertiary"];
-    const defaultColors = {
-        primary: "gray",
-        secondary: "blue",
-        tertiary: "indigo",
-    };
+    const defaultColors = { ...DEFAULT_MOCK_COLORS, ...colors };
 
     const variants = {
         light: {
@@ -120,8 +128,13 @@ export const MockWrapper = ({
     theme = mock.themes,
     variant = "dark",
 }) => {
+    const inFrame = useContext(MockFrameContext);
     // The currentTheme should be either the light or dark variant, not the whole theme object
     const currentTheme = theme && variant in theme ? theme[variant] : theme;
+
+    if (inFrame) {
+        return <>{children}</>;
+    }
 
     return (
         <ThemeContext.Provider value={{ currentTheme }}>

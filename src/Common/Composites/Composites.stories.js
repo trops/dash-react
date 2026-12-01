@@ -208,10 +208,15 @@ export const SettingsModalStatic = () => {
                                     type="button"
                                     onClick={() => setTab(btn.id)}
                                     className={`text-left px-3 py-2 rounded-md text-sm transition-colors duration-150 ${
-                                        tab === btn.id
-                                            ? "bg-white/10 font-medium"
-                                            : ""
+                                        tab === btn.id ? "font-medium" : ""
                                     }`}
+                                    style={{
+                                        background:
+                                            tab === btn.id
+                                                ? "var(--accent-soft)"
+                                                : "transparent",
+                                        color: "var(--text)",
+                                    }}
                                 >
                                     {btn.label}
                                 </button>
@@ -333,7 +338,13 @@ export const SettingsModalStatic = () => {
                             </div>
 
                             {/* Footer */}
-                            <div className="flex flex-row items-center justify-between flex-shrink-0 px-4 py-3 border-t border-gray-700 bg-black/20 rounded-b-lg">
+                            <div
+                                className="flex flex-row items-center justify-between flex-shrink-0 px-4 py-3 border-t rounded-b-lg"
+                                style={{
+                                    borderColor: "var(--hairline)",
+                                    background: "var(--raised-2)",
+                                }}
+                            >
                                 <span className="text-sm">
                                     Widget: CPU Monitor
                                 </span>
