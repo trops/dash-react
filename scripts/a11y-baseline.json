@@ -1,0 +1,282 @@
+{
+    "common-alert--all-variants": {
+        "light": {
+            "color-contrast": 2
+        }
+    },
+    "common-alert--secondary": {
+        "light": {
+            "color-contrast": 2
+        }
+    },
+    "common-alertbanner--with-custom-content": {
+        "dark": {
+            "color-contrast": 1
+        }
+    },
+    "common-breadcrumbs--all-variants": {
+        "dark": {
+            "color-contrast": 3
+        },
+        "light": {
+            "color-contrast": 3
+        }
+    },
+    "common-buttonicon--all-variants": {
+        "light": {
+            "color-contrast": 2
+        }
+    },
+    "common-buttonicon--secondary": {
+        "light": {
+            "color-contrast": 1
+        }
+    },
+    "common-buttonicon--tertiary": {
+        "light": {
+            "color-contrast": 1
+        }
+    },
+    "common-choicemenu--ai-picker": {
+        "light": {
+            "color-contrast": 1
+        }
+    },
+    "common-choicemenu--type": {
+        "light": {
+            "color-contrast": 1
+        }
+    },
+    "common-coderenderer--primary-error": {
+        "dark": {
+            "color-contrast": 1
+        }
+    },
+    "common-dashpanel--all-variants": {
+        "dark": {
+            "color-contrast": 3
+        },
+        "light": {
+            "color-contrast": 7
+        }
+    },
+    "common-dashpanel--secondary": {
+        "light": {
+            "color-contrast": 3
+        }
+    },
+    "common-dropdownpanel--all-variants": {
+        "light": {
+            "color-contrast": 8
+        }
+    },
+    "common-dropdownpanel--empty-state": {
+        "light": {
+            "color-contrast": 1
+        }
+    },
+    "common-dropdownpanel--secondary": {
+        "light": {
+            "color-contrast": 4
+        }
+    },
+    "common-dropdownpanel--tertiary": {
+        "light": {
+            "color-contrast": 4
+        }
+    },
+    "common-dropdownpanel--with-descriptions": {
+        "light": {
+            "color-contrast": 7
+        }
+    },
+    "common-filtermenu--orgs": {
+        "light": {
+            "color-contrast": 1
+        }
+    },
+    "common-filtermenu--teams-preselected": {
+        "light": {
+            "color-contrast": 1
+        }
+    },
+    "common-form-inputtext--value": {
+        "dark": {
+            "label": 3
+        },
+        "light": {
+            "label": 3
+        }
+    },
+    "common-form-selectmenu--value": {
+        "dark": {
+            "select-name": 1
+        },
+        "light": {
+            "select-name": 1
+        }
+    },
+    "common-menu--secondary": {
+        "light": {
+            "color-contrast": 3
+        }
+    },
+    "common-menu--tertiary": {
+        "light": {
+            "color-contrast": 3
+        }
+    },
+    "common-menuitem--all-variants": {
+        "light": {
+            "color-contrast": 2
+        }
+    },
+    "common-menuitem--secondary": {
+        "light": {
+            "color-contrast": 1
+        }
+    },
+    "common-menuitem--tertiary": {
+        "light": {
+            "color-contrast": 1
+        }
+    },
+    "common-panel--all-variants": {
+        "light": {
+            "color-contrast": 2
+        }
+    },
+    "common-panel--secondary": {
+        "light": {
+            "color-contrast": 1
+        }
+    },
+    "common-panel--tertiary": {
+        "light": {
+            "color-contrast": 1
+        }
+    },
+    "common-progressbar--all-variants": {
+        "dark": {
+            "color-contrast": 3
+        },
+        "light": {
+            "color-contrast": 3
+        }
+    },
+    "common-table--all-variants": {
+        "dark": {
+            "color-contrast": 3
+        },
+        "light": {
+            "color-contrast": 3
+        }
+    },
+    "common-table--custom-render": {
+        "dark": {
+            "color-contrast": 1
+        },
+        "light": {
+            "color-contrast": 1
+        }
+    },
+    "common-tag--all-variants": {
+        "light": {
+            "color-contrast": 2
+        }
+    },
+    "common-tag--secondary": {
+        "light": {
+            "color-contrast": 1
+        }
+    },
+    "common-tag--tertiary": {
+        "light": {
+            "color-contrast": 1
+        }
+    },
+    "common-tag--tertiary-class-name": {
+        "dark": {
+            "color-contrast": 1
+        },
+        "light": {
+            "color-contrast": 1
+        }
+    },
+    "common-text-subheading--primary": {
+        "dark": {
+            "color-contrast": 1
+        }
+    },
+    "common-text-subheading--secondary": {
+        "dark": {
+            "color-contrast": 1
+        }
+    },
+    "common-text-subheading--tertiary": {
+        "dark": {
+            "color-contrast": 1
+        }
+    },
+    "common-toast--all-variants": {
+        "light": {
+            "color-contrast": 2
+        }
+    },
+    "common-toast--secondary": {
+        "light": {
+            "color-contrast": 2
+        }
+    },
+    "composites--confirmation-modal-static": {
+        "light": {
+            "color-contrast": 2
+        }
+    },
+    "composites--content-page": {
+        "light": {
+            "color-contrast": 1
+        }
+    },
+    "composites--dashboard-card-grid": {
+        "light": {
+            "color-contrast": 1
+        }
+    },
+    "composites--form-panel": {
+        "dark": {
+            "color-contrast": 4
+        },
+        "light": {
+            "color-contrast": 3
+        }
+    },
+    "composites--notification-center": {
+        "light": {
+            "color-contrast": 4
+        }
+    },
+    "composites-navigation--navbar-with-sidebar": {
+        "light": {
+            "color-contrast": 1
+        }
+    },
+    "composites-new--data-list-example": {
+        "dark": {
+            "color-contrast": 6
+        },
+        "light": {
+            "color-contrast": 1
+        }
+    },
+    "composites-new--stat-cards": {
+        "light": {
+            "color-contrast": 1
+        }
+    },
+    "composites-new--stepper-example": {
+        "dark": {
+            "color-contrast": 2
+        }
+    }
+}
