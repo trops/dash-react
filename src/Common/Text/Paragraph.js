@@ -6,6 +6,7 @@ import { hasOwnTextColor } from "./textTone";
 
 function Paragraph({
     text = null,
+    size = "md", // xs · sm · md · lg · xl on the body scale (DASH-196); textSize wins
     padding = "py-2",
     onClick = null,
     scrollable = false,
@@ -31,7 +32,7 @@ function Paragraph({
 
     return (
         <LayoutContainer
-            className={`${hasOwnTextColor(className, props.textColor) ? "" : "dr-paragraph"} ${styles.textSize || "text-base"} ${styles.lineHeight || "leading-relaxed"} ${styles.textColor || ""} ${styles.backgroundColor || ""} ${styles.fontWeight || "font-normal"} ${className}`}
+            className={`dr-p ${props.textSize ? "" : `dr-size-${size}`} ${hasOwnTextColor(className, props.textColor) ? "" : "dr-paragraph"} ${styles.textSize || "text-base"} ${styles.lineHeight || "leading-relaxed"} ${styles.textColor || ""} ${styles.backgroundColor || ""} ${styles.fontWeight || "font-normal"} ${className}`}
             onClick={onClick}
             scrollable={scrollable}
             grow={grow}
@@ -48,6 +49,7 @@ function Paragraph({
 
 function Paragraph2({
     text,
+    size = "sm", // xs · sm · md · lg · xl on the body scale (DASH-196); textSize wins
     padding = "py-1.5",
     onClick = null,
     scrollable = false,
@@ -70,7 +72,7 @@ function Paragraph2({
 
     return (
         <LayoutContainer
-            className={`${hasOwnTextColor(className, props.textColor) ? "" : "dr-paragraph"} ${styles.textSize || "text-sm"} ${styles.lineHeight || "leading-relaxed"} ${styles.textColor || ""} ${styles.backgroundColor || ""} ${styles.fontWeight || "font-normal"} ${className}`}
+            className={`dr-p ${props.textSize ? "" : `dr-size-${size}`} ${hasOwnTextColor(className, props.textColor) ? "" : "dr-paragraph"} ${styles.textSize || "text-sm"} ${styles.lineHeight || "leading-relaxed"} ${styles.textColor || ""} ${styles.backgroundColor || ""} ${styles.fontWeight || "font-normal"} ${className}`}
             onClick={onClick}
             scrollable={scrollable}
             grow={grow}
@@ -85,6 +87,7 @@ function Paragraph2({
 
 function Paragraph3({
     text,
+    size = "xs", // xs · sm · md · lg · xl on the body scale (DASH-196); textSize wins
     padding = "py-1",
     onClick = null,
     scrollable = false,
@@ -108,7 +111,7 @@ function Paragraph3({
 
     return (
         <LayoutContainer
-            className={`${hasOwnTextColor(className, props.textColor) ? "" : "dr-paragraph"} ${styles.textSize || "text-xs"} ${styles.lineHeight || "leading-relaxed"} ${styles.textColor || ""} ${styles.backgroundColor || ""} ${styles.fontWeight || "font-normal"} ${className}`}
+            className={`dr-p ${props.textSize ? "" : `dr-size-${size}`} ${hasOwnTextColor(className, props.textColor) ? "" : "dr-paragraph"} ${styles.textSize || "text-xs"} ${styles.lineHeight || "leading-relaxed"} ${styles.textColor || ""} ${styles.backgroundColor || ""} ${styles.fontWeight || "font-normal"} ${className}`}
             onClick={onClick}
             scrollable={scrollable}
             grow={grow}

@@ -134,6 +134,7 @@ const STATE_STYLES = {
  *   for a single badge whose state changes while you look at it.
  */
 const StatusBadge = ({
+    size = "md", // xs · sm · md · lg · xl (DASH-196)
     state = "neutral",
     label = null,
     compact = false,
@@ -162,7 +163,8 @@ const StatusBadge = ({
     if (compact) {
         return (
             <span
-                className={`inline-flex items-center gap-1.5 ${className}`}
+                data-size={size}
+                className={`dr-badge inline-flex items-center gap-1.5 ${className}`}
                 {...liveProps}
             >
                 <span
@@ -183,7 +185,8 @@ const StatusBadge = ({
 
     return (
         <span
-            className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium ${borderRadius} ${stateStyle.bg} ${stateStyle.text} ${className}`}
+            data-size={size}
+            className={`dr-badge inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium ${borderRadius} ${stateStyle.bg} ${stateStyle.text} ${className}`}
             {...liveProps}
         >
             <span

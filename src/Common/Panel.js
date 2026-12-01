@@ -9,7 +9,7 @@ import { LayoutContainer } from "@dash/Layout";
 
 const PanelHeader = ({
     children,
-    titleSize = "sm", // sm 14 · md 16 · lg 20 (DASH-196); never set by the variant
+    size = "md", // xs · sm · md · lg · xl: the title on the type scale (DASH-196); never set by the variant
     border = false,
     className = "",
     padding = true,
@@ -29,7 +29,7 @@ const PanelHeader = ({
     return (
         <div
             id={id}
-            data-title-size={titleSize}
+            data-size={size}
             className={`dr-panel-header flex ${direction === "horizontal" ? "flex-row" : "flex-col"} ${rounded} ${
                 border === true ? "border-b" : ""
             } justify-between items-center ${
@@ -162,7 +162,7 @@ Panel.Footer = PanelFooter;
 
 const PanelHeader2 = ({
     children,
-    titleSize = "sm", // sm 14 · md 16 · lg 20 (DASH-196); never set by the variant
+    size = "md", // xs · sm · md · lg · xl: the title on the type scale (DASH-196); never set by the variant
     border = false,
     className = "",
     padding = true,
@@ -179,7 +179,7 @@ const PanelHeader2 = ({
     });
     return (
         <div
-            data-title-size={titleSize}
+            data-size={size}
             className={`dr-panel-header dr-v2 flex ${direction === "horizontal" ? "flex-row" : "flex-col"} ${rounded} ${
                 border === true ? "border-b" : ""
             } justify-between items-center ${
@@ -311,7 +311,7 @@ Panel2.Footer = PanelFooter2;
 
 const PanelHeader3 = ({
     children,
-    titleSize = "sm", // sm 14 · md 16 · lg 20 (DASH-196); never set by the variant
+    size = "md", // xs · sm · md · lg · xl: the title on the type scale (DASH-196); never set by the variant
     border = false,
     className = "",
     padding = true,
@@ -329,7 +329,7 @@ const PanelHeader3 = ({
 
     return (
         <div
-            data-title-size={titleSize}
+            data-size={size}
             className={`dr-panel-header dr-v3 flex ${direction === "horizontal" ? "flex-row" : "flex-col"} ${rounded} ${
                 border === true ? "border-b" : ""
             } justify-between items-center ${

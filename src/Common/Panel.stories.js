@@ -294,22 +294,22 @@ export const AllVariants = () => (
     </MockWrapper>
 );
 
-// DASH-196: a bigger title is a choice (titleSize), never the variant.
-// sm (14, default) for widgets; md (16) a featured panel or page section;
-// lg (20) a panel that is the whole page.
-export const TitleSizes = () => (
+// DASH-196: a bigger title is a choice (size), never the variant. md (14,
+// the default) for widgets; lg (16) a featured panel or page section; xl
+// (20) a panel that is the whole page.
+export const Sizes = () => (
     <div className="flex flex-col gap-4 w-full">
         {[
-            ["sm", "Widget title (sm, default)"],
-            ["md", "Featured panel (md)"],
-            ["lg", "Whole-page panel (lg)"],
+            ["md", "Widget title (md, default)"],
+            ["lg", "Featured panel (lg)"],
+            ["xl", "Whole-page panel (xl)"],
         ].map(([size, title]) => (
             <Panel key={size} height="h-fit" scrollable={false}>
-                <Panel.Header titleSize={size} border={true}>
+                <Panel.Header size={size} border={true}>
                     <Heading title={title} padding={false} />
                 </Panel.Header>
                 <Panel.Body>
-                    <Paragraph text="The same panel; only the header's titleSize differs." />
+                    <Paragraph text="The same panel; only the header's size differs." />
                 </Panel.Body>
             </Panel>
         ))}

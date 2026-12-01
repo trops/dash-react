@@ -33,7 +33,7 @@ const Card = forwardRef(
     (
         {
             children,
-            titleSize = "sm", // sm 14 · md 16 · lg 20 (DASH-196)
+            size = "md", // xs · sm · md · lg · xl: the title on the type scale (DASH-196)
             onClick = null,
             padding = "p-6",
             rounded = "rounded-lg",
@@ -80,7 +80,7 @@ const Card = forwardRef(
                 ref={ref}
                 id={uuid}
                 data-testid={testId}
-                data-title-size={titleSize}
+                data-size={size}
                 {...clickableProps(onClick, { disabled, ariaLabel })}
                 className={`dr-card ${selected ? selectedBg : styles.backgroundColor} ${selected ? selectedBorder : styles.borderColor} ${styles.textColor} ${padding} ${rounded} ${shadow} transition-all duration-200 ${hoverStyles} ${clickableStyles} border ${className}`}
             >
@@ -94,7 +94,7 @@ const Card2 = forwardRef(
     (
         {
             children,
-            titleSize = "sm", // sm 14 · md 16 · lg 20 (DASH-196)
+            size = "md", // xs · sm · md · lg · xl: the title on the type scale (DASH-196)
             onClick = null,
             padding = "p-4",
             rounded = "rounded-md",
@@ -141,7 +141,7 @@ const Card2 = forwardRef(
                 ref={ref}
                 id={uuid}
                 data-testid={testId}
-                data-title-size={titleSize}
+                data-size={size}
                 {...clickableProps(onClick, { disabled, ariaLabel })}
                 className={`dr-card dr-v2 ${selected ? selectedBg : styles.backgroundColor} ${selected ? selectedBorder : styles.borderColor} ${styles.textColor} ${padding} ${rounded} ${shadow} transition-all duration-200 ${hoverStyles} ${clickableStyles} border ${className}`}
             >
@@ -155,7 +155,7 @@ const Card3 = forwardRef(
     (
         {
             children,
-            titleSize = "sm", // sm 14 · md 16 · lg 20 (DASH-196)
+            size = "md", // xs · sm · md · lg · xl: the title on the type scale (DASH-196)
             onClick = null,
             padding = "p-2",
             rounded = "rounded",
@@ -202,7 +202,7 @@ const Card3 = forwardRef(
                 ref={ref}
                 id={uuid}
                 data-testid={testId}
-                data-title-size={titleSize}
+                data-size={size}
                 {...clickableProps(onClick, { disabled, ariaLabel })}
                 className={`dr-card dr-v3 ${selected ? selectedBg : styles.backgroundColor} ${selected ? selectedBorder : styles.borderColor} ${styles.textColor} ${padding} ${rounded} ${shadow} transition-all duration-200 ${hoverStyles} ${clickableStyles} border ${className}`}
             >

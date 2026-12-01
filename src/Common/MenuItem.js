@@ -21,6 +21,7 @@ function menuItemProps(onClick) {
 }
 
 const MenuItem = ({
+    size = "md", // xs · sm · md · lg · xl (DASH-196)
     onClick = null,
     theme = true,
     border = false,
@@ -61,6 +62,7 @@ const MenuItem = ({
         <div
             id={uuid}
             {...menuItemProps(onClick)}
+            data-size={size}
             className={`dr-menu-item dr-v1 flex flex-row ${styles.string} ${
                 border === true && "border-4"
             } ${padding} ${rounded} items-center space-x-2 text-sm transition-colors duration-150 focus-visible:outline-none ${className}`}
@@ -71,6 +73,7 @@ const MenuItem = ({
 };
 
 const MenuItem2 = ({
+    size = "md", // xs · sm · md · lg · xl (DASH-196)
     onClick = null,
     border = false,
     backgroundColor = null,
@@ -115,6 +118,7 @@ const MenuItem2 = ({
         <div
             id={uuid}
             {...menuItemProps(onClick)}
+            data-size={size}
             className={`dr-menu-item dr-v2 flex flex-row ${baseStyles} ${
                 className !== "" ? className : baseTextStyles
             } ${styles.string} transition-colors duration-150`}
@@ -125,6 +129,7 @@ const MenuItem2 = ({
 };
 
 const MenuItem3 = ({
+    size = "md", // xs · sm · md · lg · xl (DASH-196)
     innerRef = null,
     onClick = null,
     theme = true,
@@ -171,6 +176,7 @@ const MenuItem3 = ({
         <div
             id={uuid}
             {...menuItemProps(onClick)}
+            data-size={size}
             className={`dr-menu-item dr-v3 flex flex-row ${baseStyles} ${
                 className !== "" ? className : baseTextStyles
             } ${styles.string} transition-colors duration-150`}

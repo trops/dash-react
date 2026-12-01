@@ -40,12 +40,18 @@ describe("variant rules (DASH-196)", () => {
             ".dr-stat",
         ].forEach((sel) => expect(section).toContain(sel));
     });
-    test("titleSize md and lg map to the 16 and 20 steps", () => {
-        expect(section).toMatch(
-            /\[data-title-size="md"\][^{]*\{\s*font-size: var\(--fs-16\)/
+    test.each([
+        ["dr-panel-header", "md", 14],
+        ["dr-panel-header", "lg", 16],
+        ["dr-panel-header", "xl", 20],
+        ["dr-btn", "md", 13],
+        ["dr-menu-item", "lg", 14],
+        ["dr-tag", "md", 12],
+        ["dr-badge", "lg", 13],
+    ])("%s size=%s is %ipx", (cls, size, px) => {
+        const re = new RegExp(
+            String.raw`\.${cls}\[data-size="${size}"\][^{]*\{\s*font-size: var\(--fs-${px}\)`
         );
-        expect(section).toMatch(
-            /\[data-title-size="lg"\][^{]*\{\s*font-size: var\(--fs-20\)/
-        );
+        expect(section).toMatch(re);
     });
 });

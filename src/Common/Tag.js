@@ -4,7 +4,8 @@ import { getStylesForItem, themeObjects, getUUID } from "@dash/Utils";
 
 const Tag = ({
     text,
-    textSize = "text-sm",
+    textSize = null, // a Tailwind class; when set it wins over size
+    size = "md", // xs · sm · md · lg · xl (DASH-196)
     onClick = null,
     className = "",
     children,
@@ -24,13 +25,14 @@ const Tag = ({
 
     const stylesCalculated = `${styles.string} font-medium ${rounded} ${
         border ? "border" : ""
-    } ${onClick !== null ? "cursor-pointer" : ""} ${textSize} ${className}`;
+    } ${onClick !== null ? "cursor-pointer" : ""} ${textSize || "text-sm"} ${className}`;
 
     const uuid = getUUID("", "tag");
     return (
         <span
             id={uuid}
             onClick={onClick}
+            data-size={textSize ? undefined : size}
             className={`dr-tag dr-v1 flex flex-row w-fit ${stylesCalculated} ${padding} whitespace-nowrap items-center justify-center transition-colors duration-150`}
         >
             {children !== undefined ? children : text}
@@ -40,7 +42,8 @@ const Tag = ({
 
 const Tag2 = ({
     text,
-    textSize = "text-xs",
+    textSize = null, // a Tailwind class; when set it wins over size
+    size = "md", // xs · sm · md · lg · xl (DASH-196)
     onClick = null,
     className = "",
     active = false,
@@ -62,13 +65,14 @@ const Tag2 = ({
 
     const stylesCalculated = `${colorClasses} ${styles.borderColor || ""} font-medium ${rounded} ${
         border ? "border" : ""
-    } ${onClick !== null ? "cursor-pointer" : ""} ${textSize} ${className}`;
+    } ${onClick !== null ? "cursor-pointer" : ""} ${textSize || "text-xs"} ${className}`;
 
     const uuid = getUUID("", "tag-2");
     return (
         <span
             id={uuid}
             onClick={onClick}
+            data-size={textSize ? undefined : size}
             className={`dr-tag dr-v2 flex flex-row w-fit ${stylesCalculated} ${padding} whitespace-nowrap items-center justify-center transition-colors duration-150`}
         >
             {children !== undefined ? children : text}
@@ -78,7 +82,8 @@ const Tag2 = ({
 
 const Tag3 = ({
     text,
-    textSize = "text-xs",
+    textSize = null, // a Tailwind class; when set it wins over size
+    size = "md", // xs · sm · md · lg · xl (DASH-196)
     onClick = null,
     className = "",
     children,
@@ -95,12 +100,13 @@ const Tag3 = ({
 
     const stylesCalculated = `${styles.string} font-normal ${rounded} ${
         border ? "border" : ""
-    } ${onClick !== null ? "cursor-pointer" : ""} ${textSize} ${className}`;
+    } ${onClick !== null ? "cursor-pointer" : ""} ${textSize || "text-xs"} ${className}`;
     const uuid = getUUID("", "tag-3");
     return (
         <span
             id={uuid}
             onClick={onClick}
+            data-size={textSize ? undefined : size}
             className={`dr-tag dr-v3 flex flex-row w-fit ${stylesCalculated} ${padding} whitespace-nowrap items-center justify-center transition-colors duration-150`}
         >
             {children !== undefined ? children : text}

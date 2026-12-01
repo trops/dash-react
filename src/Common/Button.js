@@ -60,6 +60,7 @@ const Button = ({
             title={tooltip}
             aria-label={ariaLabel ?? ariaLabelAttr}
             data-testid={testId}
+            data-size={textSize ? undefined : size}
             className={`dr-btn dr-btn-primary ${danger ? "dr-btn-danger" : ""} flex flex-nowrap whitespace-nowrap flex-row justify-center items-center ${styles.string} ${width} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${styles.focusRingColor || ""} ${className}`}
         >
             {children !== undefined ? children : title}
@@ -111,6 +112,7 @@ const Button2 = ({
             title={tooltip}
             aria-label={ariaLabel ?? ariaLabelAttr}
             data-testid={testId}
+            data-size={textSize ? undefined : size}
             className={`dr-btn dr-btn-secondary ${danger ? "dr-btn-danger" : ""} flex flex-row flex-shrink whitespace-nowrap justify-center items-center ${styles.string} ${width} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${className}`}
         >
             {children !== undefined ? children : title}
@@ -161,6 +163,7 @@ const Button3 = ({
             title={tooltip}
             aria-label={ariaLabel ?? ariaLabelAttr}
             data-testid={testId}
+            data-size={textSize ? undefined : size}
             className={`dr-btn dr-btn-ghost ${danger ? "dr-btn-danger" : ""} flex flex-row whitespace-nowrap justify-center items-center ${styles.string} ${width} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${className}`}
         >
             {children !== undefined ? children : title}
