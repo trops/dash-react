@@ -117,6 +117,8 @@ node scripts/lint.js --check-base origin/main
 # 2a2. Storybook accessibility (DASH-195): axe on every story in dark and
 # light, from a static Storybook build (no dev server), against
 # scripts/a11y-baseline.json, which only goes down like the ESLint one.
+# A story that throws on render fails here too (DASH-219), by name: the smoke
+# tests' Jest report is checked, and there is no known-broken list.
 step "Checking the a11y baseline didn't rise vs origin/main"
 node scripts/a11y.js --check-base origin/main
 node --test scripts/a11y.test.js
@@ -124,8 +126,9 @@ node --test scripts/a11y.test.js
 step "Checking Storybook accessibility (axe, dark and light, new failures only)"
 npm run check:a11y
 
-# The fixture story has dark-on-dark text: the check must fail on it
-# (exit 1), or it has stopped catching contrast problems (exit 2 or other).
+# The fixture stories have dark-on-dark text and a story that throws on render:
+# the check must fail on them (exit 1), or it has stopped catching contrast
+# problems or broken stories (exit 2 or other).
 step "Proving the a11y check catches dark-on-dark text"
 FIXTURE_RC=0
 npm run check:a11y:fixture || FIXTURE_RC=$?

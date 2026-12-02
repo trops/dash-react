@@ -4,7 +4,7 @@ const assert = require("node:assert");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { execFileSync } = require("child_process");
+const { execFileSync, spawnSync } = require("child_process");
 const {
     parseResults,
     compare,
@@ -12,9 +12,11 @@ const {
     planUpdate,
     risesSinceBase,
     fixtureVerdict,
+    failedStories,
+    failedFixtures,
+    readReport,
     RULES,
     MODES,
-    NO_RESULT,
 } = require("./a11y.js");
 
 const root = path.resolve(__dirname, "..");
@@ -107,14 +109,170 @@ test("parseResults: errors when a story lacks a dark or light result", () => {
     ]);
 });
 
-test("parseResults: a story with no result file is a no-result failure that can't grow", () => {
-    const { current, problems } = parseResults([], ["a--x"]);
+test("parseResults: a story with no result file is not baselined (the report fails it); a fixture with none is no problem", () => {
+    const { current, problems } = parseResults(
+        [],
+        ["a--x", "a11y-fixtures-broken--throws-on-render"]
+    );
     assert.deepStrictEqual(problems, []);
-    assert.deepStrictEqual(current, {
-        "a--x": { dark: { [NO_RESULT]: 1 }, light: { [NO_RESULT]: 1 } },
+    assert.deepStrictEqual(current, {});
+});
+
+test("baselineProblems: a no-result entry is rejected, so no known-broken list can exist", () => {
+    const problems = baselineProblems({
+        "a--x": { dark: { "no-result": 1 }, light: { "no-result": 1 } },
     });
-    assert.strictEqual(compare({}, current).added.length, 2);
-    assert.strictEqual(compare(current, current).added.length, 0);
+    assert.strictEqual(problems.length, 2);
+    assert.ok(problems.every((p) => p.includes("no-result")));
+});
+
+const failedTest = (title, name, message) => ({
+    ancestorTitles: [title, name],
+    title: "smoke-test",
+    fullName: `${title} ${name} smoke-test`,
+    status: "failed",
+    failureMessages: [message],
+});
+const passedTest = (title, name) => ({
+    ancestorTitles: [title, name],
+    title: "smoke-test",
+    status: "passed",
+    failureMessages: [],
+});
+const reportOf = (...assertionResults) => ({
+    testResults: [
+        { name: "/x/y.stories.js", status: "failed", assertionResults },
+    ],
+});
+
+test("failedStories: the title and the error of a failed non-fixture test", () => {
+    const report = reportOf(
+        passedTest("Common/Ok", "Primary"),
+        failedTest(
+            "Common/AlgoliaUI/AlgoliaSearchBox",
+            "Primary",
+            "\u001b[31mError: boom\u001b[0m\n    at render"
+        ),
+        failedTest(
+            "A11y Fixtures/Broken",
+            "ThrowsOnRender",
+            "Error: on purpose"
+        )
+    );
+    assert.deepStrictEqual(failedStories(report), [
+        {
+            title: "Common/AlgoliaUI/AlgoliaSearchBox / Primary",
+            error: "Error: boom",
+        },
+    ]);
+    assert.deepStrictEqual(failedFixtures(report), [
+        {
+            title: "A11y Fixtures/Broken / ThrowsOnRender",
+            error: "Error: on purpose",
+        },
+    ]);
+});
+
+test("failedStories: a suite that failed before any test ran is a failure", () => {
+    const failed = failedStories({
+        testResults: [
+            {
+                name: path.join(root, "src/X.stories.js"),
+                status: "failed",
+                assertionResults: [],
+                message: "SyntaxError: nope",
+            },
+        ],
+    });
+    assert.strictEqual(failed.length, 1);
+    assert.strictEqual(failed[0].error, "SyntaxError: nope");
+});
+
+test("failedStories: nothing failed, nothing returned", () => {
+    assert.deepStrictEqual(failedStories(null), []);
+    assert.deepStrictEqual(
+        failedStories({
+            testResults: [
+                {
+                    status: "passed",
+                    assertionResults: [passedTest("A/B", "C")],
+                },
+            ],
+        }),
+        []
+    );
+});
+
+test("readReport: a missing or unparseable report is an error", (t) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dash-a11y-report-"));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    assert.throws(() => readReport(dir), /missing/);
+    fs.writeFileSync(path.join(dir, "report.json"), "{ not json");
+    assert.throws(() => readReport(dir));
+    fs.writeFileSync(path.join(dir, "report.json"), '{"testResults":[]}');
+    assert.deepStrictEqual(readReport(dir), { testResults: [] });
+});
+
+// Runs `node scripts/a11y.js` on a fake root: a static build index, result
+// files and (optionally) a test-storybook report.
+function runMain(t, { report, args = [] }) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dash-a11y-main-"));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    fs.mkdirSync(path.join(dir, "storybook-static"));
+    fs.writeFileSync(
+        path.join(dir, "storybook-static/index.json"),
+        JSON.stringify({
+            entries: { "a--x": { id: "a--x", type: "story" } },
+        })
+    );
+    fs.mkdirSync(path.join(dir, "__a11y__"));
+    fs.writeFileSync(
+        path.join(dir, "__a11y__/a--x.json"),
+        JSON.stringify(result("a--x"))
+    );
+    if (report !== undefined) {
+        fs.writeFileSync(
+            path.join(dir, "__a11y__/report.json"),
+            typeof report === "string" ? report : JSON.stringify(report)
+        );
+    }
+    const r = spawnSync(
+        process.execPath,
+        [path.join(__dirname, "a11y.js"), ...args],
+        { env: { ...process.env, A11Y_ROOT: dir }, encoding: "utf8" }
+    );
+    return { code: r.status, out: r.stdout + r.stderr };
+}
+
+test("main: a report with a failed story exits 1 and prints its title and error", (t) => {
+    const { code, out } = runMain(t, {
+        report: reportOf(
+            failedTest("Common/Broken", "Primary", "Error: it threw")
+        ),
+    });
+    assert.strictEqual(code, 1);
+    assert.ok(out.includes("Common/Broken / Primary"), out);
+    assert.ok(out.includes("Error: it threw"), out);
+});
+
+test("main: a missing or unparseable report exits 1", (t) => {
+    assert.strictEqual(runMain(t, {}).code, 1);
+    assert.strictEqual(runMain(t, { report: "{ nope" }).code, 1);
+});
+
+test("main: a report with no failures passes", (t) => {
+    const { code, out } = runMain(t, {
+        report: reportOf(passedTest("A/B", "C")),
+    });
+    assert.strictEqual(code, 0, out);
+});
+
+test("main --fixture: exits 2 when the report lacks the broken fixture's failure", (t) => {
+    const { code } = runMain(t, {
+        args: ["--fixture"],
+        report: reportOf(passedTest("A11y Fixtures/Broken", "ThrowsOnRender")),
+    });
+    assert.strictEqual(code, 2);
 });
 
 test("parseResults: fixture stories are left out of the current counts", () => {
@@ -173,29 +331,41 @@ test("update: --allow-raise writes a rise", () => {
     assert.strictEqual(plan.rises.length, 1);
 });
 
-test("fixture verdict: exit 1 for color-contrast in both modes, 2 when there is none", () => {
+test("fixture verdict: exit 1 for color-contrast in both modes and a failed broken fixture, 2 otherwise", () => {
     const id = "a11y-fixtures-contrast--dark-on-dark";
-    assert.strictEqual(
-        fixtureVerdict([
-            result(id, { "color-contrast": 1 }, { "color-contrast": 1 }),
-        ]),
-        1
+    const both = result(id, { "color-contrast": 1 }, { "color-contrast": 1 });
+    const broken = reportOf(
+        failedTest("A11y Fixtures/Broken", "ThrowsOnRender", "Error: x")
     );
+    assert.strictEqual(fixtureVerdict([both], broken), 1);
+    // The report lacks the broken fixture's failure, or there is no report.
     assert.strictEqual(
-        fixtureVerdict([result(id, { "color-contrast": 1 }, {})]),
+        fixtureVerdict(
+            [both],
+            reportOf(passedTest("A11y Fixtures/Broken", "ThrowsOnRender"))
+        ),
         2
     );
-    assert.strictEqual(fixtureVerdict([result(id)]), 2);
-    assert.strictEqual(fixtureVerdict([]), 2);
+    assert.strictEqual(fixtureVerdict([both]), 2);
+    assert.strictEqual(fixtureVerdict([both], null), 2);
+    assert.strictEqual(
+        fixtureVerdict([result(id, { "color-contrast": 1 }, {})], broken),
+        2
+    );
+    assert.strictEqual(fixtureVerdict([result(id)], broken), 2);
+    assert.strictEqual(fixtureVerdict([], broken), 2);
     // Only fixture stories count.
     assert.strictEqual(
-        fixtureVerdict([
-            result(
-                "other--x",
-                { "color-contrast": 1 },
-                { "color-contrast": 1 }
-            ),
-        ]),
+        fixtureVerdict(
+            [
+                result(
+                    "other--x",
+                    { "color-contrast": 1 },
+                    { "color-contrast": 1 }
+                ),
+            ],
+            broken
+        ),
         2
     );
 });
@@ -260,6 +430,27 @@ test("the committed baseline is valid: no fixtures, only known rules and modes",
     }
 });
 
+test("the committed baseline is empty: no known-broken stories are listed", () => {
+    assert.deepStrictEqual(require("./a11y-baseline.json"), {});
+});
+
+test("MockAlgolia is a real InstantSearch provider with a static search client", () => {
+    const src = fs.readFileSync(path.join(root, "src/Mock/index.js"), "utf8");
+    assert.ok(!/export const MockAlgolia = null/.test(src));
+    assert.match(src, /export const MockAlgolia = /);
+    assert.ok(src.includes("<InstantSearch searchClient={mockSearchClient}"));
+    assert.ok(src.includes("MOCK_ALGOLIA_HITS"));
+});
+
+test("the broken fixture story exists and throws on render", () => {
+    const src = fs.readFileSync(
+        path.join(root, "src/A11yFixtures/BrokenFixture.stories.js"),
+        "utf8"
+    );
+    assert.ok(src.includes('title: "A11y Fixtures/Broken"'));
+    assert.ok(src.includes("throw new Error"));
+});
+
 test("baselineProblems: a fixture id, an unknown rule or mode is an error", () => {
     assert.strictEqual(
         baselineProblems({
@@ -278,6 +469,15 @@ test("package.json: check:a11y builds a static Storybook and serves it, no dev s
     assert.ok(!/storybook dev/.test(script));
     assert.ok(!/npm run storybook\b/.test(script));
     assert.ok(pkg.scripts["check:a11y:fixture"].includes("a11y -- --fixture"));
+    // test-storybook writes its Jest report, which names the failed stories.
+    for (const name of ["check:a11y", "check:a11y:fixture"]) {
+        assert.ok(
+            pkg.scripts[name].includes(
+                "--json --outputFile __a11y__/report.json"
+            ),
+            name
+        );
+    }
     for (const dep of [
         "@storybook/addon-a11y",
         "axe-playwright",

@@ -7,9 +7,15 @@
  * script reads those files and compares them with scripts/a11y-baseline.json,
  * the failures that were already there: { storyId: { mode: { rule: count } } }.
  * Only NEW failures fail: a count above its baseline, or a story/mode/rule
- * that isn't in the baseline at all. A story with no result file (it fails to
- * render, so axe never ran) counts as a "no-result" failure in both modes; a
- * result file lacking a dark or light result is an error.
+ * that isn't in the baseline at all. A result file lacking a dark or light
+ * result is an error.
+ *
+ * A story that fails to render fails the check (DASH-219). test-storybook
+ * writes its Jest report to __a11y__/report.json (--json --outputFile); every
+ * failed non-fixture test fails this script (exit 1), naming the story and
+ * why it failed. There is no known-broken list: a broken story always fails
+ * (the Algolia stories render offline through MockAlgolia in src/Mock). A
+ * missing or unreadable report is an error too.
  *
  *   npm run check:a11y                 # build, test, check (ci.sh runs this)
  *   node scripts/a11y.js               # check the results already in __a11y__/
@@ -26,14 +32,17 @@
  *
  * The fixture stories (ids starting a11y-fixtures-) fail on purpose. They are
  * left out of the comparison and the baseline, and a baseline that lists one
- * is an error. `--fixture` exits 1 when color-contrast shows in both modes
- * (the check works) and 2 when it doesn't (the check is broken).
+ * is an error. `--fixture` exits 1 when color-contrast shows in both modes AND
+ * the report shows the broken fixture (A11y Fixtures/Broken, which throws on
+ * render) failed (the check works), and 2 when either is missing (the check
+ * is broken).
  */
 const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
 
-const ROOT = path.resolve(__dirname, "..");
+// A11Y_ROOT lets the tests point the results and the static build elsewhere.
+const ROOT = process.env.A11Y_ROOT || path.resolve(__dirname, "..");
 const BASELINE = path.join(__dirname, "a11y-baseline.json");
 const BASELINE_PATH = "scripts/a11y-baseline.json";
 const RESULTS_DIR = path.join(ROOT, "__a11y__");
@@ -49,16 +58,20 @@ const RULES = [
     "heading-order",
 ];
 const MODES = ["dark", "light"];
-/** Not an axe rule: a story with no result file at all (it fails to render). */
-const NO_RESULT = "no-result";
 const FIXTURE_PREFIX = "a11y-fixtures-";
+/** Story titles of the fixtures (Storybook `title`), as the Jest report has them. */
+const FIXTURE_TITLE_PREFIX = "A11y Fixtures/";
+const BROKEN_FIXTURE_TITLE = "A11y Fixtures/Broken";
+const REPORT_FILE = "report.json";
 
 const isFixture = (id) => id.startsWith(FIXTURE_PREFIX);
 
 /**
  * Result files -> { current, problems }. `current` is the baseline shape
- * without the fixtures; `problems` lists stories with no file, or a file
+ * without the fixtures; `problems` lists a fixture with no file, or a file
  * lacking a dark or light result. `expected` is every story id (or null).
+ * A story with no result file is left out: it didn't render, and the Jest
+ * report (failedStories) fails it by name.
  */
 function parseResults(results, expected = null) {
     const current = {};
@@ -66,19 +79,10 @@ function parseResults(results, expected = null) {
     const byId = new Map(results.map((r) => [r.id, r]));
     for (const id of expected || byId.keys()) {
         const r = byId.get(id);
-        if (!r) {
-            // The story never got as far as axe (it fails to render). That
-            // counts like a violation: baselined today, never allowed to grow.
-            if (!isFixture(id)) {
-                current[id] = {
-                    dark: { [NO_RESULT]: 1 },
-                    light: { [NO_RESULT]: 1 },
-                };
-            } else {
-                problems.push(`${id}: no result file`);
-            }
-            continue;
-        }
+        // No file: the story never got as far as axe. A fixture may be that
+        // way on purpose (the broken one); any other story is failed by the
+        // report, and is never baselined.
+        if (!r) continue;
         for (const mode of MODES) {
             if (!r[mode] || typeof r[mode] !== "object") {
                 problems.push(`${id}: no ${mode} result`);
@@ -142,7 +146,7 @@ function baselineProblems(baseline) {
                 out.push(`${story}: unknown mode "${mode}"`);
             }
             for (const [rule, n] of Object.entries(rules)) {
-                if (!RULES.includes(rule) && rule !== NO_RESULT) {
+                if (!RULES.includes(rule)) {
                     out.push(`${story} ${mode}: unknown rule "${rule}"`);
                 }
                 if (!Number.isInteger(n) || n < 1) {
@@ -193,16 +197,77 @@ function risesSinceBase(ref, committed, opts) {
     return compare(base, committed).added;
 }
 
+const stripAnsi = (s) => String(s).replace(/\u001b\[[0-9;]*m/g, "");
+
+/**
+ * Every failed test in a Jest report, as { title, error }. `title` is the
+ * story's title and name; `error` is the first line of why it failed.
+ * `fixtures` picks the fixture stories (true) or all the others (false).
+ */
+function failedTests(report, fixtures) {
+    const out = [];
+    for (const suite of (report && report.testResults) || []) {
+        const asserts = suite.assertionResults || [];
+        for (const a of asserts) {
+            if (a.status !== "failed") continue;
+            const titles = a.ancestorTitles || [];
+            if ((titles[0] || "").startsWith(FIXTURE_TITLE_PREFIX) !== fixtures)
+                continue;
+            const message = stripAnsi((a.failureMessages || [])[0] || "");
+            out.push({
+                title: titles.length ? titles.join(" / ") : a.fullName,
+                error:
+                    message
+                        .split("\n")
+                        .map((l) => l.trim())
+                        .find(Boolean) || "failed",
+            });
+        }
+        // A suite that failed before any test ran (the story file didn't load).
+        if (suite.status === "failed" && asserts.length === 0 && !fixtures) {
+            const name =
+                path.relative(ROOT, suite.name || "") || "a story file";
+            const message = stripAnsi(suite.message || "");
+            out.push({
+                title: name,
+                error:
+                    message
+                        .split("\n")
+                        .map((l) => l.trim())
+                        .find(Boolean) || "the test suite failed to run",
+            });
+        }
+    }
+    return out;
+}
+
+/** Failed stories that aren't fixtures: [{ title, error }]. */
+const failedStories = (report) => failedTests(report, false);
+
+/** Failed fixture stories: [{ title, error }]. */
+const failedFixtures = (report) => failedTests(report, true);
+
 /**
  * The fixture verdict: 1 when color-contrast shows in both modes on a
- * fixture story (the check works), 2 when it doesn't (it's broken).
+ * fixture story AND the report shows the broken fixture failed (the check
+ * works), 2 when either is missing (it's broken).
  */
-function fixtureVerdict(results) {
+function fixtureVerdict(results, report = null) {
     const fixtures = results.filter((r) => isFixture(r.id));
     const caught = fixtures.some((r) =>
         MODES.every((mode) => ((r[mode] || {})["color-contrast"] || 0) > 0)
     );
-    return caught ? 1 : 2;
+    const brokenCaught = failedFixtures(report).some((f) =>
+        f.title.startsWith(BROKEN_FIXTURE_TITLE)
+    );
+    return caught && brokenCaught ? 1 : 2;
+}
+
+/** The Jest report test-storybook wrote. Throws when it's missing or isn't JSON. */
+function readReport(dir = RESULTS_DIR) {
+    const file = path.join(dir, REPORT_FILE);
+    if (!fs.existsSync(file)) throw new Error(`${file} is missing`);
+    return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
 function readBaseline() {
@@ -215,7 +280,7 @@ function readResults(dir = RESULTS_DIR) {
     if (!fs.existsSync(dir)) return [];
     return fs
         .readdirSync(dir)
-        .filter((f) => f.endsWith(".json"))
+        .filter((f) => f.endsWith(".json") && f !== REPORT_FILE)
         .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")));
 }
 
@@ -263,14 +328,22 @@ function main() {
     const results = readResults();
 
     if (argv.includes("--fixture")) {
-        const code = fixtureVerdict(results);
+        let report = null;
+        try {
+            report = readReport();
+        } catch (err) {
+            console.error(
+                `A11y fixture: can't read the report: ${err.message}`
+            );
+        }
+        const code = fixtureVerdict(results, report);
         if (code === 1) {
             console.log(
-                "A11y fixture: color-contrast found in dark and light, as it must (exit 1)."
+                "A11y fixture: color-contrast found in dark and light and the broken story failed, as they must (exit 1)."
             );
         } else {
             console.error(
-                "A11y fixture: color-contrast was NOT found in both modes on the fixture story: the check is broken (exit 2)."
+                "A11y fixture: color-contrast was NOT found in both modes on the contrast fixture, or the broken fixture story did NOT fail in the report: the check is broken (exit 2)."
             );
         }
         return code;
@@ -295,6 +368,27 @@ function main() {
         );
         return 1;
     }
+
+    // A story that throws on render fails the check, by name (DASH-219).
+    let report;
+    try {
+        report = readReport();
+    } catch (err) {
+        console.error(
+            `Can't read the test-storybook report (${err.message}): run \`npm run check:a11y\`, which writes it.`
+        );
+        return 1;
+    }
+    const failed = failedStories(report);
+    if (failed.length) {
+        console.error("Stories that failed to render or run:");
+        for (const f of failed) console.error(`  ${f.title}: ${f.error}`);
+        console.error(
+            "\nFix the story. There is no known-broken list: a broken story always fails."
+        );
+        return 1;
+    }
+
     const { current, problems } = parseResults(results, expected);
     if (problems.length) {
         console.error("Stories without a full axe result (dark and light):");
@@ -364,10 +458,12 @@ module.exports = {
     baselineAt,
     risesSinceBase,
     fixtureVerdict,
+    failedStories,
+    failedFixtures,
+    readReport,
     isFixture,
     RULES,
     MODES,
-    NO_RESULT,
     FIXTURE_PREFIX,
 };
 
