@@ -15,7 +15,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, f), "utf8");
 test("release.js stages named files, never `git add -u`", () => {
     const src = read("release.js");
     assert.ok(
-        /run\("git",\s*\["add",\s*"--",\s*\.\.\.files\]\)/.test(src),
+        /run\("git",\s*\["add",\s*"--",\s*\.\.\.(files|toAdd)\]\)/.test(src),
         "release.js must stage its named files with `git add -- ...files`"
     );
     assert.ok(
