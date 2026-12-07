@@ -688,8 +688,24 @@
 [data-design="aurora"] .dr-list-row-chevron:hover {
     background: var(--raised) !important;
 }
+/* Open details sit in a tinted well under the row (the mockups' `.skd`). */
 [data-design="aurora"] .dr-list-row-details {
     color: var(--text-2) !important;
+    background: color-mix(
+        in srgb,
+        var(--accent) 7%,
+        var(--raised-2)
+    ) !important;
+    border-color: color-mix(
+        in srgb,
+        var(--accent) 35%,
+        var(--hairline)
+    ) !important;
+    border-radius: var(--r-sm) !important;
+}
+/* A row's hover tint stops at the row line once its details are open. */
+[data-design="aurora"] .dr-list-row-open:hover:not(.dr-list-row-selected) {
+    background: transparent !important;
 }
 /* A ticked or partly ticked box is filled with the accent (the mockups'
    `.box.on` / `.box.part`), so its state reads in both modes. */

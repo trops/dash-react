@@ -71,7 +71,7 @@ export const ListRow = ({
             data-testid={testId}
         >
             {leading ? (
-                <div className="dr-list-row-lead shrink-0 flex items-center pl-2">
+                <div className="dr-list-row-lead shrink-0 flex items-center pl-2.5">
                     {leading}
                 </div>
             ) : null}
@@ -80,7 +80,7 @@ export const ListRow = ({
                 {...(!onClick && toggle ? expandAria : {})}
                 aria-current={selected ? "true" : undefined}
                 aria-label={ariaLabel || undefined}
-                className={`dr-list-row-main flex-1 min-w-0 flex flex-row ${twoLines ? "items-start" : "items-center"} gap-2.5 ${leading ? "pl-1" : "pl-2"} pr-2 py-2 text-left`}
+                className={`dr-list-row-main flex-1 min-w-0 flex flex-row ${twoLines ? "items-start" : "items-center"} gap-2.5 ${leading ? "pl-1" : "pl-3"} pr-3 py-2 text-left`}
             >
                 {icon ? (
                     <span
@@ -99,7 +99,7 @@ export const ListRow = ({
                 ) : null}
                 <span className="flex flex-col min-w-0">
                     <span
-                        className={`dr-list-row-title text-sm font-medium truncate ${mono ? "font-mono" : ""} ${strong}`}
+                        className={`dr-list-row-title text-sm font-semibold truncate ${mono ? "font-mono" : ""} ${strong}`}
                         // A truncated title stays reachable (guide checklist).
                         title={typeof title === "string" ? title : undefined}
                     >
@@ -128,7 +128,7 @@ export const ListRow = ({
                     onClick={toggle}
                     {...expandAria}
                     aria-label={expandLabel}
-                    className={`dr-list-row-chevron shrink-0 flex h-7 w-7 mr-1 items-center justify-center rounded-md ${muted}`}
+                    className={`dr-list-row-chevron shrink-0 flex h-7 w-7 mr-2 items-center justify-center rounded-md ${muted}`}
                 >
                     {/* Inline, so it shows whether or not the app has
                         registered Font Awesome's icon library. */}
@@ -152,7 +152,7 @@ export const ListRow = ({
             {showDetails ? (
                 <div
                     id={detailsId}
-                    className={`dr-list-row-details basis-full min-w-0 pb-2 pr-2 ${leading ? "pl-9" : "pl-2"} text-sm`}
+                    className="dr-list-row-details basis-full min-w-0 mx-3 mb-3 p-3 rounded-md border text-sm"
                 >
                     {details}
                 </div>
