@@ -24,8 +24,8 @@ const Probe = ({ id = "probe" }) => {
 };
 
 describe("theme fixtures", () => {
-    it("export theme-1 and hex, each with dark and light entries and per-mode cssVars", () => {
-        expect(Object.keys(themes)).toEqual(["theme-1", "hex"]);
+    it("export theme-1, hex and indigo, each with dark and light entries and per-mode cssVars", () => {
+        expect(Object.keys(themes)).toEqual(["theme-1", "hex", "indigo"]);
         [theme1, hex].forEach((t) => {
             expect(t.dark["bg-primary-medium"]).toBeTruthy();
             expect(t.light["bg-primary-medium"]).toBeTruthy();
@@ -70,9 +70,13 @@ describe("preview decorator", () => {
         );
     });
 
-    it("has a toolbar select listing theme-1 and hex, and uses the chosen theme's cssVars for each mode", () => {
+    it("has a toolbar select listing theme-1, hex and indigo, and uses the chosen theme's cssVars for each mode", () => {
         const { toolbar } = preview.globalTypes.theme;
-        expect(toolbar.items.map((i) => i.value)).toEqual(["theme-1", "hex"]);
+        expect(toolbar.items.map((i) => i.value)).toEqual([
+            "theme-1",
+            "hex",
+            "indigo",
+        ]);
         expect(preview.decorators).toContain(withThemes);
 
         const { container } = render(
@@ -117,5 +121,25 @@ describe("MockWrapper", () => {
             mock.themes.dark["bg-primary-medium"]
         );
         expect(container.firstChild.style.backgroundColor).not.toBe("");
+    });
+});
+
+describe("portalMode (DASH-279)", () => {
+    it("renders one frame and puts its Aurora attributes and variables on <html>", () => {
+        const { container, unmount } = render(
+            withThemes(() => <Probe />, {
+                globals: { theme: "indigo" },
+                parameters: { portalMode: "light" },
+            })
+        );
+        const frames = container.querySelectorAll("[data-testid^=frame-]");
+        expect(frames).toHaveLength(1);
+        expect(frames[0]).toHaveAttribute("data-mode", "light");
+        const root = document.documentElement;
+        expect(root).toHaveAttribute("data-design", "aurora");
+        expect(root).toHaveAttribute("data-mode", "light");
+        expect(root.style.getPropertyValue("--accent")).toBe("#5b58e6");
+        unmount();
+        expect(root).not.toHaveAttribute("data-mode");
     });
 });

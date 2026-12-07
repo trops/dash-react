@@ -8,6 +8,8 @@ import { ThemeContext } from "@dash/Context/ThemeContext";
 import { getStylesForItem } from "@dash/Utils";
 import { themeObjects } from "@dash/Utils/themeObjects";
 import { getDashTokens } from "@dash/Hooks/useDashTokens";
+import { getStatusColors } from "@dash/Utils/statusColors";
+import { SectionLabel } from "../Text/SectionLabel";
 
 const SidebarContext = createContext({
     collapsed: false,
@@ -40,20 +42,22 @@ const SidebarContent = ({ children, className = "" }) => {
 
 const SidebarGroup = ({ label = null, children, className = "" }) => {
     const { collapsed } = useCtx(SidebarContext);
-    const { currentTheme } = useContext(ThemeContext);
-    const styles = getStylesForItem(themeObjects.SIDEBAR, currentTheme, {
-        scrollable: false,
-        grow: false,
-    });
 
     return (
-        <div className={`flex flex-col space-y-1 ${className}`}>
+        <div
+            role={label ? "group" : undefined}
+            aria-label={typeof label === "string" ? label : undefined}
+            className={`dr-sidebar-group flex flex-col space-y-1 ${className}`}
+        >
             {label && !collapsed && (
-                <span
-                    className={`dr-section-label px-2 pt-3 pb-1 text-xs font-semibold uppercase tracking-wider whitespace-nowrap ${styles.textColor || ""}`}
+                <SectionLabel
+                    as="span"
+                    variant="sans"
+                    weight="regular"
+                    className="px-2.5 pt-3 pb-1 whitespace-nowrap"
                 >
                     {label}
-                </span>
+                </SectionLabel>
             )}
             {label && collapsed && (
                 <div className="border-t border-current opacity-10 mx-2 mt-2 mb-1" />
@@ -63,6 +67,10 @@ const SidebarGroup = ({ label = null, children, className = "" }) => {
     );
 };
 
+/**
+ * One menu entry. `active` marks the open page; `attention` adds a small dot
+ * (something there needs a look); `danger` is red text ("Delete bot…").
+ */
 const SidebarItem = ({
     children,
     icon = null,
@@ -70,26 +78,35 @@ const SidebarItem = ({
     onClick = null,
     className = "",
     badge = null,
+    attention = false,
+    attentionLabel = "Needs attention",
+    danger = false,
 }) => {
     const { collapsed } = useCtx(SidebarContext);
-    const { currentTheme } = useContext(ThemeContext);
+    const { currentTheme, themeVariant } = useContext(ThemeContext) || {};
     const styles = getStylesForItem(themeObjects.SIDEBAR_ITEM, currentTheme, {
         scrollable: false,
         grow: false,
     });
+    const status = getStatusColors(themeVariant);
 
     const activeClasses = active
         ? `${styles.activeBackgroundColor || ""} ${styles.activeTextColor || ""}`
-        : `${styles.textColor || ""} ${styles.hoverBackgroundColor || ""} ${styles.hoverTextColor || ""}`;
+        : danger
+          ? `${status.error.icon} ${styles.hoverBackgroundColor || ""}`
+          : `${styles.textColor || ""} ${styles.hoverBackgroundColor || ""} ${styles.hoverTextColor || ""}`;
 
     return (
         <button
             type="button"
             onClick={onClick}
+            aria-current={active ? "page" : undefined}
+            data-active={active ? "true" : undefined}
+            data-danger={danger ? "true" : undefined}
             title={
                 collapsed && typeof children === "string" ? children : undefined
             }
-            className={`flex items-center w-full ${collapsed ? "justify-center px-2 py-2" : "px-3 py-2"} gap-2 ${styles.borderRadius || "rounded-md"} ${styles.transition || "transition-colors duration-150"} ${styles.cursor || "cursor-pointer"} text-sm ${activeClasses} ${className}`}
+            className={`dr-sidebar-item flex items-center w-full ${collapsed ? "justify-center px-2 py-2" : "px-3 py-2"} gap-2 ${styles.borderRadius || "rounded-md"} ${styles.transition || "transition-colors duration-150"} ${styles.cursor || "cursor-pointer"} text-sm ${activeClasses} ${className}`}
         >
             {icon && (
                 <span className={`flex-shrink-0 ${collapsed ? "" : ""}`}>
@@ -106,11 +123,18 @@ const SidebarItem = ({
                     {badge}
                 </span>
             )}
+            {attention && (
+                <span
+                    className={`dr-sidebar-attention flex-shrink-0 w-1.5 h-1.5 rounded-full ${status.warning.solidBg}`}
+                    role="img"
+                    aria-label={attentionLabel}
+                />
+            )}
         </button>
     );
 };
 
-const SidebarFooter = ({ children, className = "" }) => {
+const SidebarFooter = ({ children, className = "", border = true }) => {
     const { currentTheme } = useContext(ThemeContext);
     const styles = getStylesForItem(themeObjects.SIDEBAR, currentTheme, {
         scrollable: false,
@@ -119,7 +143,7 @@ const SidebarFooter = ({ children, className = "" }) => {
 
     return (
         <div
-            className={`flex flex-col flex-shrink-0 p-2 border-t ${styles.borderColor || ""} ${className}`}
+            className={`dr-sidebar-footer flex flex-col flex-shrink-0 p-2 ${border ? `border-t ${styles.borderColor || ""}` : ""} ${className}`}
         >
             {children}
         </div>
@@ -220,7 +244,7 @@ const Sidebar = ({
             }}
         >
             <aside
-                className={`flex flex-col flex-shrink-0 h-full ${isCollapsed ? collapsedWidth : width} ${borderSide} ${styles.backgroundColor || ""} ${styles.borderColor || ""} ${styles.textColor || ""} ${styles.transition || "transition-[width] duration-200"} overflow-hidden ${className}`}
+                className={`dr-sidebar flex flex-col flex-shrink-0 h-full ${isCollapsed ? collapsedWidth : width} ${borderSide} ${styles.backgroundColor || ""} ${styles.borderColor || ""} ${styles.textColor || ""} ${styles.transition || "transition-[width] duration-200"} overflow-hidden ${className}`}
             >
                 {children}
             </aside>

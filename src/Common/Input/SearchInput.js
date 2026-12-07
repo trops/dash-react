@@ -63,8 +63,11 @@ const SearchInput = ({
                 </label>
             )}
             <div className="relative">
+                {/* Centred with flex on the input's full height, not a
+                    translate (which needs Tailwind's base layer, DASH-279). */}
                 <span
-                    className={`absolute left-3 top-1/2 -translate-y-1/2 ${styles.textColor} opacity-70`}
+                    aria-hidden="true"
+                    className={`dr-search-icon pointer-events-none absolute inset-y-0 left-3 flex items-center ${styles.textColor} opacity-70`}
                 >
                     <FontAwesomeIcon icon={icon} />
                 </span>

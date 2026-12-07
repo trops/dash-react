@@ -59,6 +59,7 @@
     --accent-glow: 0 4px 18px color-mix(in srgb, var(--accent) 35%, transparent);
     --focus-ring: #8f82f9; /* 6:1 on the dark surfaces */
     --accent-text: #8f82f9; /* accent as text (useDashTokens accent role) */
+    --on-accent: #ffffff; /* text and icons on an accent fill */
 
     /* Semantic */
     --green: #52d59a;
@@ -1302,4 +1303,130 @@
 }
 [data-design="aurora"] .dr-p.dr-size-xl {
     font-size: var(--fs-20) !important;
+}
+
+/* ---- Card variant="outline" (DASH-279) ---------------------------------------
+   A section on a settings screen: a flat bordered box with a bold heading.
+   No glass, no shadow; the border is the visible hairline. Placed after the
+   modal-surface card rule so it wins inside modals too. */
+[data-design="aurora"] .dr-card[data-variant="outline"],
+[data-design="aurora"] .dr-modal-surface .dr-card[data-variant="outline"] {
+    background: var(--raised-2) !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--hairline-strong) !important;
+    border-radius: var(--r-sm) !important;
+    box-shadow: none !important;
+}
+[data-design="aurora"] .dr-card .dr-card-title {
+    font-size: var(--fs-14) !important;
+    font-weight: var(--fw-semibold) !important;
+    line-height: 1.4 !important;
+    color: var(--text) !important;
+}
+
+/* ---- SettingsModal shell (DASH-279) -----------------------------------------
+   The menu (a Sidebar) sits a step below the modal surface; the title bar and
+   footer are the surface itself with hairline edges (no theme fills). */
+[data-design="aurora"] .dr-modal-surface .dr-sidebar {
+    background: var(--raised-2) !important;
+    border-color: var(--hairline) !important;
+    color: var(--text-2) !important;
+}
+[data-design="aurora"] .dr-settings-title,
+[data-design="aurora"] .dr-settings-footer {
+    background: transparent !important;
+    border-color: var(--hairline) !important;
+}
+[data-design="aurora"] .dr-modal-surface .dr-sidebar-item {
+    background: transparent !important;
+    color: var(--text-2) !important;
+    border-radius: var(--r-sm) !important;
+}
+[data-design="aurora"] .dr-modal-surface .dr-sidebar-item:hover {
+    background: color-mix(in srgb, var(--text) 6%, transparent) !important;
+    color: var(--text) !important;
+}
+[data-design="aurora"] .dr-modal-surface .dr-sidebar-item[data-active] {
+    background: var(--accent-soft) !important;
+    color: var(--text) !important;
+}
+[data-design="aurora"] .dr-sidebar-item[data-danger],
+[data-design="aurora"] .dr-modal-surface .dr-sidebar-item[data-danger],
+[data-design="aurora"] .dr-modal-surface .dr-sidebar-item[data-danger]:hover {
+    color: var(--red) !important;
+}
+[data-design="aurora"] .dr-sidebar-attention {
+    background: var(--amber) !important;
+}
+/* A Sidebar.Header search in a settings window: 34px, 13px text. */
+[data-design="aurora"] .dr-modal-surface .dr-sidebar .dr-input {
+    height: 34px;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    font-size: var(--fs-13) !important;
+}
+
+/* SectionLabel variant="sans": the body font, as menu groups and list
+   sections use it ("WATCH", "ATTACHED TO TRIAGE"). */
+[data-design="aurora"] .dr-section-label[data-variant="sans"] {
+    font-family: var(--font) !important;
+    letter-spacing: 0.08em !important;
+}
+[data-design="aurora"] .dr-section-label[data-weight="regular"] {
+    font-weight: var(--fw-regular) !important;
+}
+[data-design="aurora"] .dr-section-label[data-weight="semibold"] {
+    font-weight: var(--fw-semibold) !important;
+}
+
+/* ---- ButtonIcon3 variant="outline" / "primary" (DASH-279) -------------------
+   A window's header actions: 34px bordered squares; the main one (run ▶) is
+   filled with the accent. */
+[data-design="aurora"] .dr-btn-icon.dr-btn-icon-outline,
+[data-design="aurora"] .dr-btn-icon.dr-btn-icon-primary {
+    width: 34px;
+    height: 34px;
+    padding: 0 !important;
+    border-radius: 8px !important;
+    border: 1px solid var(--hairline-strong) !important;
+    box-shadow: none !important;
+}
+[data-design="aurora"] .dr-btn-icon.dr-btn-icon-outline {
+    background: color-mix(in srgb, var(--text) 5%, transparent) !important;
+    color: var(--text) !important;
+}
+[data-design="aurora"] .dr-btn-icon.dr-btn-icon-outline:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--text) 28%, transparent) !important;
+}
+[data-design="aurora"] .dr-btn-icon.dr-btn-icon-primary {
+    background: var(--accent-grad) !important;
+    border-color: transparent !important;
+    color: var(--on-accent) !important;
+}
+[data-design="aurora"] .dr-btn-icon.dr-btn-icon-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+}
+
+/* SettingsModal footer actions: 13px medium, as the mockup's buttons. */
+[data-design="aurora"] .dr-settings-footer .dr-btn {
+    font-size: var(--fs-13) !important;
+    font-weight: var(--fw-medium) !important;
+}
+/* SettingsModal close: a 36px ghost square. */
+[data-design="aurora"] .dr-btn-icon.dr-settings-close {
+    width: 36px;
+    height: 36px;
+    padding: 0 !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    color: var(--text-2) !important;
+}
+[data-design="aurora"] .dr-btn-icon.dr-settings-close:hover {
+    color: var(--text) !important;
+}
+[data-design="aurora"] .dr-settings-status,
+[data-design="aurora"] .dr-settings-note {
+    font-size: var(--fs-13) !important;
 }

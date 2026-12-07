@@ -41,7 +41,8 @@ const PanelHeader = ({
     );
 };
 
-// PanelBody should not be scrollable, because the parent Panel container IS scrollable.
+// PanelBody is not scrollable by default; pass `scrollable` to the one
+// container (Panel or Panel.Body) that should scroll.
 
 const PanelBody = ({
     children,
@@ -109,7 +110,10 @@ const Panel = ({
     width = "w-full",
     height = "h-full", // leave as blank so the panel will not take up full height if not warranted
     padding = true,
-    scrollable = true, // this is the default for a panel
+    // Opt-in (DASH-279): a Panel scrolls only when it is the one scroll area
+    // of its screen. Defaulting to true put a scroll box inside every
+    // scrolling screen ("no scroll inside a scroll").
+    scrollable = false,
     grow = true,
     className = "",
     direction = "col",
