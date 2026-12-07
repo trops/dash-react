@@ -15,6 +15,9 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
  *   hover or focus.
  * - `onToggle` + `expanded` + `details`: an expand arrow at the far right.
  *   When the row has no `onClick`, the title toggles it too.
+ * - `chosen`: a ticked row in a pick list, tinted; `selected` is the row
+ *   open in a detail pane (accent bar).
+ * - `size`: "md" (default, 36px) or "lg" (52px) for settings lists.
  * - `meta`: an optional second line, kept for existing callers. New rows put
  *   what it would say in `details`.
  *
@@ -23,7 +26,9 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
  *           control?: React.ReactNode, trailing?: React.ReactNode,
  *           details?: React.ReactNode, expanded?: boolean,
  *           onToggle?: (next: boolean) => void, expandLabel?: string,
- *           selected?: boolean, mono?: boolean, onClick?: () => void,
+ *           size?: "md"|"lg", selected?: boolean, chosen?: boolean,
+ *           mono?: boolean,
+ *           onClick?: () => void,
  *           ariaLabel?: string }} props
  */
 export const ListRow = ({
@@ -37,10 +42,17 @@ export const ListRow = ({
     expanded = false,
     onToggle = null,
     expandLabel = "Show details",
+    // The row open in a detail pane: accent bar and aria-current.
     selected = false,
+    // Ticked in a pick list (its leading checkbox is on): a quiet tint only.
+    // Not "selected": no accent bar, no aria-current.
+    chosen = false,
     mono = false,
     onClick = null,
     ariaLabel = null,
+    // "md": 36px rows (lists of things). "lg": 52px rows, for settings lists
+    // like a bot's skills and services (the Bot settings mockup).
+    size = "md",
     testId,
     className = "",
 }) => {
@@ -67,11 +79,11 @@ export const ListRow = ({
 
     return (
         <div
-            className={`dr-list-row group flex flex-row flex-wrap items-center gap-1 rounded-md ${selected ? `dr-list-row-selected ${selectedBg}` : ""} ${open ? "dr-list-row-open" : ""} ${className}`}
+            className={`dr-list-row group flex flex-row flex-wrap items-center gap-1 rounded-md ${selected ? `dr-list-row-selected ${selectedBg}` : ""} ${chosen && !selected ? "dr-list-row-chosen" : ""} ${open ? "dr-list-row-open" : ""} ${className}`}
             data-testid={testId}
         >
             {leading ? (
-                <div className="dr-list-row-lead shrink-0 flex items-center pl-2">
+                <div className="dr-list-row-lead shrink-0 flex items-center pl-2.5">
                     {leading}
                 </div>
             ) : null}
@@ -80,7 +92,7 @@ export const ListRow = ({
                 {...(!onClick && toggle ? expandAria : {})}
                 aria-current={selected ? "true" : undefined}
                 aria-label={ariaLabel || undefined}
-                className={`dr-list-row-main flex-1 min-w-0 flex flex-row ${twoLines ? "items-start" : "items-center"} gap-2.5 ${leading ? "pl-1" : "pl-2"} pr-2 py-2 text-left`}
+                className={`dr-list-row-main flex-1 min-w-0 flex flex-row ${twoLines ? "items-start" : "items-center"} gap-2.5 ${leading ? "pl-1" : "pl-3"} pr-3 ${size === "lg" ? "py-4" : "py-2"} text-left`}
             >
                 {icon ? (
                     <span
@@ -99,7 +111,7 @@ export const ListRow = ({
                 ) : null}
                 <span className="flex flex-col min-w-0">
                     <span
-                        className={`dr-list-row-title text-sm font-medium truncate ${mono ? "font-mono" : ""} ${strong}`}
+                        className={`dr-list-row-title text-sm font-semibold truncate ${mono ? "font-mono" : ""} ${strong}`}
                         // A truncated title stays reachable (guide checklist).
                         title={typeof title === "string" ? title : undefined}
                     >
@@ -128,7 +140,7 @@ export const ListRow = ({
                     onClick={toggle}
                     {...expandAria}
                     aria-label={expandLabel}
-                    className={`dr-list-row-chevron shrink-0 flex h-7 w-7 mr-1 items-center justify-center rounded-md ${muted}`}
+                    className={`dr-list-row-chevron shrink-0 flex h-7 w-7 mr-2 items-center justify-center rounded-md ${muted}`}
                 >
                     {/* Inline, so it shows whether or not the app has
                         registered Font Awesome's icon library. */}
@@ -152,7 +164,7 @@ export const ListRow = ({
             {showDetails ? (
                 <div
                     id={detailsId}
-                    className={`dr-list-row-details basis-full min-w-0 pb-2 pr-2 ${leading ? "pl-9" : "pl-2"} text-sm`}
+                    className="dr-list-row-details basis-full min-w-0 px-3 py-2.5 border-y text-sm"
                 >
                     {details}
                 </div>
