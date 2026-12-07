@@ -42,3 +42,46 @@ Tertiary.args = {
     borderColor: "border-tertiary-medium",
     textColor: "text-tertiary-dark",
 };
+
+/**
+ * A settings row (DASH-280): the label first, the switch at the far right,
+ * in each size.
+ */
+export const LabelFirst = () => {
+    const [a, setA] = useState(true);
+    const [b, setB] = useState(false);
+    const [c, setC] = useState(true);
+    return (
+        <MockWrapper api={mock.api} theme={mock.themes}>
+            <div className="flex flex-col gap-3" style={{ maxWidth: 360 }}>
+                <Switch
+                    label="Queue jobs"
+                    labelPosition="start"
+                    checked={a}
+                    onChange={setA}
+                />
+                <Switch
+                    label="Notify me"
+                    size="sm"
+                    labelPosition="start"
+                    checked={b}
+                    onChange={setB}
+                />
+                <Switch
+                    label="Always load"
+                    size="xs"
+                    labelPosition="start"
+                    checked={c}
+                    onChange={setC}
+                />
+                <Switch
+                    label="Locked"
+                    size="sm"
+                    labelPosition="start"
+                    checked
+                    disabled
+                />
+            </div>
+        </MockWrapper>
+    );
+};

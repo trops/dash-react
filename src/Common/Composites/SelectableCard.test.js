@@ -199,4 +199,21 @@ describe("SelectableCard", () => {
             "my-custom-class"
         );
     });
+
+    // DASH-280: a left-aligned choice card (the Add bot templates).
+    test('align="start" lays the card out left-aligned; centred by default', () => {
+        const { unmount } = renderCard({
+            description: "Comments and approves",
+        });
+        expect(screen.getByRole("button").className).toContain("text-center");
+        unmount();
+        renderCard({ align: "start", description: "Comments and approves" });
+        const card = screen.getByRole("button");
+        expect(card.className).toContain("text-left");
+        expect(card.className).toContain("items-start");
+        expect(card.className).not.toContain("text-center");
+        expect(screen.getByText("Comments and approves").className).toContain(
+            "text-sm"
+        );
+    });
 });
