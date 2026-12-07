@@ -253,7 +253,12 @@ describe("review follow-ups (DASH-284)", () => {
         );
         const sw = screen.getByRole("switch", { name: "Queue jobs" });
         expect(sw.className).toContain("h-[19px] w-[34px]");
-        expect(container.firstChild.className).toContain("flex-row-reverse");
+        // DASH-280: the label comes first in the DOM, the switch at the far
+        // right of the row.
+        const row = container.firstChild;
+        expect(row.firstChild.tagName).toBe("LABEL");
+        expect(row.lastChild).toBe(sw);
+        expect(row.className).toContain("justify-between");
     });
 
     it('ChatAvatar variant="soft" uses the accent tint class', () => {

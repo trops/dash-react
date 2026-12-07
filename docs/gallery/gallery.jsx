@@ -333,7 +333,7 @@ const REGISTRY = {
         "Indeterminate"
     ),
     RadioGroup: stories(RadioGroupS, "Primary"),
-    Switch: stories(SwitchS, "Primary", "Secondary", "Tertiary"),
+    Switch: stories(SwitchS, "Primary", "LabelFirst"),
     Slider: stories(SliderS, "Primary"),
     SegmentedControl: stories(
         SegmentedControlS,

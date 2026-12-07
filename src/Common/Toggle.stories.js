@@ -3,6 +3,10 @@ import { Toggle, Toggle2, Toggle3 } from "./Toggle";
 import { mock, MockWrapper } from "@dash";
 import "@dash/tailwind.css";
 
+/**
+ * Deprecated (DASH-280): Toggle, Toggle2 and Toggle3 render `Switch` (md, sm
+ * and xs). Kept so existing callers work; new code uses Switch.
+ */
 export default {
     title: "Common/Toggle",
     component: Toggle,

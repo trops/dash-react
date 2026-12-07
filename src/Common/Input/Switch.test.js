@@ -70,3 +70,87 @@ test("a checked Switch puts its knob on the right, an unchecked one on the left"
     expect(knob("off")).toHaveStyle({ transform: "translateX(0.25rem)" });
     expect(knob("off")).toHaveAttribute("data-knob", "off");
 });
+
+// DASH-280: label first, switch at the far right; Toggle is Switch.
+describe("label first, and Toggle as an alias of Switch", () => {
+    test('labelPosition="start": the label, then the switch at the far right', () => {
+        const { container } = wrap(
+            <Switch label="Always load" size="sm" labelPosition="start" />
+        );
+        const row = container.firstChild;
+        const sw = screen.getByRole("switch", { name: "Always load" });
+        expect(row.firstChild).toHaveTextContent("Always load");
+        expect(row.lastChild).toBe(sw);
+        expect(row).toHaveClass("justify-between");
+        expect(row).toHaveAttribute("data-label-position", "start");
+    });
+
+    test('the default ("end") keeps the switch before its label', () => {
+        const { container } = wrap(<Switch label="Dark mode" />);
+        const row = container.firstChild;
+        expect(row.firstChild).toBe(
+            screen.getByRole("switch", { name: "Dark mode" })
+        );
+        expect(row).not.toHaveClass("justify-between");
+    });
+
+    test("a disabled Switch doesn't change", () => {
+        const onChange = jest.fn();
+        wrap(<Switch ariaLabel="x" disabled onChange={onChange} />);
+        const sw = screen.getByRole("switch", { name: "x" });
+        expect(sw).toBeDisabled();
+        sw.click();
+        expect(onChange).not.toHaveBeenCalled();
+    });
+
+    test("Toggle renders a Switch: enabled → checked, setEnabled → onChange", () => {
+        const setEnabled = jest.fn();
+        wrap(<Toggle text="Auto-update" enabled setEnabled={setEnabled} />);
+        const sw = screen.getByRole("switch", { name: "Auto-update" });
+        expect(sw).toHaveAttribute("aria-checked", "true");
+        expect(sw.className).toContain("h-6 w-11");
+        sw.click();
+        expect(setEnabled).toHaveBeenCalledWith(false);
+    });
+
+    test("Toggle2 is the sm switch, Toggle3 the xs one; children name it", () => {
+        wrap(
+            <>
+                <Toggle2 enabled={false} setEnabled={() => {}}>
+                    Two
+                </Toggle2>
+                <Toggle3 text="Three" enabled={false} />
+            </>
+        );
+        expect(screen.getByRole("switch", { name: "Two" }).className).toContain(
+            "h-[19px] w-[34px]"
+        );
+        const three = screen.getByRole("switch", { name: "Three" });
+        expect(three.className).toContain("h-[17px] w-[30px]");
+        // No setEnabled: clicking is harmless.
+        three.click();
+    });
+
+    test('size="xs" is the 30×17 track, its knob 15px across when on', () => {
+        wrap(<Switch ariaLabel="xs" size="xs" checked />);
+        const sw = screen.getByRole("switch", { name: "xs" });
+        expect(sw.className).toContain("h-[17px] w-[30px]");
+        expect(sw.querySelector(".dr-switch-knob")).toHaveStyle({
+            transform: "translateX(15px)",
+        });
+    });
+
+    test("a disabled Toggle doesn't call setEnabled", () => {
+        const setEnabled = jest.fn();
+        wrap(
+            <Toggle
+                ariaLabel="off"
+                enabled={false}
+                setEnabled={setEnabled}
+                disabled
+            />
+        );
+        screen.getByRole("switch", { name: "off" }).click();
+        expect(setEnabled).not.toHaveBeenCalled();
+    });
+});

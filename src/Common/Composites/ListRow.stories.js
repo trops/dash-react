@@ -3,7 +3,6 @@ import { mock, MockWrapper } from "../../Mock";
 import { ListRow } from "./ListRow";
 import { Checkbox } from "../Input/Checkbox";
 import { Switch } from "../Input/Switch";
-import { Toggle3 } from "../Toggle";
 import { Button3 } from "../Button";
 import { ButtonIcon3 } from "../ButtonIcon";
 
@@ -90,12 +89,13 @@ export const SkillsList = () => {
                         }
                         control={
                             on[s.key] ? (
-                                // The smallest switch (16x28) until Switch
-                                // gets a small, label-first size.
-                                <Toggle3
-                                    text="Always load"
-                                    enabled={!!always[s.key]}
-                                    setEnabled={(v) =>
+                                // Label first, the 30×17 switch (DASH-280).
+                                <Switch
+                                    size="xs"
+                                    labelPosition="start"
+                                    label="Always load"
+                                    checked={!!always[s.key]}
+                                    onChange={(v) =>
                                         setAlways({ ...always, [s.key]: v })
                                     }
                                 />

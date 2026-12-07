@@ -14,8 +14,13 @@ const SelectableCard = ({
     onSelect,
     disabled = false,
     className = "",
+    // DASH-280: "start" lays the card out as a left-aligned choice (name,
+    // then its line under it, 10px × 12px padding) — the Add bot mockup's
+    // templates. "center" (default) is the original centred tile.
+    align = "center",
     ...props
 }) => {
+    const start = align === "start";
     const { currentTheme } = useContext(ThemeContext);
     const tokens = getDashTokens(currentTheme);
     const styles = getStylesForItem(themeObjects.CARD, currentTheme, {
@@ -61,7 +66,7 @@ const SelectableCard = ({
             onClick={handleClick}
             onKeyDown={handleKeyDown}
             data-clickable={disabled ? undefined : "true"}
-            className={`dr-card ${selected ? selectedBg : styles.backgroundColor} ${selected ? selectedBorder : styles.borderColor} ${styles.textColor} p-4 rounded-lg shadow-sm transition-all duration-200 ${hoverStyles} border cursor-pointer relative flex flex-col items-center text-center gap-2 ${disabled ? "opacity-50 cursor-not-allowed" : ""} ${className}`}
+            className={`dr-card ${selected ? selectedBg : styles.backgroundColor} ${selected ? selectedBorder : styles.borderColor} ${styles.textColor} ${start ? "px-3 py-2.5 items-start text-left gap-0.5" : "p-4 items-center text-center gap-2"} rounded-lg shadow-sm transition-all duration-200 ${hoverStyles} border cursor-pointer relative flex flex-col ${disabled ? "opacity-50 cursor-not-allowed" : ""} ${className}`}
         >
             {selected && (
                 <div className="absolute top-2 right-2">
@@ -72,9 +77,17 @@ const SelectableCard = ({
                 </div>
             )}
             {icon && <div className="text-2xl mb-1">{icon}</div>}
-            <div className="font-medium text-sm">{label}</div>
+            <div
+                className={`${start ? "font-semibold" : "font-medium"} text-sm`}
+            >
+                {label}
+            </div>
             {description && (
-                <div className={`text-xs ${tokens.muted}`}>{description}</div>
+                <div
+                    className={`${start ? "text-sm" : "text-xs"} ${tokens.muted}`}
+                >
+                    {description}
+                </div>
             )}
         </div>
     );
