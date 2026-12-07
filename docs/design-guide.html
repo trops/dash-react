@@ -1903,9 +1903,6 @@
                                                 <span class="body"
                                                     ><span class="title"
                                                         >Slack Pack</span
-                                                    ><span class="meta"
-                                                        >10 widgets · 2d
-                                                        ago</span
                                                     ></span
                                                 >
                                             </div>
@@ -1913,8 +1910,6 @@
                                                 <span class="body"
                                                     ><span class="title"
                                                         >Morning Brief</span
-                                                    ><span class="meta"
-                                                        >2 widgets · today</span
                                                     ></span
                                                 >
                                             </div>
@@ -1932,7 +1927,8 @@
                             <p class="why">
                                 The header ends at a hairline; the list and the
                                 detail are each a raised panel; the selected row
-                                is filled, not just bolder.
+                                is filled, not just bolder. Rows are one line;
+                                counts and dates sit in the detail.
                             </p>
                         </div>
                     </div>
@@ -2006,21 +2002,11 @@
                                             >Preferences</span
                                         >
                                         <div class="lx-set">
-                                            <span
-                                                ><b>Check for updates</b
-                                                ><span
-                                                    >Looks for a new version
-                                                    when Dash starts.</span
-                                                ></span
+                                            <span><b>Check for updates</b></span
                                             ><span class="lx-switch on"></span>
                                         </div>
                                         <div class="lx-set">
-                                            <span
-                                                ><b>Debug mode</b
-                                                ><span
-                                                    >Shows extra logs in the
-                                                    console.</span
-                                                ></span
+                                            <span><b>Debug mode</b></span
                                             ><span class="lx-switch"></span>
                                         </div>
                                     </div>
@@ -2028,8 +2014,9 @@
                             </div>
                             <p class="why">
                                 One card per group, a 14px semibold title,
-                                hairlines between rows, 12px descriptions, and a
-                                switch whose track shows on or off.
+                                hairlines between rows, and one line per
+                                setting: the label, then a switch whose track
+                                shows on or off.
                             </p>
                         </div>
                     </div>
@@ -2039,16 +2026,20 @@
                                 >A titled group lives in a container.</strong
                             >
                             <code>Card</code> or <code>Panel</code>, 14px
-                            semibold title, hairlines between its rows.
+                            semibold title, hairlines between its rows. Each row
+                            is one line: its label and its control, with no
+                            description under it.
                             <code>SectionLabel</code> labels a list; it never
                             heads a whole section.
                         </li>
                         <li>
                             <strong>Readable text.</strong> Anything people read
                             — descriptions, empty states, field values, row
-                            titles — is 14px. 12px is only for status and meta
-                            lines. Controls (buttons, tabs, segments, filter
-                            pills) use 13–14px labels. No italic body text.
+                            titles — is 14px. 12px is only for status and meta,
+                            which sit in an expanded row or the detail panel,
+                            not under every title. Controls (buttons, tabs,
+                            segments, filter pills) use 13–14px labels. No
+                            italic body text.
                         </li>
                         <li>
                             <strong>Forms.</strong> Label (13px) above the
@@ -2832,6 +2823,21 @@
                                     <td>Exists</td>
                                 </tr>
                                 <tr>
+                                    <td>On / off setting</td>
+                                    <td>
+                                        <code>Switch</code>, not
+                                        <code>Toggle</code>. Label first, the
+                                        switch at the far right of the row
+                                    </td>
+                                    <td>
+                                        Exists — <code>Switch</code> draws its
+                                        own <code>label</code> after the switch,
+                                        so in a row put the label text in the
+                                        row and pass
+                                        <code>ariaLabel</code>
+                                    </td>
+                                </tr>
+                                <tr>
                                     <td>Panel / dock / drawer header</td>
                                     <td>
                                         <code>PanelHeader</code> (title, back,
@@ -2845,8 +2851,10 @@
                                 <tr>
                                     <td>Clickable list item</td>
                                     <td>
-                                        <code>ListRow</code> (icon, title, meta,
-                                        trailing actions)
+                                        <code>ListRow</code>, one line: icon or
+                                        checkbox, title, its one control, expand
+                                        arrow at the far right. Meta only when
+                                        expanded or in the detail panel
                                     </td>
                                     <td>
                                         <strong>Exists</strong> (dash-react
@@ -3025,9 +3033,16 @@
                                     <td>
                                         The main surface of a screen, modal body
                                         or widget card; the only one with the
-                                        provider <code>brand</code>
-                                        treatment. Use this unless you need a
-                                        nested one. (52)
+                                        provider <code>brand</code> treatment.
+                                        Use this unless you need a nested one.
+                                        (52) Scrolling is opt-in: pass
+                                        <code>scrollable</code> only for the one
+                                        region that scrolls, never for a panel
+                                        inside another scroll.
+                                        <code>Panel</code> defaults to
+                                        <code>scrollable</code> today, so set
+                                        <code>scrollable={false}</code> on
+                                        nested panels.
                                     </td>
                                 </tr>
                                 <tr>
@@ -3243,20 +3258,25 @@
                         href="component-gallery.html#comp-ListRow"
                         >Live in dash-react — see it in the gallery →</a
                     >
-                    <h2>Icon, title, then what it is and when</h2>
+                    <h2>One line per row</h2>
                     <p>
-                        Rows are full width and left-aligned. The second line
-                        says what the item is or what clicking does (<em
-                            >Continue in Widget Builder</em
-                        >), then the age. Rows are grouped under a
-                        <code>SectionLabel</code>; a group with nothing in it is
-                        hidden. Row actions are quiet icon buttons that appear
-                        on hover and focus.
+                        Rows are full width, left-aligned and one line: icon or
+                        checkbox, the name, its one control, and an expand arrow
+                        at the far right. What the item is, its age and who uses
+                        it show when the row is expanded or in the detail panel,
+                        not as a second line under every title. Status that
+                        matters stays on the row as a <code>StatusBadge</code>.
+                        Rows are grouped under a <code>SectionLabel</code>; a
+                        group with nothing in it is hidden. Row actions are
+                        quiet icon buttons that appear on hover and focus.
                     </p>
                     <div class="pair">
                         <div class="verdict do">
                             <span class="tag">Do</span>
-                            <div class="frames">
+                            <div
+                                class="frames"
+                                style="grid-template-columns: 1fr"
+                            >
                                 <div class="frame aurora-dark">
                                     <div class="p-pad" style="gap: 16px">
                                         <div class="p-group">
@@ -3273,18 +3293,31 @@
                                                     ><span class="title"
                                                         >What did my bots find
                                                         today?</span
-                                                    ><span class="meta"
-                                                        >Answered · 2m ago</span
                                                     ></span
                                                 ><span class="trail"
                                                     ><button
                                                         class="p-icon-btn"
                                                         aria-label="Remove from Recent"
+                                                        style="margin: -4px 0"
                                                     >
                                                         <svg>
                                                             <use href="#i-x" />
-                                                        </svg></button
-                                                ></span>
+                                                        </svg></button></span
+                                                ><button
+                                                    class="p-icon-btn"
+                                                    aria-label="Expand"
+                                                    style="margin: -4px 0"
+                                                >
+                                                    <svg
+                                                        style="
+                                                            transform: rotate(
+                                                                -90deg
+                                                            );
+                                                        "
+                                                    >
+                                                        <use href="#i-back" />
+                                                    </svg>
+                                                </button>
                                             </div>
                                             <div class="p-row" tabindex="0">
                                                 <span class="ic"
@@ -3295,20 +3328,31 @@
                                                 ><span class="body"
                                                     ><span class="title"
                                                         >Morning Brief</span
-                                                    ><span class="meta"
-                                                        ><span
-                                                            class="dot"
-                                                            style="
-                                                                background: var(
-                                                                    --amber
-                                                                );
-                                                            "
-                                                        ></span
-                                                        >Waiting for Gmail · 1h
-                                                        ago</span
                                                     ></span
+                                                ><span class="c-badge warn"
+                                                    >Waiting for Gmail</span
+                                                ><button
+                                                    class="p-icon-btn"
+                                                    aria-label="Collapse"
+                                                    style="margin: -4px 0"
                                                 >
+                                                    <svg
+                                                        style="
+                                                            transform: rotate(
+                                                                90deg
+                                                            );
+                                                        "
+                                                    >
+                                                        <use href="#i-back" />
+                                                    </svg>
+                                                </button>
                                             </div>
+                                            <span
+                                                class="lx-meta"
+                                                style="padding: 0 8px 8px 32px"
+                                                >Mail and calendar summary · 2
+                                                widgets · last run 1h ago</span
+                                            >
                                         </div>
                                         <div class="p-group">
                                             <span class="p-label"
@@ -3323,11 +3367,22 @@
                                                 ><span class="body"
                                                     ><span class="title"
                                                         >Tokyo clock</span
-                                                    ><span class="meta"
-                                                        >Continue in Widget
-                                                        Builder · 8d ago</span
                                                     ></span
+                                                ><button
+                                                    class="p-icon-btn"
+                                                    aria-label="Expand"
+                                                    style="margin: -4px 0"
                                                 >
+                                                    <svg
+                                                        style="
+                                                            transform: rotate(
+                                                                -90deg
+                                                            );
+                                                        "
+                                                    >
+                                                        <use href="#i-back" />
+                                                    </svg>
+                                                </button>
                                             </div>
                                         </div>
                                     </div>
@@ -3351,18 +3406,31 @@
                                                     ><span class="title"
                                                         >What did my bots find
                                                         today?</span
-                                                    ><span class="meta"
-                                                        >Answered · 2m ago</span
                                                     ></span
                                                 ><span class="trail"
                                                     ><button
                                                         class="p-icon-btn"
                                                         aria-label="Remove from Recent"
+                                                        style="margin: -4px 0"
                                                     >
                                                         <svg>
                                                             <use href="#i-x" />
-                                                        </svg></button
-                                                ></span>
+                                                        </svg></button></span
+                                                ><button
+                                                    class="p-icon-btn"
+                                                    aria-label="Expand"
+                                                    style="margin: -4px 0"
+                                                >
+                                                    <svg
+                                                        style="
+                                                            transform: rotate(
+                                                                -90deg
+                                                            );
+                                                        "
+                                                    >
+                                                        <use href="#i-back" />
+                                                    </svg>
+                                                </button>
                                             </div>
                                             <div class="p-row" tabindex="0">
                                                 <span class="ic"
@@ -3373,20 +3441,31 @@
                                                 ><span class="body"
                                                     ><span class="title"
                                                         >Morning Brief</span
-                                                    ><span class="meta"
-                                                        ><span
-                                                            class="dot"
-                                                            style="
-                                                                background: var(
-                                                                    --amber
-                                                                );
-                                                            "
-                                                        ></span
-                                                        >Waiting for Gmail · 1h
-                                                        ago</span
                                                     ></span
+                                                ><span class="c-badge warn"
+                                                    >Waiting for Gmail</span
+                                                ><button
+                                                    class="p-icon-btn"
+                                                    aria-label="Collapse"
+                                                    style="margin: -4px 0"
                                                 >
+                                                    <svg
+                                                        style="
+                                                            transform: rotate(
+                                                                90deg
+                                                            );
+                                                        "
+                                                    >
+                                                        <use href="#i-back" />
+                                                    </svg>
+                                                </button>
                                             </div>
+                                            <span
+                                                class="lx-meta"
+                                                style="padding: 0 8px 8px 32px"
+                                                >Mail and calendar summary · 2
+                                                widgets · last run 1h ago</span
+                                            >
                                         </div>
                                         <div class="p-group">
                                             <span class="p-label"
@@ -3401,16 +3480,32 @@
                                                 ><span class="body"
                                                     ><span class="title"
                                                         >Tokyo clock</span
-                                                    ><span class="meta"
-                                                        >Continue in Widget
-                                                        Builder · 8d ago</span
                                                     ></span
+                                                ><button
+                                                    class="p-icon-btn"
+                                                    aria-label="Expand"
+                                                    style="margin: -4px 0"
                                                 >
+                                                    <svg
+                                                        style="
+                                                            transform: rotate(
+                                                                -90deg
+                                                            );
+                                                        "
+                                                    >
+                                                        <use href="#i-back" />
+                                                    </svg>
+                                                </button>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                            <p class="why">
+                                Each row is one line. "Waiting for Gmail" stays
+                                on its row as a badge; the summary and the last
+                                run show only when Morning Brief is expanded.
+                            </p>
                         </div>
                         <div class="verdict dont">
                             <span class="tag"
@@ -3801,7 +3896,11 @@
                         <li>
                             Replies stand off the panel; yours is clearly yours
                         </li>
-                        <li>Rows left-aligned; title, then status and age</li>
+                        <li>
+                            Rows left-aligned; status that matters is a
+                            StatusBadge on the row; age and details only when
+                            expanded
+                        </li>
                         <li>
                             Spacing and radii from the scale, nothing in between
                         </li>
