@@ -28,6 +28,27 @@ function useChatTokens() {
 }
 
 /**
+ * The round avatar a reply has beside it (a letter or two, or a node), on the
+ * accent fill. Exported so the same face can stand for the bot outside the
+ * thread: a "Planner" launcher button, the header of its chat (DASH-283).
+ * `className` sets its size and shape (default a 32px circle).
+ */
+export const ChatAvatar = ({
+    children,
+    className = "h-8 w-8 rounded-full text-sm",
+}) => {
+    const t = useChatTokens();
+    return (
+        <span
+            className={`dr-chat-avatar flex-shrink-0 flex items-center justify-center font-bold ${t.you} ${t.text} ${className}`}
+            aria-hidden="true"
+        >
+            {children}
+        </span>
+    );
+};
+
+/**
  * One message.
  *
  * - `role="you"`: what the user said — right-aligned, accent-soft fill, no label.
@@ -104,14 +125,7 @@ export const ChatMessage = ({
             data-testid={testId}
             aria-busy={streaming || undefined}
         >
-            {face !== null ? (
-                <span
-                    className={`dr-chat-avatar flex-shrink-0 flex items-center justify-center h-8 w-8 rounded-full text-sm font-bold ${t.you} ${t.text}`}
-                    aria-hidden="true"
-                >
-                    {face}
-                </span>
-            ) : null}
+            {face !== null ? <ChatAvatar>{face}</ChatAvatar> : null}
             <div className="flex-1 min-w-0 flex flex-col items-start gap-1">
                 {label || meta || streaming ? (
                     <div className="flex flex-row items-baseline gap-2">

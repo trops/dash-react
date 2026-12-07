@@ -16,6 +16,8 @@ import { ThemeContext } from "@dash/Context/ThemeContext";
  *               already-selected option is clicked)
  *   size      — "sm" (default) | "md"
  *   ariaLabel — accessible name for the group
+ *   block     — fill the width, the options sharing it equally (a view
+ *               switcher across the top of a side panel, DASH-283)
  *   className — layout classes for the container
  *
  * Styling: reads the active theme's tokens; the Aurora design system
@@ -38,6 +40,7 @@ const SegmentedControl = ({
     onChange = null,
     size = "sm",
     ariaLabel = undefined,
+    block = false,
     className = "",
 }) => {
     // The default context carries currentTheme: null — fall back to {}.
@@ -54,7 +57,7 @@ const SegmentedControl = ({
         <div
             role="radiogroup"
             aria-label={ariaLabel}
-            className={`dr-segmented inline-flex items-center gap-0.5 p-0.5 rounded-md border ${trackBg} ${trackBorder} ${className}`}
+            className={`dr-segmented ${block ? "flex w-full" : "inline-flex"} items-center gap-0.5 p-0.5 rounded-md border ${trackBg} ${trackBorder} ${className}`}
         >
             {options.map(normalize).map((opt) => {
                 const active = opt.value === value;
@@ -69,7 +72,7 @@ const SegmentedControl = ({
                             if (active || opt.disabled) return;
                             if (onChange) onChange(opt.value);
                         }}
-                        className={`dr-segment ${active ? "dr-segment-active" : ""} ${sizeClasses} rounded font-medium whitespace-nowrap transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed ${
+                        className={`dr-segment ${active ? "dr-segment-active" : ""} ${block ? "flex-1" : ""} ${sizeClasses} rounded font-medium whitespace-nowrap transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed ${
                             active ? `${activeBg} ${activeText}` : idleText
                         }`}
                     >
