@@ -75,6 +75,7 @@ import * as ToggleS from "@dash/Common/Toggle.stories";
 import * as WidgetChromeS from "@dash/Common/WidgetChrome.stories";
 import * as ChatS from "@dash/Common/Composites/ChatListHeader.stories";
 import * as ListRowS from "@dash/Common/Composites/ListRow.stories";
+import * as SettingsPartsS from "@dash/Common/Composites/SettingsParts.stories";
 
 library.add(
     ...Object.keys(SolidIcons)
@@ -323,7 +324,7 @@ const REGISTRY = {
     RichText: samples.RichText,
     InputText: stories(InputTextS, "Primary", "Secondary", "Tertiary"),
     TextArea: stories(TextAreaS, "Primary"),
-    SelectInput: stories(SelectInputS, "Primary", "Grouped"),
+    SelectInput: stories(SelectInputS, "Primary", "Grouped", "SingleLine"),
     SearchInput: stories(SearchInputS, "Primary"),
     Checkbox: stories(
         CheckboxS,
@@ -412,7 +413,7 @@ const REGISTRY = {
     ),
     useStatusTokens: samples.useStatusTokens,
     DashTokens: samples.DashTokens,
-    Chat: stories(ChatS, "Conversation", "ToolCalls"),
+    Chat: stories(ChatS, "Conversation", "ToolCalls", "Avatars"),
     ListRow: () => (
         <div className="gx-stack">
             <StoryHost mod={ListRowS} name="SkillsList" />
@@ -423,6 +424,10 @@ const REGISTRY = {
     PanelHeader: stories(ChatS, "Headers"),
     FlowGraph: stories(FlowGraphS, "TicketToPr", "Warnings", "NoFlows"),
     DiffView: stories(FlowGraphS, "Diff"),
+    PageHead: stories(SettingsPartsS, "PageHeads"),
+    Field: stories(SettingsPartsS, "Fields"),
+    OneList: stories(SettingsPartsS, "OneListSections"),
+    NumberStepper: stories(SettingsPartsS, "NumberSteppers"),
 };
 
 // ---- Mounting -------------------------------------------------------------

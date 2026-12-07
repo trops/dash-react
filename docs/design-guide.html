@@ -2963,6 +2963,95 @@
                                         <code>ChatInput</code>
                                     </td>
                                 </tr>
+                                <tr>
+                                    <td>
+                                        Settings page heading (title + what /
+                                        when)
+                                    </td>
+                                    <td>
+                                        <code>PageHead</code> with
+                                        <code>title</code>, <code>what</code>,
+                                        <code>when</code> (each box optional)
+                                    </td>
+                                    <td>
+                                        <strong>Exists</strong> (DASH-293) —
+                                        from the Bot settings mockup
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>A setting: label, hint, control</td>
+                                    <td>
+                                        <code>Field</code> with
+                                        <code>label</code>,
+                                        <code>hint</code> (<code
+                                            >hintBelow</code
+                                        >
+                                        puts it under the control).
+                                        <code>FormField</code> when it needs a
+                                        required mark or an error
+                                    </td>
+                                    <td><strong>Exists</strong> (DASH-293)</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        One list in sections (chosen on top)
+                                    </td>
+                                    <td>
+                                        <code>OneList</code>:
+                                        <code>sections</code> of
+                                        <code>{ label, items, onClearAll }</code
+                                        >, <code>renderRow</code> a
+                                        <code>ListRow</code>,
+                                        <code>initialCount</code> for "Show N
+                                        more". Never an inner scroll
+                                    </td>
+                                    <td><strong>Exists</strong> (DASH-293)</td>
+                                </tr>
+                                <tr>
+                                    <td>A number with − and +</td>
+                                    <td>
+                                        <code>NumberStepper</code> with
+                                        <code>min</code>, <code>max</code>,
+                                        <code>step</code>,
+                                        <code>defaultValue</code> ("Default" /
+                                        "Use default (N)"), in a
+                                        <code>Field</code>
+                                    </td>
+                                    <td>
+                                        <strong>Exists</strong> (DASH-293) —
+                                        30px outline <code>ButtonIcon3</code>s,
+                                        no padded buttons
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        A select whose options have descriptions
+                                    </td>
+                                    <td>
+                                        <code>SelectInput</code>;
+                                        <code>singleLine</code> keeps the chosen
+                                        description out of the field
+                                    </td>
+                                    <td>
+                                        <strong>Exists</strong> (DASH-293 adds
+                                        <code>singleLine</code>)
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>A bot's face</td>
+                                    <td>
+                                        <code>ChatAvatar</code> with
+                                        <code>color</code>:
+                                        <code>accent</code> (default),
+                                        <code>amber</code> or any palette family
+                                        (<code>emerald</code>, <code>sky</code>,
+                                        …)
+                                    </td>
+                                    <td>
+                                        <strong>Exists</strong> (DASH-293 adds
+                                        the palette, 4.5:1 in both modes)
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>

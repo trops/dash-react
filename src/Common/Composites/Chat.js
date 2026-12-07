@@ -28,6 +28,40 @@ function useChatTokens() {
 }
 
 /**
+ * DASH-293: a bot's face in any Dash palette color (the theme's Tailwind
+ * families, aurora-palette.cjs). The 400 shade with dark ink in dark mode,
+ * the 700 shade with white ink in light mode: 4.5:1 or better for every
+ * family in both. Written out in full so Tailwind generates each class.
+ * "amber" keeps its own Aurora amber (DASH-280).
+ */
+const AVATAR_PALETTE = {
+    red: "[--dr-avatar-fill:theme(colors.red.400)] [--dr-avatar-fill-light:theme(colors.red.700)]",
+    orange: "[--dr-avatar-fill:theme(colors.orange.400)] [--dr-avatar-fill-light:theme(colors.orange.700)]",
+    yellow: "[--dr-avatar-fill:theme(colors.yellow.400)] [--dr-avatar-fill-light:theme(colors.yellow.700)]",
+    lime: "[--dr-avatar-fill:theme(colors.lime.400)] [--dr-avatar-fill-light:theme(colors.lime.700)]",
+    green: "[--dr-avatar-fill:theme(colors.green.400)] [--dr-avatar-fill-light:theme(colors.green.700)]",
+    emerald:
+        "[--dr-avatar-fill:theme(colors.emerald.400)] [--dr-avatar-fill-light:theme(colors.emerald.700)]",
+    teal: "[--dr-avatar-fill:theme(colors.teal.400)] [--dr-avatar-fill-light:theme(colors.teal.700)]",
+    cyan: "[--dr-avatar-fill:theme(colors.cyan.400)] [--dr-avatar-fill-light:theme(colors.cyan.700)]",
+    sky: "[--dr-avatar-fill:theme(colors.sky.400)] [--dr-avatar-fill-light:theme(colors.sky.700)]",
+    blue: "[--dr-avatar-fill:theme(colors.blue.400)] [--dr-avatar-fill-light:theme(colors.blue.700)]",
+    indigo: "[--dr-avatar-fill:theme(colors.indigo.400)] [--dr-avatar-fill-light:theme(colors.indigo.700)]",
+    violet: "[--dr-avatar-fill:theme(colors.violet.400)] [--dr-avatar-fill-light:theme(colors.violet.700)]",
+    purple: "[--dr-avatar-fill:theme(colors.purple.400)] [--dr-avatar-fill-light:theme(colors.purple.700)]",
+    fuchsia:
+        "[--dr-avatar-fill:theme(colors.fuchsia.400)] [--dr-avatar-fill-light:theme(colors.fuchsia.700)]",
+    pink: "[--dr-avatar-fill:theme(colors.pink.400)] [--dr-avatar-fill-light:theme(colors.pink.700)]",
+    rose: "[--dr-avatar-fill:theme(colors.rose.400)] [--dr-avatar-fill-light:theme(colors.rose.700)]",
+    gray: "[--dr-avatar-fill:theme(colors.gray.400)] [--dr-avatar-fill-light:theme(colors.gray.700)]",
+    slate: "[--dr-avatar-fill:theme(colors.slate.400)] [--dr-avatar-fill-light:theme(colors.slate.700)]",
+    zinc: "[--dr-avatar-fill:theme(colors.zinc.400)] [--dr-avatar-fill-light:theme(colors.zinc.700)]",
+    neutral:
+        "[--dr-avatar-fill:theme(colors.neutral.400)] [--dr-avatar-fill-light:theme(colors.neutral.700)]",
+    stone: "[--dr-avatar-fill:theme(colors.stone.400)] [--dr-avatar-fill-light:theme(colors.stone.700)]",
+};
+
+/**
  * The round avatar a reply has beside it (a letter or two, or a node), on the
  * accent fill. Exported so the same face can stand for the bot outside the
  * thread: a "Planner" launcher button, the header of its chat (DASH-283).
@@ -40,8 +74,10 @@ export const ChatAvatar = ({
     className = null,
     variant = null,
     // DASH-280: "accent" (default) or "amber" — a bot's own color, with ink
-    // that keeps 4.5:1 in both modes. `variant="empty"` is a dashed outline
-    // for a bot that doesn't exist yet (Add bot's "+").
+    // that keeps 4.5:1 in both modes. DASH-293: or any Dash palette family
+    // ("emerald", "sky", "rose", "slate", …), the same way. An unknown name
+    // falls back to the accent. `variant="empty"` is a dashed outline for a
+    // bot that doesn't exist yet (Add bot's "+").
     color = "accent",
     // DASH-280: "md" a 32px circle (default); "lg" a 36px rounded square, a
     // settings window's title avatar. `className` still wins.
@@ -60,7 +96,9 @@ export const ChatAvatar = ({
               ? "dr-chat-avatar-empty font-normal"
               : color === "amber"
                 ? "dr-chat-avatar-amber"
-                : "";
+                : AVATAR_PALETTE[color]
+                  ? `dr-chat-avatar-palette ${AVATAR_PALETTE[color]}`
+                  : "";
     return (
         <span
             data-color={color === "accent" ? undefined : color}

@@ -18,13 +18,13 @@ import {
     BotWindow,
     CommandsSection,
     ModelSection,
-    PageHead,
     SkillsSection,
     SoulSection,
     SpendingSection,
     ToolsSection,
     UsedInSection,
 } from "./BotParts";
+import { PageHead } from "../Common/Composites/PageHead";
 import "../tailwind.css";
 
 // The package index registers every icon; a story importing files directly
