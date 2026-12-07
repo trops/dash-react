@@ -618,9 +618,10 @@ function TriggerRow({
                 borderTop: first ? undefined : "1px solid var(--hairline)",
             }}
         >
-            {/* ListRow pads its text by 8px; the mockup's rows run flush. */}
-            <div style={{ marginLeft: -8 }}>
+            {/* The mockup's rows run flush with the card's edge. */}
+            <div>
                 <ListRow
+                    flush
                     className={`rounded-none ${tight ? "" : "py-0.5"}`}
                     title={<span className="text-xs font-normal">{label}</span>}
                     meta={meta}

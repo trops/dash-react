@@ -134,6 +134,8 @@ const SettingsModalTitle = ({
     onClose = null,
     closable = undefined,
     closeLabel = "Close",
+    // DASH-280: the ✕ icon's size (a Tailwind h/w pair); the mockups' is 13px.
+    closeIconSize = "h-4 w-4",
 }) => {
     const { currentTheme } = useContext(ThemeContext);
     const { close } = useContext(SettingsModalContext);
@@ -187,7 +189,7 @@ const SettingsModalTitle = ({
                             ariaLabel={closeLabel}
                             onClick={handleClose}
                             size="md"
-                            iconSize="h-4 w-4"
+                            iconSize={closeIconSize}
                             className="dr-settings-close"
                         />
                     )}

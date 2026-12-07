@@ -3,10 +3,10 @@ import { SettingsModal } from "../Common/Composites/SettingsModal";
 import { Sidebar } from "../Common/Composites/Sidebar";
 import { ListRow } from "../Common/Composites/ListRow";
 import { DataList } from "../Common/Composites/DataList";
+import { ChatAvatar } from "../Common/Composites/Chat";
 import { StatusBadge } from "../Common/Composites/StatusBadge";
 import { AlertBanner } from "../Common/AlertBanner";
 import { Card } from "../Common/Card";
-import { Code } from "../Common/Code";
 import { Button, Button2, Button3 } from "../Common/Button";
 import { ButtonIcon3 } from "../Common/ButtonIcon";
 import { SegmentedControl } from "../Common/SegmentedControl";
@@ -117,39 +117,14 @@ export function BotWindow({
 
 /** The bot's initials on its color, or a dashed + for a new bot. */
 export function BotAvatar({ initials = null }) {
-    const t = useDashTokens();
-    if (!initials) {
-        return (
-            <span
-                aria-hidden="true"
-                className={`flex items-center justify-center text-base ${t.muted}`}
-                style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: 10,
-                    border: "1.5px dashed var(--hairline-strong)",
-                }}
-            >
-                +
-            </span>
-        );
-    }
-    return (
-        <span
-            aria-hidden="true"
-            className="flex items-center justify-center text-sm font-bold"
-            style={{
-                width: 36,
-                height: 36,
-                borderRadius: 10,
-                // The bot's own color (its identity, the same in both
-                // modes), dark ink on it.
-                background: "#c98a2b",
-                color: "#1a1206",
-            }}
-        >
+    return initials ? (
+        <ChatAvatar color="amber" size="lg">
             {initials}
-        </span>
+        </ChatAvatar>
+    ) : (
+        <ChatAvatar variant="empty" size="lg">
+            +
+        </ChatAvatar>
     );
 }
 
@@ -290,14 +265,20 @@ export function OneList({
     );
 }
 
-const clearAll = (onClick) => (
-    <Button3
-        title="Clear all"
-        size="xs"
-        padding="px-1.5 py-0"
-        onClick={onClick}
-    />
-);
+/** "Clear all": a ghost Button3 in the accent text color (a link look). */
+function ClearAll({ onClick }) {
+    const t = useDashTokens();
+    return (
+        <Button3
+            title="Clear all"
+            size="xs"
+            padding="px-1.5 py-0"
+            className={t.accent}
+            onClick={onClick}
+        />
+    );
+}
+const clearAll = (onClick) => <ClearAll onClick={onClick} />;
 
 // Fields in the page are 36px with 14px text (the mockup's `.input`).
 const SEARCH = "h-9 py-0 text-sm";
@@ -390,8 +371,12 @@ export const SKILL_LIBRARY = [
     },
 ];
 
-/** What a skill row shows when it's opened (rule 5: details on expand). */
-function SkillDetails({ skill, full, onFull }) {
+/**
+ * What a skill row shows when it's opened (rule 5: details on expand).
+ * `compact` (Add bot) shows only what it does, when it loads, its size and
+ * who uses it.
+ */
+function SkillDetails({ skill, full, onFull, compact = false }) {
     const t = useDashTokens();
     const text = skill.preview || `# ${skill.name}\n\n${skill.long}`;
     const lines = text.split("\n");
@@ -420,41 +405,36 @@ function SkillDetails({ skill, full, onFull }) {
                     `About ${skill.tok.toLocaleString("en-US")} tokens when loaded`
                 )}
                 {item("Used by", skill.by)}
-                {item("From", skill.src || "Your library")}
+                {compact ? null : item("From", skill.src || "Your library")}
             </DataList>
-            <Card variant="outline" padding="px-2.5 py-2" className="w-full">
-                {/* The first lines fade out while the skill is cut short
-                    (the mockup's `.skfade`). */}
-                <div
-                    style={
-                        cut
-                            ? {
-                                  maskImage:
-                                      "linear-gradient(#000 55%, transparent)",
-                                  WebkitMaskImage:
-                                      "linear-gradient(#000 55%, transparent)",
-                              }
-                            : undefined
-                    }
-                >
-                    <Code
-                        className={`block whitespace-pre-wrap !bg-transparent !p-0 text-sm ${t.text}`}
+            {compact ? null : (
+                <>
+                    <Card
+                        variant="outline"
+                        padding="px-2.5 py-2"
+                        className="w-full"
                     >
-                        {(full ? lines : lines.slice(0, 6)).join("\n")}
-                    </Code>
-                </div>
-            </Card>
-            {total > 6 ? (
-                <Button3
-                    size="sm"
-                    title={
-                        full
-                            ? "Show less"
-                            : `Show the whole skill (${total} lines)`
-                    }
-                    onClick={onFull}
-                />
-            ) : null}
+                        {/* While the skill is cut short its last lines fade
+                            out (the mockup's `.skfade`). */}
+                        <pre
+                            className={`m-0 font-mono text-sm leading-[17px] whitespace-pre-wrap ${t.text} ${cut ? "[mask-image:linear-gradient(#000_55%,transparent)]" : ""}`}
+                        >
+                            {(full ? lines : lines.slice(0, 6)).join("\n")}
+                        </pre>
+                    </Card>
+                    {total > 6 ? (
+                        <Button3
+                            size="sm"
+                            title={
+                                full
+                                    ? "Show less"
+                                    : `Show the whole skill (${total} lines)`
+                            }
+                            onClick={onFull}
+                        />
+                    ) : null}
+                </>
+            )}
         </div>
     );
 }
@@ -471,6 +451,8 @@ export function SkillsSection({
     initialOpen = "",
     initialCount = 6,
     showCost = true,
+    // Add bot: details without the source, the preview or "Show the whole".
+    compactDetails = false,
 }) {
     const t = useDashTokens();
     const [on, setOn] = useState(initial);
@@ -525,6 +507,7 @@ export function SkillsSection({
                     skill={s}
                     full={full === s.key}
                     onFull={() => setFull(full === s.key ? "" : s.key)}
+                    compact={compactDetails}
                 />
             }
         />
@@ -848,7 +831,8 @@ function ToolPicker({ service, has, setHas }) {
                 <Button3 size="sm" title="None" onClick={() => setHas([])} />
             </div>
             {groups.map(([name, tools]) => {
-                const hits = tools.filter((x) => x.includes(query));
+                const q = query.toLowerCase();
+                const hits = tools.filter((x) => x.toLowerCase().includes(q));
                 if (hits.length === 0) return null;
                 const n = tools.filter((x) => has.includes(x)).length;
                 const key = `${service}/${name}`;
@@ -859,10 +843,12 @@ function ToolPicker({ service, has, setHas }) {
                         : all.length <= 12);
                 return (
                     <div key={name} className={`border-t ${t.hairline}`}>
-                        {/* Flush with the picker's edges, as the mockup's
-                            group rows are (ListRow pads its checkbox). */}
-                        <div style={{ margin: "0 -10px" }}>
+                        <div>
+                            {/* Flush with the picker's edges, as the
+                                mockup's 33px group rows are. */}
                             <ListRow
+                                flush
+                                size="sm"
                                 className="rounded-none"
                                 leading={
                                     <Checkbox
@@ -906,6 +892,7 @@ function ToolPicker({ service, has, setHas }) {
                                     tools.some(writes) ? (
                                         <StatusBadge
                                             dot={false}
+                                            variant="outline"
                                             state="warning"
                                             label="changes things"
                                         />
@@ -922,17 +909,11 @@ function ToolPicker({ service, has, setHas }) {
                             />
                         </div>
                         {open ? (
-                            <div
-                                className="grid gap-x-3 gap-y-1 pb-2 pl-[26px]"
-                                style={{
-                                    gridTemplateColumns:
-                                        "repeat(auto-fill, minmax(230px, 1fr))",
-                                }}
-                            >
+                            <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-x-3 gap-y-1 pb-2 pl-[26px]">
                                 {hits.map((tool) => (
                                     <div
                                         key={tool}
-                                        className="flex items-center gap-2"
+                                        className="flex items-center justify-between gap-2"
                                     >
                                         <Checkbox
                                             checked={has.includes(tool)}
@@ -942,6 +923,7 @@ function ToolPicker({ service, has, setHas }) {
                                         {writes(tool) ? (
                                             <StatusBadge
                                                 dot={false}
+                                                variant="outline"
                                                 state="warning"
                                                 label="changes"
                                             />
@@ -1126,7 +1108,7 @@ export function ToolsSection({
             >
                 <div className="flex">
                     <SegmentedControl
-                        size="md"
+                        size="compact"
                         ariaLabel={
                             askLabel || `When ${bot} wants to change something`
                         }
@@ -1270,29 +1252,50 @@ export function CommandsSection({
 
 export const DEFAULT_TURNS = 40;
 
-/** Max turns: a number box, and "Use default (40)" only when it differs. */
-export function MaxTurns({ value, onChange }) {
+/**
+ * Max turns: − value + in steps of 5 (5 to 200, the mockup's `.stepper`),
+ * then "Dash default" when it's 40, or a button back to 40 when it isn't.
+ */
+export function MaxTurns({ value, onChange, min = 5, max = 200, step = 5 }) {
+    const t = useDashTokens();
+    const square = "w-[30px] h-[30px] text-sm";
     return (
         <Field label="Max turns per try">
-            <div className="flex items-center gap-2">
-                <InputText
-                    type="number"
-                    className="w-24"
-                    height="h-9"
-                    inputClassName="text-sm"
-                    value={String(value)}
-                    onChange={(v) => onChange(Number(v) || 0)}
-                    ariaLabel="Max turns per try"
-                    min={1}
-                    max={200}
+            <div className="flex items-center gap-2.5">
+                <Button2
+                    size="sm"
+                    padding="p-0"
+                    className={square}
+                    title="−"
+                    ariaLabel="Fewer turns"
+                    disabled={value <= min}
+                    onClick={() => onChange(Math.max(min, value - step))}
                 />
-                {value !== DEFAULT_TURNS ? (
+                <span
+                    className={`font-mono text-sm text-center min-w-[28px] ${t.text}`}
+                    aria-live="polite"
+                >
+                    {value}
+                </span>
+                <Button2
+                    size="sm"
+                    padding="p-0"
+                    className={square}
+                    title="+"
+                    ariaLabel="More turns"
+                    disabled={value >= max}
+                    onClick={() => onChange(Math.min(max, value + step))}
+                />
+                {value === DEFAULT_TURNS ? (
+                    <span className={`text-sm ${t.muted}`}>Dash default</span>
+                ) : (
                     <Button2
                         size="sm"
-                        title={`Use default (${DEFAULT_TURNS})`}
+                        className="ml-1.5"
+                        title={`Use Dash default (${DEFAULT_TURNS})`}
                         onClick={() => onChange(DEFAULT_TURNS)}
                     />
-                ) : null}
+                )}
             </div>
         </Field>
     );
@@ -1379,7 +1382,7 @@ export function SoulSection() {
                 ariaLabel="SOUL.md"
                 value={soul}
                 onChange={setSoul}
-                rows={9}
+                rows={10}
                 inputClassName="font-mono text-sm"
             />
             <AlertBanner quiet showIcon={false} animate={false} variant="info">
@@ -1426,38 +1429,44 @@ export function ActivitySection({ initialOpen = -1 }) {
             label="Recent runs"
             hint="Click a run to see what it read, decided and handed off."
         >
-            <Card variant="outline" padding="p-0" className="overflow-hidden">
+            {/* Each run is its own pick button (the mockup's `.pk`); the
+                open one's details sit in a box under it, indented. */}
+            <div className="flex flex-col gap-1.5">
                 {RUNS.map(([when, what, res, state, detail], i) => (
-                    <div
-                        key={when}
-                        className={i ? `border-t ${t.hairline}` : ""}
-                    >
-                        <ListRow
-                            className="rounded-none"
-                            title={
-                                <>
+                    <React.Fragment key={when}>
+                        <Card
+                            variant="outline"
+                            padding="px-2.5 py-[7px]"
+                            rounded="rounded-lg"
+                            expanded={open === i}
+                            onClick={() => setOpen(open === i ? -1 : i)}
+                        >
+                            <div className="flex items-center gap-2.5">
+                                <span className={`flex-1 text-sm ${t.text}`}>
                                     {bold(when)}
-                                    <span className={`font-normal ${t.muted}`}>
-                                        {" "}
-                                        · {what}
-                                    </span>
-                                </>
-                            }
-                            control={
+                                    <span className={t.muted}> · {what}</span>
+                                </span>
                                 <StatusBadge
                                     dot={false}
                                     state={state}
                                     label={res}
                                 />
-                            }
-                            expanded={open === i}
-                            onToggle={(next) => setOpen(next ? i : -1)}
-                            expandLabel={`Show the run at ${when}`}
-                            details={<span className={t.text}>{detail}</span>}
-                        />
-                    </div>
+                            </div>
+                        </Card>
+                        {open === i ? (
+                            <Card
+                                variant="outline"
+                                padding="px-2.5 py-2"
+                                className="ml-3"
+                            >
+                                <span className={`text-sm ${t.text}`}>
+                                    {detail}
+                                </span>
+                            </Card>
+                        ) : null}
+                    </React.Fragment>
                 ))}
-            </Card>
+            </div>
         </Field>
     );
 }
@@ -1475,7 +1484,7 @@ export function SpendingSection({ bot = "Triage" }) {
             <Field label="Spending cap">
                 <div className="flex">
                     <SegmentedControl
-                        size="md"
+                        size="compact"
                         ariaLabel="Spending cap"
                         value={cap}
                         onChange={setCap}

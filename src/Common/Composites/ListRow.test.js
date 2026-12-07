@@ -169,4 +169,35 @@ describe("ListRow one line", () => {
             screen.getByRole("button", { name: "Size a task" })
         ).not.toHaveAttribute("aria-current");
     });
+
+    // DASH-280
+    test('size="sm" is a 32px row; flush drops the outer padding', () => {
+        const { container } = wrap(
+            <>
+                <ListRow
+                    title="Plain"
+                    leading={<span>x</span>}
+                    onToggle={() => {}}
+                />
+                <ListRow
+                    title="Flush"
+                    size="sm"
+                    flush
+                    leading={<span>x</span>}
+                    onToggle={() => {}}
+                />
+            </>
+        );
+        const [plain, flush] = container.querySelectorAll(".dr-list-row");
+        expect(plain.querySelector(".dr-list-row-lead")).toHaveClass("pl-2.5");
+        expect(plain.querySelector(".dr-list-row-chevron")).toHaveClass("mr-2");
+        expect(flush.querySelector(".dr-list-row-lead")).not.toHaveClass(
+            "pl-2.5"
+        );
+        expect(flush.querySelector(".dr-list-row-chevron")).not.toHaveClass(
+            "mr-2"
+        );
+        expect(flush.querySelector(".dr-list-row-main")).toHaveClass("py-1.5");
+        expect(flush).toHaveAttribute("data-flush", "true");
+    });
 });

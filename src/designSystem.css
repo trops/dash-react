@@ -287,7 +287,9 @@
     outline: 2px solid var(--focus-ring) !important;
     outline-offset: 2px !important;
 }
-/* A selected choice card (SelectableCard) carries the accent. */
+/* A selected choice card (SelectableCard) carries the accent, as does an
+   open disclosure card (Card expanded, DASH-280). */
+[data-design="aurora"] .dr-card[data-clickable="true"][aria-expanded="true"],
 [data-design="aurora"] .dr-card[aria-pressed="true"] {
     background: var(--accent-soft) !important;
     border-color: var(--accent) !important;
@@ -875,6 +877,24 @@
     background: var(--accent-soft) !important;
     color: var(--accent-text) !important;
 }
+/* A bot's own amber face (DASH-280): dark ink on the bright dark-mode amber,
+   white on the deeper light-mode amber, 4.5:1 or better in both. */
+[data-design="aurora"] .dr-chat-avatar.dr-chat-avatar-amber {
+    background: var(--amber) !important;
+    color: #1a1206 !important;
+}
+[data-design="aurora"][data-mode="light"] .dr-chat-avatar.dr-chat-avatar-amber,
+[data-design="aurora"]
+    [data-mode="light"]
+    .dr-chat-avatar.dr-chat-avatar-amber {
+    color: #ffffff !important;
+}
+/* A bot not made yet: a dashed outline, the + in muted ink. */
+[data-design="aurora"] .dr-chat-avatar.dr-chat-avatar-empty {
+    background: transparent !important;
+    border: 1.5px dashed var(--hairline-strong);
+    color: var(--text-2) !important;
+}
 /* A confirm's message is body text, not an accent. */
 [data-design="aurora"] .dr-confirm-message {
     color: var(--text-2) !important;
@@ -1442,6 +1462,20 @@
     border-color: var(--hairline-strong) !important;
     border-radius: var(--r-md) !important;
     box-shadow: none !important;
+}
+/* An open disclosure card keeps the accent edge in its outline form too
+   (Bot settings › Activity's runs, DASH-280). */
+[data-design="aurora"] .dr-card[data-variant="outline"][aria-pressed="true"],
+[data-design="aurora"]
+    .dr-modal-surface
+    .dr-card[data-variant="outline"][aria-pressed="true"],
+[data-design="aurora"]
+    .dr-card[data-variant="outline"][data-clickable="true"][aria-expanded="true"],
+[data-design="aurora"]
+    .dr-modal-surface
+    .dr-card[data-variant="outline"][data-clickable="true"][aria-expanded="true"] {
+    background: var(--accent-soft) !important;
+    border-color: var(--accent) !important;
 }
 [data-design="aurora"] .dr-card .dr-card-title {
     font-size: var(--fs-14) !important;
