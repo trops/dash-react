@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { mock, MockWrapper } from "../../Mock";
-import { ChatMessage, ChatToolCall, ChatComposer } from "./Chat";
+import { ChatMessage, ChatToolCall, ChatComposer, ChatAvatar } from "./Chat";
 import { ListRow } from "./ListRow";
 import { PanelHeader } from "./PanelHeader";
 import { ButtonIcon3 } from "../ButtonIcon";
@@ -152,6 +152,35 @@ export const Headers = () => (
                     </>
                 }
             />
+        </div>
+    </MockWrapper>
+);
+
+// DASH-293: a bot's face in any Dash palette color, readable in both modes.
+const AVATAR_COLORS = [
+    "accent",
+    "amber",
+    "indigo",
+    "sky",
+    "emerald",
+    "teal",
+    "rose",
+    "pink",
+    "orange",
+    "slate",
+];
+
+export const Avatars = () => (
+    <MockWrapper api={mock.api} theme={mock.themes}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {AVATAR_COLORS.map((c) => (
+                <ChatAvatar key={c} color={c} size="lg">
+                    {c.slice(0, 2).toUpperCase()}
+                </ChatAvatar>
+            ))}
+            <ChatAvatar variant="empty" size="lg">
+                +
+            </ChatAvatar>
         </div>
     </MockWrapper>
 );

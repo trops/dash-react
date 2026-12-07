@@ -48,6 +48,9 @@ const SelectInput = ({
     // DASH-284: "heading" is a borderless select styled as a title (a
     // workflow switcher): 18px semibold, an edge only on hover and focus.
     variant = null,
+    // DASH-293: the field shows the chosen option's label only, on one line
+    // (its `description` still shows in the open list).
+    singleLine = false,
     ...props
 }) => {
     const pad =
@@ -244,7 +247,7 @@ const SelectInput = ({
                                         ? selectedOption.label
                                         : placeholder}
                                 </span>
-                                {selectedOption?.description && (
+                                {selectedOption?.description && !singleLine && (
                                     <span className="truncate text-xs opacity-70">
                                         {selectedOption.description}
                                     </span>

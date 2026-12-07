@@ -4,6 +4,9 @@ on:
     push:
         branches:
             - "main"
+    # DASH-293: run it by hand (Actions › Publish Package › Run workflow) when
+    # GitHub skips the push event, as it did for #116 (1.0.122 never published).
+    workflow_dispatch:
 
 # One publish at a time: two quick merges must not pick the same version.
 concurrency:

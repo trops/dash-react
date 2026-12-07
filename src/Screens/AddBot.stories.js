@@ -13,13 +13,13 @@ import {
     BotWindow,
     CommandsSection,
     DEFAULT_TURNS,
-    Field,
     MaxTurns,
-    PageHead,
     SKILL_LIBRARY,
     SkillsSection,
     ToolsSection,
 } from "./BotParts";
+import { PageHead } from "../Common/Composites/PageHead";
+import { Field } from "../Common/Composites/Field";
 import "../tailwind.css";
 
 library.add(faMagnifyingGlass, faXmark);

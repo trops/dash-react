@@ -76,3 +76,25 @@ Grouped.args = {
         },
     ],
 };
+
+// Options with a description: by default the chosen one's description shows
+// under the field; `singleLine` (DASH-293) keeps the field to its label.
+const described = [
+    { value: "default", label: "Default", description: "now Opus 5.5" },
+    { value: "fast", label: "Fast", description: "cheaper, for small tickets" },
+];
+
+export const WithDescription = Template.bind({});
+WithDescription.args = {
+    label: "Model",
+    value: "default",
+    options: described,
+};
+
+export const SingleLine = Template.bind({});
+SingleLine.args = {
+    label: "Model",
+    value: "default",
+    options: described,
+    singleLine: true,
+};

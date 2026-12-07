@@ -889,6 +889,25 @@
     .dr-chat-avatar.dr-chat-avatar-amber {
     color: #ffffff !important;
 }
+/* A bot's face in a palette color (DASH-293): ChatAvatar sets the family's
+   400 and 700 shades as --dr-avatar-fill / --dr-avatar-fill-light. Dark ink on
+   the 400 in dark mode, white on the 700 in light mode: 4.5:1 or better for
+   every family in both. */
+.dr-chat-avatar.dr-chat-avatar-palette,
+[data-design="aurora"] .dr-chat-avatar.dr-chat-avatar-palette {
+    background: var(--dr-avatar-fill) !important;
+    color: #11131a !important;
+}
+[data-mode="light"] .dr-chat-avatar.dr-chat-avatar-palette,
+[data-mode="light"].dr-chat-avatar.dr-chat-avatar-palette,
+[data-design="aurora"][data-mode="light"]
+    .dr-chat-avatar.dr-chat-avatar-palette,
+[data-design="aurora"]
+    [data-mode="light"]
+    .dr-chat-avatar.dr-chat-avatar-palette {
+    background: var(--dr-avatar-fill-light) !important;
+    color: #ffffff !important;
+}
 /* A bot not made yet: a dashed outline, the + in muted ink. */
 [data-design="aurora"] .dr-chat-avatar.dr-chat-avatar-empty {
     background: transparent !important;

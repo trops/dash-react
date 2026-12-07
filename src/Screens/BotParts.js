@@ -16,8 +16,9 @@ import { InputText } from "../Common/Input/InputText";
 import { TextArea } from "../Common/Input/TextArea";
 import { Checkbox } from "../Common/Input/Checkbox";
 import { Switch } from "../Common/Input/Switch";
-import { SectionLabel } from "../Common/Text/SectionLabel";
-import { SubHeading } from "../Common/Text/Heading";
+import { Field } from "../Common/Composites/Field";
+import { OneList } from "../Common/Composites/OneList";
+import { NumberStepper } from "../Common/Composites/NumberStepper";
 import { useDashTokens } from "../Hooks/useDashTokens";
 
 /**
@@ -128,157 +129,9 @@ export function BotAvatar({ initials = null }) {
     );
 }
 
-/** The page heading and the two "what / when" boxes under it. */
-export function PageHead({ title, what, when }) {
-    const t = useDashTokens();
-    const box = (label, text) => (
-        <Card variant="outline" padding="px-3 py-2.5" className="flex-1">
-            <div className="flex flex-col gap-1">
-                <SectionLabel variant="sans" weight="semibold">
-                    {label}
-                </SectionLabel>
-                <span className={`text-sm ${t.text}`}>{text}</span>
-            </div>
-        </Card>
-    );
-    return (
-        <>
-            <SubHeading as="h1" title={title} padding={false} />
-            <div className="grid grid-cols-2 gap-3">
-                {box("What this is", what)}
-                {box("When you'd change it", when)}
-            </div>
-        </>
-    );
-}
-
-/**
- * A label over its control, with an optional hint line: above the control,
- * or under it with `hintBelow`.
- */
-export function Field({
-    label = null,
-    hint = null,
-    hintBelow = false,
-    children,
-}) {
-    const t = useDashTokens();
-    const hintEl = hint ? (
-        <span className={`text-sm ${t.muted}`}>{hint}</span>
-    ) : null;
-    return (
-        <div className="flex flex-col gap-1.5">
-            {label ? (
-                <span className={`text-sm font-semibold ${t.text}`}>
-                    {label}
-                </span>
-            ) : null}
-            {hintBelow ? null : hintEl}
-            {children}
-            {hintBelow ? hintEl : null}
-        </div>
-    );
-}
-
-/** A section heading inside a bordered list, with an optional action. */
-function ListHead({ label, action = null, first = false }) {
-    const t = useDashTokens();
-    return (
-        <div
-            className={`flex items-center justify-between px-3 pt-2.5 pb-1 ${first ? "" : `border-t ${t.hairline}`}`}
-        >
-            <SectionLabel variant="sans" weight="semibold">
-                {label}
-            </SectionLabel>
-            {action}
-        </div>
-    );
-}
-
-/**
- * One bordered list (rule 4: one list, chosen on top), split into labelled
- * sections, with no scroll of its own (rule 6): past `initialCount` rows a
- * "Show N more" button shows the rest; a search shows every match.
- */
-export function OneList({
-    sections,
-    renderRow,
-    initialCount = Infinity,
-    showAll = false,
-    onShowAll = () => {},
-    testId,
-}) {
-    const t = useDashTokens();
-    let shown = 0;
-    let hidden = 0;
-    const parts = sections
-        .filter((s) => s.items.length > 0)
-        .map((s, si) => {
-            const rows = [];
-            s.items.forEach((item) => {
-                if (showAll || shown < initialCount) {
-                    rows.push(item);
-                    shown += 1;
-                } else {
-                    hidden += 1;
-                }
-            });
-            return { ...s, rows, first: si === 0 };
-        })
-        .filter((s) => s.rows.length > 0);
-    return (
-        <>
-            <Card
-                variant="outline"
-                padding="p-0"
-                className="overflow-hidden"
-                testId={testId}
-            >
-                {parts.map((s) => (
-                    <div key={s.label} role="group" aria-label={s.label}>
-                        <ListHead
-                            label={s.label}
-                            action={s.action}
-                            first={s.first}
-                        />
-                        {s.rows.map((item, i) => (
-                            <div
-                                key={item.key}
-                                className={i ? `border-t ${t.hairline}` : ""}
-                            >
-                                {renderRow(item)}
-                            </div>
-                        ))}
-                    </div>
-                ))}
-            </Card>
-            {hidden > 0 ? (
-                <div>
-                    <Button3
-                        title={`Show ${hidden} more`}
-                        size="sm"
-                        onClick={onShowAll}
-                    />
-                </div>
-            ) : null}
-        </>
-    );
-}
-
-/** "Clear all": a ghost Button3 in the accent text color (a link look). */
-function ClearAll({ onClick }) {
-    const t = useDashTokens();
-    return (
-        <Button3
-            title="Clear all"
-            size="xs"
-            padding="px-1.5 py-0"
-            className={t.accent}
-            onClick={onClick}
-        />
-    );
-}
-const clearAll = (onClick) => <ClearAll onClick={onClick} />;
+// Field, OneList and NumberStepper (and PageHead, in the stories) are
+// dash-react components now (DASH-293); dash-core's Bot settings pages use the
+// same ones.
 
 // Fields in the page are 36px with 14px text (the mockup's `.input`).
 const SEARCH = "h-9 py-0 text-sm";
@@ -544,10 +397,10 @@ export function SkillsSection({
                     {
                         label: `Attached to ${bot}`,
                         items: chosen,
-                        action: clearAll(() => {
+                        onClearAll: () => {
                             setOn({});
                             setAl({});
-                        }),
+                        },
                     },
                     { label: "Your library", items: rest },
                 ]}
@@ -1147,7 +1000,7 @@ export function ToolsSection({
                         {
                             label: `${bot} uses`,
                             items: used.map((key) => ({ key })),
-                            action: clearAll(() => setTools({})),
+                            onClearAll: () => setTools({}),
                         },
                         {
                             label: "Also in Dash",
@@ -1253,50 +1106,25 @@ export function CommandsSection({
 export const DEFAULT_TURNS = 40;
 
 /**
- * Max turns: − value + in steps of 5 (5 to 200, the mockup's `.stepper`),
- * then "Dash default" when it's 40, or a button back to 40 when it isn't.
+ * Max turns: a NumberStepper in steps of 5 (5 to 200, the mockup's
+ * `.stepper`), then "Dash default" when it's 40, or a button back to 40 when
+ * it isn't.
  */
 export function MaxTurns({ value, onChange, min = 5, max = 200, step = 5 }) {
-    const t = useDashTokens();
-    const square = "w-[30px] h-[30px] text-sm";
     return (
         <Field label="Max turns per try">
-            <div className="flex items-center gap-2.5">
-                <Button2
-                    size="sm"
-                    padding="p-0"
-                    className={square}
-                    title="−"
-                    ariaLabel="Fewer turns"
-                    disabled={value <= min}
-                    onClick={() => onChange(Math.max(min, value - step))}
-                />
-                <span
-                    className={`font-mono text-sm text-center min-w-[28px] ${t.text}`}
-                    aria-live="polite"
-                >
-                    {value}
-                </span>
-                <Button2
-                    size="sm"
-                    padding="p-0"
-                    className={square}
-                    title="+"
-                    ariaLabel="More turns"
-                    disabled={value >= max}
-                    onClick={() => onChange(Math.min(max, value + step))}
-                />
-                {value === DEFAULT_TURNS ? (
-                    <span className={`text-sm ${t.muted}`}>Dash default</span>
-                ) : (
-                    <Button2
-                        size="sm"
-                        className="ml-1.5"
-                        title={`Use Dash default (${DEFAULT_TURNS})`}
-                        onClick={() => onChange(DEFAULT_TURNS)}
-                    />
-                )}
-            </div>
+            <NumberStepper
+                ariaLabel="Max turns per try"
+                unit="turns"
+                value={value}
+                onChange={onChange}
+                min={min}
+                max={max}
+                step={step}
+                defaultValue={DEFAULT_TURNS}
+                defaultHint="Dash default"
+                useDefaultTitle={`Use Dash default (${DEFAULT_TURNS})`}
+            />
         </Field>
     );
 }
