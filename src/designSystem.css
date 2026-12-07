@@ -676,6 +676,30 @@
 [data-design="aurora"] .dr-list-row:focus-within .dr-list-row-trail {
     opacity: 1;
 }
+/* The row's one control and its expand arrow are always visible (rule 5);
+   only `trailing` actions wait for hover. */
+[data-design="aurora"] .dr-list-row-chevron {
+    color: var(--text-3) !important;
+    background: transparent;
+}
+[data-design="aurora"] .dr-list-row-chevron:hover,
+[data-design="aurora"] .dr-list-row-chevron[aria-expanded="true"] {
+    color: var(--text) !important;
+}
+[data-design="aurora"] .dr-list-row-chevron:hover {
+    background: var(--raised) !important;
+}
+[data-design="aurora"] .dr-list-row-details {
+    color: var(--text-2) !important;
+}
+/* A ticked or partly ticked box is filled with the accent (the mockups'
+   `.box.on` / `.box.part`), so its state reads in both modes. */
+[data-design="aurora"] .dr-checkbox:checked,
+[data-design="aurora"] .dr-checkbox:indeterminate {
+    background-color: var(--accent) !important;
+    border-color: var(--accent) !important;
+}
+[data-design="aurora"] .dr-list-row-chevron:focus-visible,
 [data-design="aurora"] .dr-list-row-main:focus-visible {
     outline: 2px solid var(--focus-ring) !important;
     outline-offset: -2px !important;

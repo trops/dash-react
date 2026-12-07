@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ThemeContext } from "@dash/Context/ThemeContext";
 import { getStylesForItem, getUUID } from "@dash/Utils";
 import { themeObjects } from "@dash/Utils/themeObjects";
+import { useTooltip } from "./Composites/Tooltip";
 
 // Icon-only buttons need an accessible name (WCAG 4.1.2). Callers should pass
 // `ariaLabel`; without one, the icon's name stands in ("xmark" → "Close").
@@ -213,6 +214,10 @@ const ButtonIcon3 = ({
     ariaLabel = null,
     ariaPressed = null,
     testId = undefined,
+    // Shown on hover and focus. Defaults to `ariaLabel` on an icon-only
+    // button (rule 11: every icon action has a tooltip); `false` turns it off.
+    tooltip = undefined,
+    tooltipSide = "top",
     // DASH-279: "outline" is a bordered square (a window's header actions);
     // "primary" is the same square filled with the accent (the main one, ▶).
     variant = null,
@@ -253,25 +258,45 @@ const ButtonIcon3 = ({
         ? styles.selectedTextColor || styles.textColor || ""
         : styles.textColor || "";
 
+    const name = ariaLabel || (hasText ? undefined : iconLabel(icon));
+    const tipText =
+        tooltip === false || tooltip === null
+            ? null
+            : tooltip !== undefined
+              ? tooltip
+              : hasText
+                ? null
+                : ariaLabel;
+    // Only a tooltip that says more than the name becomes its description.
+    const tip = useTooltip({
+        content: tipText,
+        side: tooltipSide,
+        describe: !!tipText && tipText !== name,
+    });
+
     return (
-        <button
-            type="button"
-            id={uuid}
-            onClick={onClick}
-            disabled={disabled}
-            aria-label={ariaLabel || (hasText ? undefined : iconLabel(icon))}
-            data-testid={testId}
-            aria-pressed={ariaPressed === null ? undefined : !!ariaPressed}
-            data-selected={selected ? "true" : undefined}
-            data-size={textSize ? undefined : size}
-            data-variant={variant || undefined}
-            className={`dr-btn-icon dr-v3 inline-flex items-center justify-center ${hasIcon && hasText ? "gap-1" : ""} ${block ? "w-full" : ""} ${bgColor} ${txtColor} ${styles.borderColor || ""} ${styles.hoverBackgroundColor || ""} ${styles.hoverTextColor || ""} ${styles.hoverBorderColor || ""} ${styles.borderRadius || "rounded-md"} ${styles.spacing || "px-2 py-1"} ${styles.textSize || "text-xs"} ${styles.shadow || ""} ${styles.transition || "transition-colors duration-150"} ${styles.fontWeight || ""} ${styles.cursor || "cursor-pointer"} ${styles.disabledOpacity || ""} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${styles.focusRingColor || ""} whitespace-nowrap ${variant ? `dr-btn-icon-${variant} border` : ""} ${className}`}
-        >
-            {hasIcon && (
-                <FontAwesomeIcon icon={icon} className={computedIconSize} />
-            )}
-            {hasText && <span>{effectiveText}</span>}
-        </button>
+        <>
+            <button
+                type="button"
+                id={uuid}
+                onClick={onClick}
+                disabled={disabled}
+                aria-label={name}
+                {...tip.triggerProps}
+                data-testid={testId}
+                aria-pressed={ariaPressed === null ? undefined : !!ariaPressed}
+                data-selected={selected ? "true" : undefined}
+                data-size={textSize ? undefined : size}
+                data-variant={variant || undefined}
+                className={`dr-btn-icon dr-v3 inline-flex items-center justify-center ${hasIcon && hasText ? "gap-1" : ""} ${block ? "w-full" : ""} ${bgColor} ${txtColor} ${styles.borderColor || ""} ${styles.hoverBackgroundColor || ""} ${styles.hoverTextColor || ""} ${styles.hoverBorderColor || ""} ${styles.borderRadius || "rounded-md"} ${styles.spacing || "px-2 py-1"} ${styles.textSize || "text-xs"} ${styles.shadow || ""} ${styles.transition || "transition-colors duration-150"} ${styles.fontWeight || ""} ${styles.cursor || "cursor-pointer"} ${styles.disabledOpacity || ""} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${styles.focusRingColor || ""} whitespace-nowrap ${variant ? `dr-btn-icon-${variant} border` : ""} ${className}`}
+            >
+                {hasIcon && (
+                    <FontAwesomeIcon icon={icon} className={computedIconSize} />
+                )}
+                {hasText && <span>{effectiveText}</span>}
+            </button>
+            {tip.bubble}
+        </>
     );
 };
 

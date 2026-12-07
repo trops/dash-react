@@ -74,6 +74,7 @@ import * as ToastS from "@dash/Common/Toast.stories";
 import * as ToggleS from "@dash/Common/Toggle.stories";
 import * as WidgetChromeS from "@dash/Common/WidgetChrome.stories";
 import * as ChatS from "@dash/Common/Composites/ChatListHeader.stories";
+import * as ListRowS from "@dash/Common/Composites/ListRow.stories";
 
 library.add(
     ...Object.keys(SolidIcons)
@@ -310,7 +311,8 @@ const REGISTRY = {
         "Primary",
         "Secondary",
         "Tertiary",
-        "IconOnly"
+        "IconOnly",
+        "Tooltips"
     ),
     Heading: stories(HeadingS, "Primary", "Secondary", "Tertiary"),
     SubHeading: stories(SubHeadingS, "Primary", "Secondary", "Tertiary"),
@@ -323,7 +325,13 @@ const REGISTRY = {
     TextArea: stories(TextAreaS, "Primary"),
     SelectInput: stories(SelectInputS, "Primary", "Grouped"),
     SearchInput: stories(SearchInputS, "Primary"),
-    Checkbox: stories(CheckboxS, "Primary", "Secondary", "Tertiary"),
+    Checkbox: stories(
+        CheckboxS,
+        "Primary",
+        "Secondary",
+        "Tertiary",
+        "Indeterminate"
+    ),
     RadioGroup: stories(RadioGroupS, "Primary"),
     Switch: stories(SwitchS, "Primary", "Secondary", "Tertiary"),
     Slider: stories(SliderS, "Primary"),
@@ -405,7 +413,13 @@ const REGISTRY = {
     useStatusTokens: samples.useStatusTokens,
     DashTokens: samples.DashTokens,
     Chat: stories(ChatS, "Conversation", "ToolCalls"),
-    ListRow: stories(ChatS, "Rows"),
+    ListRow: () => (
+        <div className="gx-stack">
+            <StoryHost mod={ListRowS} name="SkillsList" />
+            <StoryHost mod={ListRowS} name="OneLine" />
+            <StoryHost mod={ChatS} name="Rows" />
+        </div>
+    ),
     PanelHeader: stories(ChatS, "Headers"),
     FlowGraph: stories(FlowGraphS, "TicketToPr", "Warnings", "NoFlows"),
     DiffView: stories(FlowGraphS, "Diff"),
