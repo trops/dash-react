@@ -134,4 +134,16 @@ describe("ListRow one line", () => {
         fireEvent.click(main);
         expect(onClick).toHaveBeenCalled();
     });
+    test("size: md rows by default, lg rows for settings lists", () => {
+        const { container } = wrap(
+            <>
+                <ListRow title="Default" />
+                <ListRow title="Large" size="lg" />
+            </>
+        );
+        const [md, lg] = container.querySelectorAll(".dr-list-row-main");
+        expect(md).toHaveClass("py-2");
+        expect(lg).toHaveClass("py-4");
+        expect(lg).not.toHaveClass("py-2");
+    });
 });

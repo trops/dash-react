@@ -13,7 +13,7 @@ export default {
 };
 
 // A bordered list whose rows are split by hairlines (the mockups' `.ulist`).
-const List = ({ children, label }) => (
+const List = ({ children, label, accent = null }) => (
     <div
         role="group"
         aria-label={label}
@@ -25,6 +25,8 @@ const List = ({ children, label }) => (
             border: "1px solid var(--hairline)",
             borderRadius: "var(--r-md)",
             overflow: "hidden",
+            // The mockups' indigo Aurora accent, for side-by-side checks.
+            ...(accent ? { "--accent": accent } : {}),
         }}
     >
         {React.Children.map(children, (child, i) => (
@@ -73,10 +75,11 @@ export const SkillsList = () => {
     );
     return (
         <MockWrapper api={mock.api} theme={mock.themes}>
-            <List label="Skills">
+            <List label="Skills" accent="#5b58e6">
                 {rows.map((s) => (
                     <ListRow
                         key={s.key}
+                        size="lg"
                         testId={`skill-row-${s.key}`}
                         title={s.name}
                         leading={

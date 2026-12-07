@@ -15,6 +15,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
  *   hover or focus.
  * - `onToggle` + `expanded` + `details`: an expand arrow at the far right.
  *   When the row has no `onClick`, the title toggles it too.
+ * - `size`: "md" (default, 36px) or "lg" (52px) for settings lists.
  * - `meta`: an optional second line, kept for existing callers. New rows put
  *   what it would say in `details`.
  *
@@ -23,7 +24,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
  *           control?: React.ReactNode, trailing?: React.ReactNode,
  *           details?: React.ReactNode, expanded?: boolean,
  *           onToggle?: (next: boolean) => void, expandLabel?: string,
- *           selected?: boolean, mono?: boolean, onClick?: () => void,
+ *           size?: "md"|"lg", selected?: boolean, mono?: boolean,
+ *           onClick?: () => void,
  *           ariaLabel?: string }} props
  */
 export const ListRow = ({
@@ -41,6 +43,9 @@ export const ListRow = ({
     mono = false,
     onClick = null,
     ariaLabel = null,
+    // "md": 36px rows (lists of things). "lg": 52px rows, for settings lists
+    // like a bot's skills and services (the Bot settings mockup).
+    size = "md",
     testId,
     className = "",
 }) => {
@@ -80,7 +85,7 @@ export const ListRow = ({
                 {...(!onClick && toggle ? expandAria : {})}
                 aria-current={selected ? "true" : undefined}
                 aria-label={ariaLabel || undefined}
-                className={`dr-list-row-main flex-1 min-w-0 flex flex-row ${twoLines ? "items-start" : "items-center"} gap-2.5 ${leading ? "pl-1" : "pl-3"} pr-3 py-2 text-left`}
+                className={`dr-list-row-main flex-1 min-w-0 flex flex-row ${twoLines ? "items-start" : "items-center"} gap-2.5 ${leading ? "pl-1" : "pl-3"} pr-3 ${size === "lg" ? "py-4" : "py-2"} text-left`}
             >
                 {icon ? (
                     <span
@@ -152,7 +157,7 @@ export const ListRow = ({
             {showDetails ? (
                 <div
                     id={detailsId}
-                    className="dr-list-row-details basis-full min-w-0 mx-3 mb-3 p-3 rounded-md border text-sm"
+                    className="dr-list-row-details basis-full min-w-0 px-3 py-2.5 border-y text-sm"
                 >
                     {details}
                 </div>

@@ -688,20 +688,14 @@
 [data-design="aurora"] .dr-list-row-chevron:hover {
     background: var(--raised) !important;
 }
-/* Open details sit in a tinted well under the row (the mockups' `.skd`). */
+/* Open details sit edge to edge under the row in an accent-tinted band
+   (the mockups' `.skd`): the accent mixed into the page surface, with an
+   accent hairline above and below. */
 [data-design="aurora"] .dr-list-row-details {
     color: var(--text-2) !important;
-    background: color-mix(
-        in srgb,
-        var(--accent) 7%,
-        var(--raised-2)
-    ) !important;
-    border-color: color-mix(
-        in srgb,
-        var(--accent) 35%,
-        var(--hairline)
-    ) !important;
-    border-radius: var(--r-sm) !important;
+    background: color-mix(in srgb, var(--accent) 14%, var(--bg)) !important;
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--bg)) !important;
+    border-radius: 0 !important;
 }
 /* A row's hover tint stops at the row line once its details are open. */
 [data-design="aurora"] .dr-list-row-open:hover:not(.dr-list-row-selected) {
