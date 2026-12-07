@@ -17,6 +17,7 @@ import { themeObjects } from "../Utils";
  *              quiet look: red text, no fill (a "Remove step" link-button).
  *   size     — xs · sm · md · lg · xl. Under Aurora md is 36px tall, sm 28px
  *              and xs 24px (DASH-284).
+ *   shape    — "pill" for a round-ended chip (chat suggestions).
  *   padding  — a Tailwind padding string ("px-3 py-1") that replaces the
  *              size's padding; the button then takes its height from it.
  */
@@ -43,6 +44,7 @@ const Button = ({
     testId = undefined,
     "aria-label": ariaLabelAttr = undefined,
     danger = false,
+    shape = null,
     children,
     ...props
 }) => {
@@ -76,6 +78,7 @@ const Button = ({
             data-testid={testId}
             data-size={textSize ? undefined : size}
             data-padding={padding || props.spacing ? "custom" : undefined}
+            data-shape={shape || undefined}
             className={`dr-btn dr-btn-primary ${dangerClass(danger)} flex flex-nowrap whitespace-nowrap flex-row justify-center items-center ${styles.string} ${width} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${styles.focusRingColor || ""} ${className}`}
         >
             {children !== undefined ? children : title}
@@ -98,6 +101,7 @@ const Button2 = ({
     testId = undefined,
     "aria-label": ariaLabelAttr = undefined,
     danger = false,
+    shape = null,
     children,
     ...props
 }) => {
@@ -130,6 +134,7 @@ const Button2 = ({
             data-testid={testId}
             data-size={textSize ? undefined : size}
             data-padding={padding || props.spacing ? "custom" : undefined}
+            data-shape={shape || undefined}
             className={`dr-btn dr-btn-secondary ${dangerClass(danger)} flex flex-row flex-shrink whitespace-nowrap justify-center items-center ${styles.string} ${width} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${className}`}
         >
             {children !== undefined ? children : title}
@@ -152,6 +157,7 @@ const Button3 = ({
     testId = undefined,
     "aria-label": ariaLabelAttr = undefined,
     danger = false,
+    shape = null,
     children,
     ...props
 }) => {
@@ -183,6 +189,7 @@ const Button3 = ({
             data-testid={testId}
             data-size={textSize ? undefined : size}
             data-padding={padding || props.spacing ? "custom" : undefined}
+            data-shape={shape || undefined}
             className={`dr-btn dr-btn-ghost ${dangerClass(danger)} flex flex-row whitespace-nowrap justify-center items-center ${styles.string} ${width} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${className}`}
         >
             {children !== undefined ? children : title}

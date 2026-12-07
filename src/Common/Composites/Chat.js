@@ -32,15 +32,18 @@ function useChatTokens() {
  * accent fill. Exported so the same face can stand for the bot outside the
  * thread: a "Planner" launcher button, the header of its chat (DASH-283).
  * `className` sets its size and shape (default a 32px circle).
+ * `variant="soft"` (DASH-284) puts the letters on the accent tint instead of
+ * the fill: a team's members in a row, quieter than the bot's own face.
  */
 export const ChatAvatar = ({
     children,
     className = "h-8 w-8 rounded-full text-sm",
+    variant = null,
 }) => {
     const t = useChatTokens();
     return (
         <span
-            className={`dr-chat-avatar flex-shrink-0 flex items-center justify-center font-bold ${t.you} ${t.text} ${className}`}
+            className={`dr-chat-avatar ${variant === "soft" ? "dr-chat-avatar-soft" : ""} flex-shrink-0 flex items-center justify-center font-bold ${t.you} ${t.text} ${className}`}
             aria-hidden="true"
         >
             {children}
@@ -161,7 +164,7 @@ export const ChatMessage = ({
                     }`}
                     // A bubble on the left, with room on the right — a chat,
                     // not a log.
-                    style={{ maxWidth: "min(85%, 46rem)" }}
+                    style={{ maxWidth: "min(88%, 46rem)" }}
                 >
                     {children}
                 </div>

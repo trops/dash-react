@@ -27,6 +27,7 @@ export const indigo = {
             "--focus-ring": "#a9a7ff",
             "--accent-soft": "#22264a",
             "--accent-grad": `linear-gradient(135deg, ${ACCENT}, ${ACCENT})`,
+            "--accent-fill": ACCENT,
         },
         light: {
             ...base.light,
@@ -35,6 +36,7 @@ export const indigo = {
             "--focus-ring": ACCENT,
             "--accent-soft": "#e7e6fc",
             "--accent-grad": `linear-gradient(135deg, ${ACCENT}, ${ACCENT})`,
+            "--accent-fill": ACCENT,
         },
     },
 };

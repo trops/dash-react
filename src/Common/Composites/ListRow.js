@@ -50,6 +50,10 @@ export const ListRow = ({
     mono = false,
     onClick = null,
     ariaLabel = null,
+    // DASH-284: marks the row as the current one (aria-current) without the
+    // selected fill, for a row whose frame already shows it (a block in a
+    // workflow line).
+    ariaCurrent = false,
     // "md": 36px rows (lists of things). "lg": 52px rows, for settings lists
     // like a bot's skills and services (the Bot settings mockup).
     size = "md",
@@ -90,7 +94,7 @@ export const ListRow = ({
             <Main
                 {...(mainClick ? { type: "button", onClick: mainClick } : {})}
                 {...(!onClick && toggle ? expandAria : {})}
-                aria-current={selected ? "true" : undefined}
+                aria-current={selected || ariaCurrent ? "true" : undefined}
                 aria-label={ariaLabel || undefined}
                 className={`dr-list-row-main flex-1 min-w-0 flex flex-row ${twoLines ? "items-start" : "items-center"} gap-2.5 ${leading ? "pl-1" : "pl-3"} pr-3 ${size === "lg" ? "py-4" : "py-2"} text-left`}
             >
@@ -111,7 +115,7 @@ export const ListRow = ({
                 ) : null}
                 <span className="flex flex-col min-w-0">
                     <span
-                        className={`dr-list-row-title text-sm font-semibold truncate ${mono ? "font-mono" : ""} ${strong}`}
+                        className={`dr-list-row-title text-sm font-medium truncate ${mono ? "font-mono" : ""} ${strong}`}
                         // A truncated title stays reachable (guide checklist).
                         title={typeof title === "string" ? title : undefined}
                     >

@@ -16,6 +16,7 @@ import { Card } from "../Common/Card";
 import { Button, Button2 } from "../Common/Button";
 import { Checkbox } from "../Common/Input/Checkbox";
 import { Caption } from "../Common/Text/Caption";
+import { Icon3 } from "../Common/Icon";
 import { SubHeading } from "../Common/Text/Heading";
 import { useDashTokens } from "../Hooks/useDashTokens";
 import "../tailwind.css";
@@ -183,9 +184,22 @@ function Listeners({ wired, setWired, ev, setEv }) {
                                     />
                                 }
                                 icon={
-                                    kind === "widget"
-                                        ? "table-cells-large"
-                                        : "play"
+                                    // A 22px tile on the accent tint (the
+                                    // mockup's `.wi2`): Icon3 on a token fill.
+                                    <span
+                                        className={`flex items-center justify-center rounded-md ${t.accentSoft}`}
+                                        style={{ width: 22, height: 22 }}
+                                    >
+                                        <Icon3
+                                            icon={
+                                                kind === "widget"
+                                                    ? "table-cells-large"
+                                                    : "play"
+                                            }
+                                            size="h-2.5 w-2.5"
+                                            textColor={t.accent}
+                                        />
+                                    </span>
                                 }
                                 title={name}
                                 onClick={flip}

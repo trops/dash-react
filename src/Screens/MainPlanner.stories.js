@@ -28,7 +28,7 @@ import { Panel } from "../Common/Panel";
 import { Card } from "../Common/Card";
 import { WidgetChrome } from "../Common/WidgetChrome";
 import { Button, Button2, Button3 } from "../Common/Button";
-import { ButtonIcon2, ButtonIcon3 } from "../Common/ButtonIcon";
+import { ButtonIcon3 } from "../Common/ButtonIcon";
 import { SegmentedControl } from "../Common/SegmentedControl";
 import { InputText } from "../Common/Input/InputText";
 import { SearchInput } from "../Common/Input/SearchInput";
@@ -205,7 +205,8 @@ function TeamStrip({ paused, onRun, onPause, onStop }) {
                         {TEAM.map((a) => (
                             <ChatAvatar
                                 key={a}
-                                className="h-6 w-6 rounded-full text-xs"
+                                variant="soft"
+                                className="h-[30px] w-[30px] rounded-full text-xs"
                             >
                                 {a}
                             </ChatAvatar>
@@ -233,7 +234,8 @@ function TeamStrip({ paused, onRun, onPause, onStop }) {
                         <FontAwesomeIcon icon="play" className="h-3 w-3" />
                         Run now
                     </Button>
-                    <ButtonIcon2
+                    <ButtonIcon3
+                        variant="outline"
                         icon={paused ? "play" : "pause"}
                         ariaLabel={paused ? "Resume" : "Pause"}
                         onClick={onPause}
@@ -291,13 +293,15 @@ function Bars() {
 }
 
 function Widgets({ jobStatus, onOpenJob }) {
+    const t = useDashTokens();
+    // 1px lines between a widget's rows (the mockup's `.li`).
+    const line = (i) => (i ? `rounded-none border-t ${t.hairline}` : "");
     return (
         <div
             style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
                 gap: 16,
-                alignItems: "start",
             }}
         >
             <WidgetChrome
@@ -306,9 +310,10 @@ function Widgets({ jobStatus, onOpenJob }) {
                 actions={<WidgetMenu name="Open tickets" />}
             >
                 <div style={{ margin: "0 -8px" }}>
-                    {TICKETS.map((tk) => (
+                    {TICKETS.map((tk, i) => (
                         <ListRow
                             key={tk.title}
+                            className={line(i)}
                             title={tk.title}
                             onClick={tk.job ? onOpenJob : null}
                             control={
@@ -335,9 +340,10 @@ function Widgets({ jobStatus, onOpenJob }) {
                 actions={<WidgetMenu name="Pull requests" />}
             >
                 <div style={{ margin: "0 -8px" }}>
-                    {PRS.map((pr) => (
+                    {PRS.map((pr, i) => (
                         <ListRow
                             key={pr.title}
+                            className={line(i)}
                             title={pr.title}
                             control={
                                 <StatusBadge dot={false} state={pr.state}>
@@ -521,7 +527,7 @@ function JobSheet({ planDone, onApprove, onClose }) {
                                         Approve plan
                                     </Button>
                                     <Button2>Change something…</Button2>
-                                    <Button3 danger>Deny</Button3>
+                                    <Button3 danger="text">Deny</Button3>
                                 </div>
                             </Card>
                         )}
@@ -551,7 +557,7 @@ function JobSheet({ planDone, onApprove, onClose }) {
                             padding: "12px 20px",
                         })}
                     >
-                        <Button3 danger>
+                        <Button3 danger="text">
                             <FontAwesomeIcon icon="stop" className="h-3 w-3" />
                             Stop job
                         </Button3>
@@ -840,7 +846,7 @@ function InboxView({ s, set, onOpenJob }) {
                         </Button2>
                         <Button3
                             size="sm"
-                            danger
+                            danger="text"
                             onClick={() =>
                                 set({
                                     toolAnswer: "Denied · Coder was told why",
@@ -1055,6 +1061,8 @@ function PlannerRail({ s, set, inboxCount, onClose, onPause, onOpenJob }) {
                             {SUGGESTIONS.map((sg) => (
                                 <Button2
                                     size="xs"
+                                    shape="pill"
+                                    padding="px-2.5 py-0.5"
                                     key={sg.key}
                                     onClick={() =>
                                         set({ tab: "chat", [sg.key]: true })
@@ -1141,6 +1149,9 @@ function MainPlannerScreen({ initial = {} }) {
                 position: "relative",
                 display: "flex",
                 width: W,
+                // The theme frame pads by 20px; the screen runs edge to edge
+                // like the mockup (as Workflow's does).
+                margin: -20,
                 // In a narrower window the screen narrows with it rather
                 // than spilling out of its theme frame.
                 maxWidth: "100%",

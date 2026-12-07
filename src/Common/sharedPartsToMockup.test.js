@@ -171,3 +171,97 @@ describe("SelectInput size and variant (DASH-284)", () => {
         expect(select.className).not.toContain("py-[5px]");
     });
 });
+
+// ---- Review follow-ups -------------------------------------------------------
+const fs = require("fs");
+const path = require("path");
+const { ListRow } = require("./Composites/ListRow");
+const { Tag } = require("./Tag");
+const { Switch } = require("./Input/Switch");
+const { ChatAvatar } = require("./Composites/Chat");
+
+describe("unticked Checkbox edge in light mode (WCAG 1.4.11)", () => {
+    const css = fs.readFileSync(
+        path.join(__dirname, "..", "designSystem.css"),
+        "utf8"
+    );
+    const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const lum = (rgb) => {
+        const c = rgb.map((v) => {
+            const s = v / 255;
+            return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    };
+    const ratio = (a, b) => {
+        const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+        return (x + 0.05) / (y + 0.05);
+    };
+    // The light rule's mix of --text into a transparent edge.
+    const rule = css.match(
+        /\[data-mode="light"\][^{]*\.dr-checkbox:not\(:checked\):not\(:indeterminate\)[^{]*\{\s*border-color:\s*color-mix\(in srgb, var\(--text\) (\d+)%/
+    );
+    const light = css.match(/\[data-mode="light"\] \{([\s\S]*?)\}/)[1];
+    const text = hex(light.match(/--text: (#[0-9a-f]{6})/)[1]);
+
+    it.each([
+        ["white (modal, solid)", "#ffffff"],
+        ["--bg", light.match(/--bg: (#[0-9a-f]{6})/)[1]],
+    ])("is at least 3:1 on %s", (_n, surface) => {
+        expect(rule).not.toBeNull();
+        const k = Number(rule[1]) / 100;
+        const bg = hex(surface);
+        const edge = bg.map((v, i) => Math.round(text[i] * k + v * (1 - k)));
+        expect(ratio(edge, bg)).toBeGreaterThanOrEqual(3);
+    });
+});
+
+describe("review follow-ups (DASH-284)", () => {
+    it("ListRow ariaCurrent marks the row current without the selected fill", () => {
+        renderWithTheme(
+            <ListRow title="Triage" onClick={() => {}} ariaCurrent />
+        );
+        const main = screen.getByRole("button", { name: "Triage" });
+        expect(main).toHaveAttribute("aria-current", "true");
+        expect(main.closest(".dr-list-row")).not.toHaveClass(
+            "dr-list-row-selected"
+        );
+    });
+
+    it("Tag keeps a caller's own corners (data-rounded)", () => {
+        renderWithTheme(
+            <>
+                <Tag rounded="rounded-full">1</Tag>
+                <Tag>2</Tag>
+            </>
+        );
+        expect(screen.getByText("1")).toHaveAttribute("data-rounded", "true");
+        expect(screen.getByText("2")).not.toHaveAttribute("data-rounded");
+    });
+
+    it('Button shape="pill" is marked for round ends', () => {
+        renderWithTheme(<Button2 title="Tonight" shape="pill" />);
+        expect(screen.getByRole("button", { name: "Tonight" })).toHaveAttribute(
+            "data-shape",
+            "pill"
+        );
+    });
+
+    it('Switch size="sm" is the 34×19 track; labelPosition="start" puts the label first', () => {
+        const { container } = renderWithTheme(
+            <Switch label="Queue jobs" size="sm" labelPosition="start" />
+        );
+        const sw = screen.getByRole("switch", { name: "Queue jobs" });
+        expect(sw.className).toContain("h-[19px] w-[34px]");
+        expect(container.firstChild.className).toContain("flex-row-reverse");
+    });
+
+    it('ChatAvatar variant="soft" uses the accent tint class', () => {
+        const { container } = renderWithTheme(
+            <ChatAvatar variant="soft">Tr</ChatAvatar>
+        );
+        expect(container.querySelector(".dr-chat-avatar")).toHaveClass(
+            "dr-chat-avatar-soft"
+        );
+    });
+});

@@ -54,6 +54,9 @@
     /* Primary button fill: deep enough for a white label at 4.5:1+
        (the old accent→darker gradient started at 3.1:1). */
     --accent-grad: linear-gradient(135deg, #6a5cf0, #5b4fe0);
+    /* The same strong accent as one solid colour, where a gradient can't go
+       (a ticked checkbox draws its tick as a background image). */
+    --accent-fill: #5b4fe0;
     /* Brand moments only (logo mark, onboarding) — never controls or panels. */
     --brand-grad: linear-gradient(140deg, var(--accent), var(--accent-2));
     --accent-glow: 0 4px 18px color-mix(in srgb, var(--accent) 35%, transparent);
@@ -171,7 +174,7 @@
 [data-design="aurora"] .dr-btn {
     border-radius: var(--r-sm) !important;
     border: 1px solid transparent !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
     gap: 7px !important;
     transition:
         filter 0.14s,
@@ -617,13 +620,13 @@
 [data-design="aurora"] .dr-chat-you {
     background: var(--accent-grad) !important;
     color: #ffffff !important;
-    border-radius: 16px 4px 16px 16px !important;
+    border-radius: var(--r-md) !important;
 }
 [data-design="aurora"] .dr-chat-reply {
     background: color-mix(in srgb, var(--text) 8%, transparent) !important;
     border-color: transparent !important;
     color: var(--text) !important;
-    border-radius: 4px 16px 16px 16px !important;
+    border-radius: var(--r-md) !important;
 }
 [data-design="aurora"] .dr-chat-avatar {
     background: var(--accent-grad) !important;
@@ -757,14 +760,26 @@
    `.box.on` / `.box.part`), so its state reads in both modes. */
 [data-design="aurora"] .dr-checkbox:checked,
 [data-design="aurora"] .dr-checkbox:indeterminate {
-    background-color: var(--accent) !important;
-    border-color: var(--accent) !important;
+    background-color: var(--accent-fill) !important;
+    border-color: var(--accent-fill) !important;
 }
 /* An unticked box is an outline (DASH-284; the mockups' `.cb`): a 1.5px
    edge on a clear fill, so it never reads as a filled (ticked) square. */
 [data-design="aurora"] .dr-checkbox:not(:checked):not(:indeterminate) {
     background-color: transparent !important;
     border: 1.5px solid color-mix(in srgb, var(--text) 38%, transparent) !important;
+}
+/* Light mode: the edge at 3:1 or more on the light surfaces (WCAG 1.4.11);
+   38% of the dark text is only ~2.3:1 on white. */
+[data-design="aurora"][data-mode="light"]
+    .dr-checkbox:not(:checked):not(:indeterminate),
+[data-mode="light"]
+    [data-design="aurora"]
+    .dr-checkbox:not(:checked):not(:indeterminate),
+[data-design="aurora"]
+    [data-mode="light"]
+    .dr-checkbox:not(:checked):not(:indeterminate) {
+    border-color: color-mix(in srgb, var(--text) 55%, transparent) !important;
 }
 [data-design="aurora"] .dr-list-row-chevron:focus-visible,
 [data-design="aurora"] .dr-list-row-main:focus-visible {
@@ -846,6 +861,19 @@
    number picker (the Workflow mockup's `.day`), not a pill. */
 [data-design="aurora"] .dr-btn-icon.dr-btn-icon[data-shape="square"] {
     border-radius: var(--r-chip) !important;
+    min-width: 34px;
+    height: 28px;
+    padding: 0 8px !important;
+}
+/* Button shape="pill" (DASH-284): a suggestion chip under a chat. */
+[data-design="aurora"] .dr-btn.dr-btn[data-shape="pill"] {
+    border-radius: var(--r-pill) !important;
+}
+/* ChatAvatar variant="soft": a team member's initials on the accent tint
+   (the mockups' `.av`), quieter than the gradient. */
+[data-design="aurora"] .dr-chat-avatar.dr-chat-avatar-soft {
+    background: var(--accent-soft) !important;
+    color: var(--accent-text) !important;
 }
 /* A confirm's message is body text, not an accent. */
 [data-design="aurora"] .dr-confirm-message {
@@ -1125,9 +1153,12 @@
     font-weight: var(--fw-medium) !important;
     line-height: 1.5 !important;
     padding: 1px 8px !important;
-    border-radius: 6px !important;
     border: 1px solid transparent !important;
     color: var(--text-2) !important;
+}
+/* 6px chips, unless the caller picked its own corners (`rounded`). */
+[data-design="aurora"] .dr-tag:not([data-rounded]) {
+    border-radius: 6px !important;
 }
 [data-design="aurora"] .dr-tag.dr-v1 {
     background: color-mix(in srgb, var(--text) 8%, transparent) !important;
@@ -1432,6 +1463,13 @@
     background: transparent !important;
     border-color: var(--hairline) !important;
 }
+/* The open item of any Sidebar (the app's nav too, DASH-284): the accent
+   tint, 7px corners (the Main mockup's `.navi.on`). */
+[data-design="aurora"] .dr-sidebar-item[data-active] {
+    background: var(--accent-soft) !important;
+    color: var(--text) !important;
+    border-radius: var(--r-chip) !important;
+}
 [data-design="aurora"] .dr-modal-surface .dr-sidebar-item {
     background: transparent !important;
     color: var(--text-2) !important;
@@ -1504,6 +1542,7 @@
     border-radius: var(--r-sm) !important;
     border: 1px solid var(--hairline-strong) !important;
     box-shadow: none !important;
+    flex-shrink: 0;
 }
 [data-design="aurora"] .dr-btn-icon.dr-btn-icon-outline[data-size="sm"],
 [data-design="aurora"] .dr-btn-icon.dr-btn-icon-outline[data-size="xs"],
