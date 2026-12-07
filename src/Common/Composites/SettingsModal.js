@@ -3,27 +3,20 @@ import { ThemeContext } from "@dash/Context/ThemeContext";
 import { getStylesForItem } from "@dash/Utils";
 import { themeObjects } from "@dash/Utils/themeObjects";
 import { getDashTokens } from "@dash/Hooks/useDashTokens";
-import { getStatusColors } from "@dash/Utils/statusColors";
 import { Modal } from "../Modal";
 import { ButtonIcon3 } from "../ButtonIcon";
+import { Sidebar } from "./Sidebar";
 
 // Lets SettingsModal.Title close the modal without the caller wiring it.
 const SettingsModalContext = createContext({ close: null });
 
 /**
- * The left menu. `search` is an optional slot at the top (a SearchInput),
- * `footer` is pinned at the bottom (e.g. a danger Item "Delete bot…").
- * Children are SettingsModal.Group / SettingsModal.Item, or any buttons.
+ * The original left column, kept for existing callers. New settings windows
+ * put a `Sidebar` here instead (Sidebar.Header for a search, Sidebar.Group /
+ * Sidebar.Item for the menu, Sidebar.Footer for "Delete …"): SettingsModal
+ * places either one at the left.
  */
-const SettingsModalSidebar = ({
-    children,
-    className = "",
-    width = "w-56",
-    padding = "p-2",
-    search = null,
-    footer = null,
-    ariaLabel = undefined,
-}) => {
+const SettingsModalSidebar = ({ children, className = "", width = "w-56" }) => {
     const { currentTheme } = useContext(ThemeContext);
     const styles = getStylesForItem(
         themeObjects.SETTINGS_MODAL_SIDEBAR,
@@ -34,93 +27,12 @@ const SettingsModalSidebar = ({
         }
     );
 
-    const sidebarClasses = `dr-settings-sidebar flex flex-col flex-shrink-0 ${width} border-r ${styles.backgroundColor || ""} ${styles.borderColor || ""} ${styles.textColor || ""} ${padding} overflow-y-auto ${className}`;
-
-    // No slots: the original single column, unchanged for existing callers.
-    if (!search && !footer) {
-        return (
-            <nav
-                aria-label={ariaLabel}
-                className={`${sidebarClasses} space-y-1`}
-            >
-                {children}
-            </nav>
-        );
-    }
-
-    return (
-        <nav aria-label={ariaLabel} className={sidebarClasses}>
-            {search && <div className="flex-shrink-0 mb-2">{search}</div>}
-            <div className="flex flex-col flex-1 space-y-1">{children}</div>
-            {footer && (
-                <div className="flex flex-col flex-shrink-0 pt-2">{footer}</div>
-            )}
-        </nav>
-    );
-};
-
-/** A labelled group of sidebar items ("WATCH", "THE BOT"). */
-const SettingsModalGroup = ({ label = null, children, className = "" }) => {
-    const { currentTheme } = useContext(ThemeContext);
-    const t = getDashTokens(currentTheme);
     return (
         <div
-            role="group"
-            aria-label={typeof label === "string" ? label : undefined}
-            className={`flex flex-col gap-0.5 ${className}`}
+            className={`flex flex-col flex-shrink-0 ${width} border-r ${styles.backgroundColor || ""} ${styles.borderColor || ""} ${styles.textColor || ""} p-2 space-y-1 overflow-y-auto ${className}`}
         >
-            {label && (
-                <div
-                    className={`dr-section-label px-2.5 pt-3 pb-1 text-xs font-semibold uppercase tracking-wider ${t.faint}`}
-                >
-                    {label}
-                </div>
-            )}
             {children}
         </div>
-    );
-};
-
-/**
- * One sidebar entry. `active` marks the open page, `attention` adds a small
- * dot (something there needs a look), `danger` is red text ("Delete bot…").
- */
-const SettingsModalItem = ({
-    children,
-    active = false,
-    onClick = null,
-    attention = false,
-    attentionLabel = "Needs attention",
-    danger = false,
-    icon = null,
-    className = "",
-}) => {
-    const { currentTheme, themeVariant } = useContext(ThemeContext) || {};
-    const t = getDashTokens(currentTheme);
-    const status = getStatusColors(themeVariant);
-    const color = danger
-        ? `dr-settings-item-danger ${status.error.icon}`
-        : active
-          ? `${t.accentSoft} ${t.text}`
-          : `${t.muted} dr-hover-text`;
-    return (
-        <button
-            type="button"
-            onClick={onClick}
-            aria-current={active ? "page" : undefined}
-            data-active={active ? "true" : undefined}
-            className={`dr-settings-item flex flex-row items-center gap-2 w-full px-2.5 py-2 rounded-lg text-sm text-left transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${color} ${className}`}
-        >
-            {icon && <span className="flex-shrink-0">{icon}</span>}
-            <span className="flex-1 min-w-0 truncate">{children}</span>
-            {attention && (
-                <span
-                    className={`dr-settings-attention flex-shrink-0 w-1.5 h-1.5 rounded-full ${status.warning.solidBg}`}
-                    role="img"
-                    aria-label={attentionLabel}
-                />
-            )}
-        </button>
     );
 };
 
@@ -147,7 +59,7 @@ const SettingsModalHeader = ({
 const SettingsModalBody = ({
     children,
     className = "",
-    padding = "p-5",
+    padding = "p-6",
     scrollable = true,
 }) => {
     const scrollClasses = scrollable
@@ -310,7 +222,10 @@ const SettingsModal = ({
     Children.forEach(children, (child) => {
         if (child && child.type === SettingsModalTitle) {
             title = child;
-        } else if (child && child.type === SettingsModalSidebar) {
+        } else if (
+            child &&
+            (child.type === SettingsModalSidebar || child.type === Sidebar)
+        ) {
             sidebar = child;
         } else if (child && child.type === SettingsModalFooter) {
             // The footer spans the window, under the menu too (DASH-279).
@@ -357,8 +272,6 @@ const SettingsModal = ({
 
 SettingsModal.Title = SettingsModalTitle;
 SettingsModal.Sidebar = SettingsModalSidebar;
-SettingsModal.Group = SettingsModalGroup;
-SettingsModal.Item = SettingsModalItem;
 SettingsModal.Header = SettingsModalHeader;
 SettingsModal.Body = SettingsModalBody;
 SettingsModal.Footer = SettingsModalFooter;

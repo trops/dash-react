@@ -24,7 +24,9 @@ test("title renders a heading that names the card", () => {
         </Card>
     );
     const heading = screen.getByRole("heading", { name: "Starts when" });
-    expect(heading).toHaveClass("text-sm", "font-semibold");
+    // SubHeading3 as an h3; Aurora sets it to 14px semibold.
+    expect(heading.tagName).toBe("H3");
+    expect(heading).toHaveClass("dr-heading", "dr-card-title");
     expect(screen.getByRole("group", { name: "Starts when" })).toBeVisible();
 });
 
@@ -39,7 +41,7 @@ test("actions sit in the title row", () => {
     expect(heading.parentElement).toContainElement(button);
 });
 
-test("outline: flat, hairline border, no shadow, ~14px padding", () => {
+test("outline: flat, hairline border, well fill, no shadow, ~14px padding", () => {
     wrap(
         <Card variant="outline" testId="o" title="If it fails">
             x
@@ -47,17 +49,20 @@ test("outline: flat, hairline border, no shadow, ~14px padding", () => {
     );
     const card = screen.getByTestId("o");
     expect(card).toHaveAttribute("data-variant", "outline");
-    expect(card).toHaveClass("shadow-none", "px-4", "py-3", "rounded-xl");
-    expect(card).toHaveClass("bg-transparent", "dr-role-hairline", "border");
+    expect(card).toHaveClass("shadow-none", "px-4", "py-3", "rounded-lg");
+    expect(card).toHaveClass("dr-role-well", "dr-role-hairline", "border");
 });
 
-test("outline padding can still be overridden", () => {
+test("outline with padding p-0: a list sits flush to the border", () => {
     wrap(
-        <Card variant="outline" padding="p-2" testId="o">
-            x
+        <Card variant="outline" padding="p-0" testId="o">
+            <div data-testid="row">row</div>
         </Card>
     );
-    expect(screen.getByTestId("o")).toHaveClass("p-2");
+    const card = screen.getByTestId("o");
+    expect(card).toHaveClass("p-0");
+    expect(card).not.toHaveClass("px-4");
+    expect(card.firstChild).toBe(screen.getByTestId("row"));
 });
 
 test("existing callers are unchanged: no title row, default look", () => {

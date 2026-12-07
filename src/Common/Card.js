@@ -3,21 +3,23 @@ import { ThemeContext } from "@dash/Context/ThemeContext";
 import { getStylesForItem, getUUID } from "@dash/Utils";
 import { themeObjects } from "@dash/Utils/themeObjects";
 import { getDashTokens } from "@dash/Hooks/useDashTokens";
+import { SubHeading3 } from "./Text/Heading";
 
 /**
  * The title row of a card that has a `title` (DASH-279): a 14px semibold
- * heading, stronger than the rows below it, with `actions` on the right.
+ * heading (SubHeading3), stronger than the rows below it, with `actions` on
+ * the right.
  */
-function CardTitleRow({ id, title, actions, currentTheme }) {
-    const t = getDashTokens(currentTheme);
+function CardTitleRow({ id, title, actions }) {
     return (
         <div className="dr-card-title-row flex flex-row items-center justify-between gap-3 mb-3">
-            <h3
-                id={id}
-                className={`dr-card-title text-sm font-semibold leading-snug ${t.text}`}
+            <SubHeading3
+                as="h3"
+                padding={false}
+                className="dr-card-title min-w-0"
             >
-                {title}
-            </h3>
+                <span id={id}>{title}</span>
+            </SubHeading3>
             {actions && (
                 <div className="flex flex-row items-center gap-2 flex-shrink-0">
                     {actions}
@@ -27,11 +29,12 @@ function CardTitleRow({ id, title, actions, currentTheme }) {
     );
 }
 
-// variant="outline": a flat bordered box (a section on a settings screen):
-// hairline border, no shadow, ~14px padding, a 12px radius.
+// variant="outline": a flat bordered box on the well fill (a section on a
+// settings screen): hairline border, no shadow, ~14px padding. Pass
+// padding="p-0" for a list whose rows run edge to edge.
 const OUTLINE = {
     padding: "px-4 py-3",
-    rounded: "rounded-xl",
+    rounded: "rounded-lg",
     shadow: "shadow-none",
 };
 
@@ -100,9 +103,9 @@ const Card = forwardRef(
         const uuid = getUUID("", "card");
         const hasTitle = title !== null && title !== undefined && title !== "";
         const titleId = hasTitle ? `${uuid}-title` : undefined;
-        const outlineBorder = outline
-            ? getDashTokens(currentTheme).hairline
-            : "";
+        const tokens = getDashTokens(currentTheme);
+        const outlineBorder = outline ? tokens.hairline : "";
+        const outlineFill = outline ? tokens.well : "";
 
         const hoverBg = styles.hoverBackgroundColor || "";
         const hoverBorder = styles.hoverBorderColor || "";
@@ -132,14 +135,13 @@ const Card = forwardRef(
                 role={!onClick && hasTitle ? "group" : undefined}
                 aria-labelledby={!onClick && hasTitle ? titleId : undefined}
                 {...clickableProps(onClick, { disabled, ariaLabel })}
-                className={`dr-card ${outline && !selected ? "bg-transparent" : selected ? selectedBg : styles.backgroundColor} ${outline && !selected ? outlineBorder : selected ? selectedBorder : styles.borderColor} ${styles.textColor} ${padding} ${rounded} ${shadow} transition-all duration-200 ${hoverStyles} ${clickableStyles} border ${className}`}
+                className={`dr-card ${outline && !selected ? outlineFill : selected ? selectedBg : styles.backgroundColor} ${outline && !selected ? outlineBorder : selected ? selectedBorder : styles.borderColor} ${styles.textColor} ${padding} ${rounded} ${shadow} transition-all duration-200 ${hoverStyles} ${clickableStyles} border ${className}`}
             >
                 {hasTitle && (
                     <CardTitleRow
                         id={titleId}
                         title={title}
                         actions={actions}
-                        currentTheme={currentTheme}
                     />
                 )}
                 {children}
