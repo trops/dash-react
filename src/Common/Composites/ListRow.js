@@ -15,6 +15,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
  *   hover or focus.
  * - `onToggle` + `expanded` + `details`: an expand arrow at the far right.
  *   When the row has no `onClick`, the title toggles it too.
+ * - `chosen`: a ticked row in a pick list, tinted; `selected` is the row
+ *   open in a detail pane (accent bar).
  * - `size`: "md" (default, 36px) or "lg" (52px) for settings lists.
  * - `meta`: an optional second line, kept for existing callers. New rows put
  *   what it would say in `details`.
@@ -24,7 +26,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
  *           control?: React.ReactNode, trailing?: React.ReactNode,
  *           details?: React.ReactNode, expanded?: boolean,
  *           onToggle?: (next: boolean) => void, expandLabel?: string,
- *           size?: "md"|"lg", selected?: boolean, mono?: boolean,
+ *           size?: "md"|"lg", selected?: boolean, chosen?: boolean,
+ *           mono?: boolean,
  *           onClick?: () => void,
  *           ariaLabel?: string }} props
  */
@@ -39,7 +42,11 @@ export const ListRow = ({
     expanded = false,
     onToggle = null,
     expandLabel = "Show details",
+    // The row open in a detail pane: accent bar and aria-current.
     selected = false,
+    // Ticked in a pick list (its leading checkbox is on): a quiet tint only.
+    // Not "selected": no accent bar, no aria-current.
+    chosen = false,
     mono = false,
     onClick = null,
     ariaLabel = null,
@@ -72,7 +79,7 @@ export const ListRow = ({
 
     return (
         <div
-            className={`dr-list-row group flex flex-row flex-wrap items-center gap-1 rounded-md ${selected ? `dr-list-row-selected ${selectedBg}` : ""} ${open ? "dr-list-row-open" : ""} ${className}`}
+            className={`dr-list-row group flex flex-row flex-wrap items-center gap-1 rounded-md ${selected ? `dr-list-row-selected ${selectedBg}` : ""} ${chosen && !selected ? "dr-list-row-chosen" : ""} ${open ? "dr-list-row-open" : ""} ${className}`}
             data-testid={testId}
         >
             {leading ? (

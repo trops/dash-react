@@ -146,4 +146,27 @@ describe("ListRow one line", () => {
         expect(lg).toHaveClass("py-4");
         expect(lg).not.toHaveClass("py-2");
     });
+    test("a ticked (chosen) row is tinted, never selected", () => {
+        const { container } = wrap(
+            <ListRow
+                title="Size a task"
+                chosen
+                onClick={() => {}}
+                leading={
+                    <input
+                        type="checkbox"
+                        aria-label="Attach"
+                        checked
+                        readOnly
+                    />
+                }
+            />
+        );
+        const row = container.querySelector(".dr-list-row");
+        expect(row).toHaveClass("dr-list-row-chosen");
+        expect(row).not.toHaveClass("dr-list-row-selected");
+        expect(
+            screen.getByRole("button", { name: "Size a task" })
+        ).not.toHaveAttribute("aria-current");
+    });
 });

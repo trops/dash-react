@@ -2759,6 +2759,17 @@
 
                 <section id="components">
                     <h2>One answer per pattern</h2>
+                    <p>
+                        <strong>Compose, don't invent.</strong> A screen is
+                        built from the components below: map each part of it to
+                        one (a row is a <code>ListRow</code>, a section is a
+                        <code>Card</code>, a choice is a
+                        <code>SegmentedControl</code>) before asking for
+                        anything new. Change a component only when it lacks
+                        something the screen needs, and add one only for a
+                        pattern that recurs and can't be composed; no screen is
+                        "missing" because no single component draws it.
+                    </p>
                     <div class="table-wrap">
                         <table>
                             <thead>
@@ -2783,6 +2794,32 @@
                                     <td>
                                         <code>ButtonIcon3</code> with
                                         <code>ariaLabel</code>
+                                    </td>
+                                    <td>Exists</td>
+                                </tr>
+                                <tr>
+                                    <td>Section box with a bold heading</td>
+                                    <td>
+                                        <code>Card</code> with
+                                        <code>variant="outline"</code>,
+                                        <code>title</code>,
+                                        <code>actions</code>
+                                    </td>
+                                    <td>Exists</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        Settings window (title bar, grouped
+                                        menu, footer)
+                                    </td>
+                                    <td>
+                                        <code>SettingsModal</code> with
+                                        <code>.Title</code> and a
+                                        <code>Sidebar</code> (a
+                                        <code>SearchInput</code> in its
+                                        <code>Header</code>, <code>Group</code>s
+                                        of <code>Item</code>s, a
+                                        <code>Footer</code>)
                                     </td>
                                     <td>Exists</td>
                                 </tr>

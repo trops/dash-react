@@ -2,6 +2,11 @@ import { Card, Card2, Card3 } from "./Card";
 import { mock, MockWrapper } from "@dash";
 import { Heading, Heading2, Heading3 } from "./Text/Heading";
 import { Paragraph } from "./Text/Paragraph";
+import { Switch } from "./Input/Switch";
+import { SegmentedControl } from "./SegmentedControl";
+import { Button3 } from "./Button";
+import { useDashTokens } from "../Hooks/useDashTokens";
+import { useState } from "react";
 import "@dash/tailwind.css";
 
 export default {
@@ -252,3 +257,64 @@ export const AllVariants = () => (
         </div>
     </MockWrapper>
 );
+
+// variant="outline" with a title (DASH-279): a section on a settings screen.
+// A flat bordered box whose bold heading is stronger than its rows.
+function ToggleRow({ label, initial = false, first = false }) {
+    const [on, setOn] = useState(initial);
+    const t = useDashTokens();
+    return (
+        <div
+            className={`flex items-center justify-between gap-3 py-2.5 text-sm ${t.text} ${
+                first ? "" : `border-t ${t.hairline}`
+            }`}
+        >
+            <span>{label}</span>
+            <Switch checked={on} onChange={setOn} ariaLabel={label} />
+        </div>
+    );
+}
+
+export const StartsWhen = () => (
+    <MockWrapper api={mock.api} theme={mock.themes}>
+        <div style={{ maxWidth: 560 }}>
+            <Card
+                variant="outline"
+                title="Starts when"
+                actions={<Button3 title="Turn all off" onClick={() => {}} />}
+            >
+                <ToggleRow
+                    first
+                    label="By hand, or by asking the lead"
+                    initial
+                />
+                <ToggleRow label="On a schedule" initial />
+                <ToggleRow label="An event is published" />
+                <ToggleRow label="After another workflow finishes" />
+            </Card>
+        </div>
+    </MockWrapper>
+);
+
+export const IfItFails = () => {
+    const [value, setValue] = useState("back");
+    return (
+        <MockWrapper api={mock.api} theme={mock.themes}>
+            <div style={{ maxWidth: 560 }}>
+                <Card variant="outline" title="If it fails">
+                    <SegmentedControl
+                        ariaLabel="If it fails"
+                        value={value}
+                        onChange={setValue}
+                        options={[
+                            { value: "back", label: "Send back" },
+                            { value: "ask", label: "Ask me" },
+                            { value: "keep", label: "Keep going" },
+                            { value: "stop", label: "Stop the job" },
+                        ]}
+                    />
+                </Card>
+            </div>
+        </MockWrapper>
+    );
+};
