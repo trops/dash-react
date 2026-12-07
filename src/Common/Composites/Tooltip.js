@@ -49,11 +49,13 @@ function placement(rect, side) {
     }
 }
 
+// The arrow is a small square turned 45deg, half under the bubble, filled
+// with the bubble's own background so the two match in every theme.
 const ARROW = {
-    top: "top-full left-1/2 -translate-x-1/2 border-t-current border-x-transparent border-b-transparent",
-    bottom: "bottom-full left-1/2 -translate-x-1/2 border-b-current border-x-transparent border-t-transparent",
-    left: "left-full top-1/2 -translate-y-1/2 border-l-current border-y-transparent border-r-transparent",
-    right: "right-full top-1/2 -translate-y-1/2 border-r-current border-y-transparent border-l-transparent",
+    top: { left: "50%", top: "100%" },
+    bottom: { left: "50%", top: "0%" },
+    left: { left: "100%", top: "50%" },
+    right: { left: "0%", top: "50%" },
 };
 
 function chain(a, b) {
@@ -159,8 +161,13 @@ export function useTooltip({
                       {content}
                       <span
                           aria-hidden="true"
-                          className={`absolute w-0 h-0 border-4 ${ARROW[side] || ARROW.top}`}
-                          style={{ borderColor: "inherit" }}
+                          className={`dr-tooltip-arrow absolute -z-10 ${styles.backgroundColor || ""}`}
+                          style={{
+                              ...(ARROW[side] || ARROW.top),
+                              width: 8,
+                              height: 8,
+                              transform: "translate(-50%, -50%) rotate(45deg)",
+                          }}
                       />
                   </span>,
                   document.body

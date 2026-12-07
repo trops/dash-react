@@ -84,7 +84,7 @@ function SkillRow({ name, attached, alwaysLoad, first, onTick, onAlways }) {
         <ListRow
             testId={`skill-${name}`}
             className={`py-1.5 rounded-none ${first ? "" : `border-t ${t.hairline}`}`}
-            selected={attached}
+            chosen={attached}
             leading={
                 <Checkbox
                     checked={attached}
