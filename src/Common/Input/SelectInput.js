@@ -40,10 +40,23 @@ const SelectInput = ({
     // Accessible name when there's no visible `label` (falls back to the placeholder).
     ariaLabel = null,
     // Density override, as InputText has (DASH-281): an alternate Tailwind
-    // padding string for compact forms, e.g. "px-2.5 py-1.5".
-    padding = "px-3 py-2",
+    // padding string for compact forms, e.g. "px-2.5 py-1.5". Wins over size.
+    padding = null,
+    // DASH-284: "md" (default, 38px) or "sm", the 32px field of a dense
+    // panel (the Workflow mockup's selects).
+    size = "md",
+    // DASH-284: "heading" is a borderless select styled as a title (a
+    // workflow switcher): 18px semibold, an edge only on hover and focus.
+    variant = null,
     ...props
 }) => {
+    const pad =
+        padding ||
+        (variant === "heading"
+            ? "pl-2 pr-8 py-1 text-lg font-semibold leading-6"
+            : size === "sm"
+              ? "px-2.5 py-[5px] text-sm leading-5"
+              : "px-3 py-2");
     const { currentTheme, themeVariant } = useContext(ThemeContext);
     const styles = getStylesForItem(themeObjects.SELECT_MENU, currentTheme, {
         ...props,
@@ -208,6 +221,7 @@ const SelectInput = ({
                         type="button"
                         id={inputId}
                         aria-haspopup="listbox"
+                        data-variant={variant || undefined}
                         aria-expanded={isOpen}
                         aria-labelledby={
                             label ? `${inputId}-label ${inputId}` : undefined
@@ -215,7 +229,7 @@ const SelectInput = ({
                         aria-label={unlabeledName}
                         disabled={props.disabled}
                         onClick={() => setIsOpen(!isOpen)}
-                        className={`dr-input w-full rounded-md border ${padding} transition-colors duration-150 ${styles.backgroundColor} ${styles.borderColor} ${styles.textColor} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0 ${styles.focusRingColor || ""} disabled:opacity-50 disabled:cursor-not-allowed text-left flex items-center justify-between gap-2 ${inputClassName}`}
+                        className={`dr-input w-full rounded-md border ${pad} transition-colors duration-150 ${styles.backgroundColor} ${styles.borderColor} ${styles.textColor} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0 ${styles.focusRingColor || ""} disabled:opacity-50 disabled:cursor-not-allowed text-left flex items-center justify-between gap-2 ${inputClassName}`}
                     >
                         <span className="flex items-center gap-2 truncate flex-1 min-w-0">
                             {selectedOption?.icon && (
@@ -385,12 +399,13 @@ const SelectInput = ({
             <select
                 id={inputId}
                 aria-label={unlabeledName}
+                data-variant={variant || undefined}
                 // Native dropdown list follows the light/dark variant.
                 style={{ colorScheme: colorSchemeFor(themeVariant) }}
                 value={value}
                 onChange={(event) => onChange(event.target.value, event)}
                 disabled={props.disabled}
-                className={`dr-input w-full rounded-md border ${padding} transition-colors duration-150 ${styles.backgroundColor} ${styles.borderColor} ${styles.textColor} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0 ${styles.focusRingColor || ""} disabled:opacity-50 disabled:cursor-not-allowed ${inputClassName}`}
+                className={`dr-input w-full rounded-md border ${pad} transition-colors duration-150 ${styles.backgroundColor} ${styles.borderColor} ${styles.textColor} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0 ${styles.focusRingColor || ""} disabled:opacity-50 disabled:cursor-not-allowed ${inputClassName}`}
             >
                 {/* An option with an empty value (e.g. "Unassigned") takes the
                     placeholder's place — sharing "" would hide it. */}

@@ -16,6 +16,7 @@ import { Card } from "../Common/Card";
 import { Button, Button2 } from "../Common/Button";
 import { Checkbox } from "../Common/Input/Checkbox";
 import { Caption } from "../Common/Text/Caption";
+import { Icon3 } from "../Common/Icon";
 import { SubHeading } from "../Common/Text/Heading";
 import { useDashTokens } from "../Hooks/useDashTokens";
 import "../tailwind.css";
@@ -136,7 +137,7 @@ function Listeners({ wired, setWired, ev, setEv }) {
                     {removed && (
                         <AlertBanner
                             variant="error"
-                            size="compact"
+                            quiet
                             showIcon={false}
                             animate={false}
                             className="mx-3.5 my-2.5"
@@ -147,7 +148,7 @@ function Listeners({ wired, setWired, ev, setEv }) {
                                 </span>
                                 <Button2
                                     title="Unwire all"
-                                    size="xs"
+                                    size="sm"
                                     onClick={() =>
                                         setWired(
                                             wired.filter(
@@ -174,7 +175,7 @@ function Listeners({ wired, setWired, ev, setEv }) {
                                 key={name}
                                 testId={`listener-${name}`}
                                 className={row}
-                                selected={on}
+                                chosen={on}
                                 leading={
                                     <Checkbox
                                         checked={on}
@@ -183,9 +184,22 @@ function Listeners({ wired, setWired, ev, setEv }) {
                                     />
                                 }
                                 icon={
-                                    kind === "widget"
-                                        ? "table-cells-large"
-                                        : "play"
+                                    // A 22px tile on the accent tint (the
+                                    // mockup's `.wi2`): Icon3 on a token fill.
+                                    <span
+                                        className={`flex items-center justify-center rounded-md ${t.accentSoft}`}
+                                        style={{ width: 22, height: 22 }}
+                                    >
+                                        <Icon3
+                                            icon={
+                                                kind === "widget"
+                                                    ? "table-cells-large"
+                                                    : "play"
+                                            }
+                                            size="h-2.5 w-2.5"
+                                            textColor={t.accent}
+                                        />
+                                    </span>
                                 }
                                 title={name}
                                 onClick={flip}
@@ -269,8 +283,8 @@ function DashboardSettings({
                     </div>
                 </SettingsModal.Body>
                 <SettingsModal.Footer>
-                    <Button2 title="Discard" size="xs" onClick={() => {}} />
-                    <Button title="Save" size="sm" onClick={() => {}} />
+                    <Button2 title="Discard" size="sm" onClick={() => {}} />
+                    <Button title="Save" onClick={() => {}} />
                 </SettingsModal.Footer>
             </SettingsModal>
         </div>

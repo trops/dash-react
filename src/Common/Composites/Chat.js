@@ -32,15 +32,18 @@ function useChatTokens() {
  * accent fill. Exported so the same face can stand for the bot outside the
  * thread: a "Planner" launcher button, the header of its chat (DASH-283).
  * `className` sets its size and shape (default a 32px circle).
+ * `variant="soft"` (DASH-284) puts the letters on the accent tint instead of
+ * the fill: a team's members in a row, quieter than the bot's own face.
  */
 export const ChatAvatar = ({
     children,
     className = "h-8 w-8 rounded-full text-sm",
+    variant = null,
 }) => {
     const t = useChatTokens();
     return (
         <span
-            className={`dr-chat-avatar flex-shrink-0 flex items-center justify-center font-bold ${t.you} ${t.text} ${className}`}
+            className={`dr-chat-avatar ${variant === "soft" ? "dr-chat-avatar-soft" : ""} flex-shrink-0 flex items-center justify-center font-bold ${t.you} ${t.text} ${className}`}
             aria-hidden="true"
         >
             {children}
@@ -102,7 +105,7 @@ export const ChatMessage = ({
                 data-testid={testId}
             >
                 <div
-                    className={`dr-chat-you px-3 py-2 rounded-lg text-sm whitespace-pre-wrap break-words leading-relaxed ${t.you} ${t.text}`}
+                    className={`dr-chat-you px-2.5 py-2 rounded-lg text-sm whitespace-pre-wrap break-words leading-[1.45] ${t.you} ${t.text}`}
                     // Readable however wide the column is.
                     style={{ maxWidth: "min(80%, 40rem)" }}
                 >
@@ -156,12 +159,12 @@ export const ChatMessage = ({
                     </div>
                 ) : null}
                 <div
-                    className={`dr-chat-reply px-3 py-2 rounded-lg border text-sm break-words leading-relaxed ${t.reply} ${t.text} ${t.hairline} ${
+                    className={`dr-chat-reply px-2.5 py-2 rounded-lg border text-sm break-words leading-[1.45] ${t.reply} ${t.text} ${t.hairline} ${
                         streaming ? "dr-chat-streaming" : ""
                     }`}
                     // A bubble on the left, with room on the right — a chat,
                     // not a log.
-                    style={{ maxWidth: "min(85%, 46rem)" }}
+                    style={{ maxWidth: "min(88%, 46rem)" }}
                 >
                     {children}
                 </div>
@@ -294,7 +297,7 @@ export const ChatComposer = forwardRef(function ChatComposer(
                             send();
                         }
                     }}
-                    className={`dr-input flex-1 min-w-0 px-3 py-2 rounded-lg border text-sm resize-none focus:outline-none disabled:opacity-50 ${t.reply} ${t.text} ${t.hairline}`}
+                    className={`dr-input flex-1 min-w-0 px-2.5 py-[7px] rounded-lg border text-sm leading-5 resize-none focus:outline-none disabled:opacity-50 ${t.reply} ${t.text} ${t.hairline}`}
                 />
                 {busy && onStop ? (
                     <Button

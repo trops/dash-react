@@ -54,6 +54,9 @@
     /* Primary button fill: deep enough for a white label at 4.5:1+
        (the old accent→darker gradient started at 3.1:1). */
     --accent-grad: linear-gradient(135deg, #6a5cf0, #5b4fe0);
+    /* The same strong accent as one solid colour, where a gradient can't go
+       (a ticked checkbox draws its tick as a background image). */
+    --accent-fill: #5b4fe0;
     /* Brand moments only (logo mark, onboarding) — never controls or panels. */
     --brand-grad: linear-gradient(140deg, var(--accent), var(--accent-2));
     --accent-glow: 0 4px 18px color-mix(in srgb, var(--accent) 35%, transparent);
@@ -69,10 +72,14 @@
     --red: #f47076;
     --red-soft: rgba(244, 112, 118, 0.15);
 
-    /* Shape / depth */
-    --r-sm: 9px;
-    --r-md: 12px;
-    --r-lg: 18px;
+    /* Shape / depth (DASH-284: the mockups' radii). --r-sm buttons, inputs,
+       rows and menu items; --r-md boxes (outline cards, wells, tool rows);
+       --r-lg panels, cards, the rail and sheets; --r-xl modals. */
+    --r-sm: 8px;
+    --r-md: 10px;
+    --r-lg: 12px;
+    --r-xl: 16px;
+    --r-chip: 7px; /* squarer chips: day pickers, numbers */
     --r-pill: 999px;
     --shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
     --shadow-lg: 0 16px 44px rgba(0, 0, 0, 0.45);
@@ -167,7 +174,7 @@
 [data-design="aurora"] .dr-btn {
     border-radius: var(--r-sm) !important;
     border: 1px solid transparent !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
     gap: 7px !important;
     transition:
         filter 0.14s,
@@ -228,6 +235,30 @@
 [data-design="aurora"] .dr-btn.dr-btn-danger:hover:not(:disabled) {
     background: rgba(244, 112, 118, 0.24) !important;
 }
+/* danger="text" (DASH-284): red text on no fill, for a quiet destructive
+   action beside others ("Remove step"); the soft fill shows on hover. */
+[data-design="aurora"] .dr-btn.dr-btn-danger.dr-btn-danger-text {
+    background: transparent !important;
+}
+[data-design="aurora"]
+    .dr-btn.dr-btn-danger.dr-btn-danger-text:hover:not(:disabled) {
+    background: var(--red-soft) !important;
+}
+/* Heights (DASH-284, the mockups' buttons): md 36px, sm 28px, xs 24px.
+   A button given its own padding (the `padding` prop or a spacing
+   override) keeps the height that padding gives it. */
+[data-design="aurora"] .dr-btn[data-size="md"]:not([data-padding]) {
+    height: 36px;
+    padding: 0 14px !important;
+}
+[data-design="aurora"] .dr-btn[data-size="sm"]:not([data-padding]) {
+    height: 28px;
+    padding: 0 10px !important;
+}
+[data-design="aurora"] .dr-btn[data-size="xs"]:not([data-padding]) {
+    height: 24px;
+    padding: 0 8px !important;
+}
 /* Disabled — any tier */
 [data-design="aurora"] .dr-btn:disabled {
     opacity: 0.45;
@@ -271,7 +302,7 @@
 [data-design="aurora"] .dr-modal-surface {
     background: var(--solid) !important;
     border: 1px solid var(--hairline-strong) !important;
-    border-radius: var(--r-lg) !important;
+    border-radius: var(--r-xl) !important;
     box-shadow: var(--shadow-lg) !important;
 }
 /* Cards on a modal sit one step up from it — the glass --raised would
@@ -403,6 +434,18 @@
     outline: none !important;
     border-color: var(--accent) !important;
     box-shadow: 0 0 0 3px var(--accent-soft) !important;
+}
+
+/* SelectInput variant="heading" (DASH-284): a select that reads as the
+   title it switches (the Workflow mockup's `.wfbtn`). No well, no edge
+   until hovered; focus keeps its ring. */
+[data-design="aurora"] .dr-input[data-variant="heading"] {
+    background-color: transparent !important;
+    color: var(--text) !important;
+}
+[data-design="aurora"]
+    .dr-input[data-variant="heading"]:not(:hover):not(:focus) {
+    border-color: transparent !important;
 }
 
 /* A field that fails its check (aria-invalid, set by FormField's error):
@@ -566,7 +609,7 @@
     ) !important;
     border: 1px solid
         color-mix(in srgb, var(--brand, var(--accent)) 38%, transparent) !important;
-    border-radius: 9px !important;
+    border-radius: var(--r-sm) !important;
 }
 
 /* ---- Chat, list rows, panel headers (design guide) -------------------------
@@ -577,13 +620,13 @@
 [data-design="aurora"] .dr-chat-you {
     background: var(--accent-grad) !important;
     color: #ffffff !important;
-    border-radius: 16px 4px 16px 16px !important;
+    border-radius: var(--r-md) !important;
 }
 [data-design="aurora"] .dr-chat-reply {
     background: color-mix(in srgb, var(--text) 8%, transparent) !important;
     border-color: transparent !important;
     color: var(--text) !important;
-    border-radius: 4px 16px 16px 16px !important;
+    border-radius: var(--r-md) !important;
 }
 [data-design="aurora"] .dr-chat-avatar {
     background: var(--accent-grad) !important;
@@ -653,17 +696,20 @@
 [data-design="aurora"] .dr-chat-composer {
     border-color: var(--hairline) !important;
 }
-[data-design="aurora"] .dr-list-row:hover,
-[data-design="aurora"] .dr-list-row-selected {
+[data-design="aurora"] .dr-list-row:hover {
     background: var(--raised) !important;
 }
+/* The row open in a detail pane (DASH-284): an accent fill (the mockups'
+   `.crow.sel` #22264a), no bar. Opaque, mixed into the page surface, so it
+   reads in light mode too. */
+[data-design="aurora"] .dr-list-row-selected,
+[data-design="aurora"] .dr-list-row-selected:hover {
+    background: color-mix(in srgb, var(--accent) 20%, var(--bg)) !important;
+}
 /* A ticked row in a pick list (the mockups' `.urow.on`): a quiet accent
-   tint, never the selected row's accent bar. */
+   tint, fainter than the selected row's fill. */
 [data-design="aurora"] .dr-list-row-chosen {
     background: color-mix(in srgb, var(--accent) 7%, var(--bg)) !important;
-}
-[data-design="aurora"] .dr-list-row-selected {
-    box-shadow: inset 2px 0 0 var(--accent) !important;
 }
 [data-design="aurora"] .dr-list-row-title {
     color: var(--text) !important;
@@ -714,8 +760,26 @@
    `.box.on` / `.box.part`), so its state reads in both modes. */
 [data-design="aurora"] .dr-checkbox:checked,
 [data-design="aurora"] .dr-checkbox:indeterminate {
-    background-color: var(--accent) !important;
-    border-color: var(--accent) !important;
+    background-color: var(--accent-fill) !important;
+    border-color: var(--accent-fill) !important;
+}
+/* An unticked box is an outline (DASH-284; the mockups' `.cb`): a 1.5px
+   edge on a clear fill, so it never reads as a filled (ticked) square. */
+[data-design="aurora"] .dr-checkbox:not(:checked):not(:indeterminate) {
+    background-color: transparent !important;
+    border: 1.5px solid color-mix(in srgb, var(--text) 38%, transparent) !important;
+}
+/* Light mode: the edge at 3:1 or more on the light surfaces (WCAG 1.4.11);
+   38% of the dark text is only ~2.3:1 on white. */
+[data-design="aurora"][data-mode="light"]
+    .dr-checkbox:not(:checked):not(:indeterminate),
+[data-mode="light"]
+    [data-design="aurora"]
+    .dr-checkbox:not(:checked):not(:indeterminate),
+[data-design="aurora"]
+    [data-mode="light"]
+    .dr-checkbox:not(:checked):not(:indeterminate) {
+    border-color: color-mix(in srgb, var(--text) 55%, transparent) !important;
 }
 [data-design="aurora"] .dr-list-row-chevron:focus-visible,
 [data-design="aurora"] .dr-list-row-main:focus-visible {
@@ -792,6 +856,24 @@
 [data-design="aurora"] .dr-btn-icon[aria-pressed="true"]:has(> span) {
     background: var(--accent-soft) !important;
     border-color: var(--accent) !important;
+}
+/* shape="square" (DASH-284): a chip with the squarer corners of a day or
+   number picker (the Workflow mockup's `.day`), not a pill. */
+[data-design="aurora"] .dr-btn-icon.dr-btn-icon[data-shape="square"] {
+    border-radius: var(--r-chip) !important;
+    min-width: 34px;
+    height: 28px;
+    padding: 0 8px !important;
+}
+/* Button shape="pill" (DASH-284): a suggestion chip under a chat. */
+[data-design="aurora"] .dr-btn.dr-btn[data-shape="pill"] {
+    border-radius: var(--r-pill) !important;
+}
+/* ChatAvatar variant="soft": a team member's initials on the accent tint
+   (the mockups' `.av`), quieter than the gradient. */
+[data-design="aurora"] .dr-chat-avatar.dr-chat-avatar-soft {
+    background: var(--accent-soft) !important;
+    color: var(--accent-text) !important;
 }
 /* A confirm's message is body text, not an accent. */
 [data-design="aurora"] .dr-confirm-message {
@@ -996,7 +1078,7 @@
     box-shadow: none !important;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    border-radius: var(--r-md) !important;
+    border-radius: var(--r-lg) !important;
 }
 [data-design="aurora"] .dr-panel.dr-v3 {
     background: transparent !important;
@@ -1004,7 +1086,7 @@
     box-shadow: none !important;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    border-radius: var(--r-md) !important;
+    border-radius: var(--r-lg) !important;
 }
 [data-design="aurora"] .dr-panel.dr-v3 .dr-panel-header.dr-v3 {
     border-bottom-color: var(--hairline) !important;
@@ -1049,7 +1131,7 @@
 }
 [data-design="aurora"] .dr-card.dr-v2 {
     box-shadow: none !important;
-    border-radius: var(--r-md) !important;
+    border-radius: var(--r-lg) !important;
 }
 [data-design="aurora"] .dr-card.dr-v3 {
     box-shadow: none !important;
@@ -1057,7 +1139,7 @@
     border-color: transparent !important;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    border-radius: var(--r-md) !important;
+    border-radius: var(--r-lg) !important;
 }
 [data-design="aurora"] .dr-card hr,
 [data-design="aurora"] .dr-panel hr {
@@ -1071,9 +1153,12 @@
     font-weight: var(--fw-medium) !important;
     line-height: 1.5 !important;
     padding: 1px 8px !important;
-    border-radius: 6px !important;
     border: 1px solid transparent !important;
     color: var(--text-2) !important;
+}
+/* 6px chips, unless the caller picked its own corners (`rounded`). */
+[data-design="aurora"] .dr-tag:not([data-rounded]) {
+    border-radius: 6px !important;
 }
 [data-design="aurora"] .dr-tag.dr-v1 {
     background: color-mix(in srgb, var(--text) 8%, transparent) !important;
@@ -1167,6 +1252,28 @@
     border-color: transparent !important;
     color: var(--text-2) !important;
 }
+/* AlertBanner quiet (DASH-284): the status's soft fill and a matching 1px
+   edge (the Listeners mockup's `.alertx`). */
+[data-design="aurora"] .dr-alert-banner-quiet[data-status="error"] {
+    background: var(--red-soft) !important;
+    border-color: color-mix(in srgb, var(--red) 38%, transparent) !important;
+}
+[data-design="aurora"] .dr-alert-banner-quiet[data-status="warning"] {
+    background: var(--amber-soft) !important;
+    border-color: color-mix(in srgb, var(--amber) 38%, transparent) !important;
+}
+[data-design="aurora"] .dr-alert-banner-quiet[data-status="success"] {
+    background: var(--green-soft) !important;
+    border-color: color-mix(in srgb, var(--green) 38%, transparent) !important;
+}
+[data-design="aurora"] .dr-alert-banner-quiet[data-status="info"] {
+    background: var(--accent-soft) !important;
+    border-color: color-mix(in srgb, var(--accent) 38%, transparent) !important;
+}
+[data-design="aurora"] .dr-alert-banner-quiet {
+    border-radius: var(--r-sm) !important;
+}
+
 [data-design="aurora"] .dr-alert.dr-v2,
 [data-design="aurora"] .dr-alert.dr-v3 {
     background: var(--accent-soft) !important;
@@ -1333,7 +1440,7 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     border-color: var(--hairline-strong) !important;
-    border-radius: var(--r-sm) !important;
+    border-radius: var(--r-md) !important;
     box-shadow: none !important;
 }
 [data-design="aurora"] .dr-card .dr-card-title {
@@ -1355,6 +1462,13 @@
 [data-design="aurora"] .dr-settings-footer {
     background: transparent !important;
     border-color: var(--hairline) !important;
+}
+/* The open item of any Sidebar (the app's nav too, DASH-284): the accent
+   tint, 7px corners (the Main mockup's `.navi.on`). */
+[data-design="aurora"] .dr-sidebar-item[data-active] {
+    background: var(--accent-soft) !important;
+    color: var(--text) !important;
+    border-radius: var(--r-chip) !important;
 }
 [data-design="aurora"] .dr-modal-surface .dr-sidebar-item {
     background: transparent !important;
@@ -1416,17 +1530,26 @@
     color: var(--text) !important;
 }
 
-/* ---- ButtonIcon3 variant="outline" / "primary" (DASH-279) -------------------
-   A window's header actions: 34px bordered squares; the main one (run ▶) is
-   filled with the accent. */
+/* ---- ButtonIcon3 variant="outline" / "primary" (DASH-279, DASH-284) --------
+   Bordered squares (a window's header actions, a step's move up/down); the
+   main one (run ▶) is filled with the accent. 34px; size="sm" (or "xs") is
+   the 30px square of a dense panel (the Workflow mockup's `.ib`). */
 [data-design="aurora"] .dr-btn-icon.dr-btn-icon-outline,
 [data-design="aurora"] .dr-btn-icon.dr-btn-icon-primary {
     width: 34px;
     height: 34px;
     padding: 0 !important;
-    border-radius: 8px !important;
+    border-radius: var(--r-sm) !important;
     border: 1px solid var(--hairline-strong) !important;
     box-shadow: none !important;
+    flex-shrink: 0;
+}
+[data-design="aurora"] .dr-btn-icon.dr-btn-icon-outline[data-size="sm"],
+[data-design="aurora"] .dr-btn-icon.dr-btn-icon-outline[data-size="xs"],
+[data-design="aurora"] .dr-btn-icon.dr-btn-icon-primary[data-size="sm"],
+[data-design="aurora"] .dr-btn-icon.dr-btn-icon-primary[data-size="xs"] {
+    width: 30px;
+    height: 30px;
 }
 [data-design="aurora"] .dr-btn-icon.dr-btn-icon-outline {
     background: color-mix(in srgb, var(--text) 5%, transparent) !important;
@@ -1454,7 +1577,7 @@
     width: 36px;
     height: 36px;
     padding: 0 !important;
-    border-radius: 8px !important;
+    border-radius: var(--r-sm) !important;
     background: transparent !important;
     border-color: transparent !important;
     color: var(--text-2) !important;

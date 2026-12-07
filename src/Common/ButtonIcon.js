@@ -221,6 +221,9 @@ const ButtonIcon3 = ({
     // DASH-279: "outline" is a bordered square (a window's header actions);
     // "primary" is the same square filled with the accent (the main one, ▶).
     variant = null,
+    // DASH-284: "square" gives a text chip (a toggle with a label, which is
+    // a pill by default) the squarer 7px corners of a day or number picker.
+    shape = null,
     children,
     ...props
 }) => {
@@ -288,6 +291,7 @@ const ButtonIcon3 = ({
                 data-selected={selected ? "true" : undefined}
                 data-size={textSize ? undefined : size}
                 data-variant={variant || undefined}
+                data-shape={shape || undefined}
                 className={`dr-btn-icon dr-v3 inline-flex items-center justify-center ${hasIcon && hasText ? "gap-1" : ""} ${block ? "w-full" : ""} ${bgColor} ${txtColor} ${styles.borderColor || ""} ${styles.hoverBackgroundColor || ""} ${styles.hoverTextColor || ""} ${styles.hoverBorderColor || ""} ${styles.borderRadius || "rounded-md"} ${styles.spacing || "px-2 py-1"} ${styles.textSize || "text-xs"} ${styles.shadow || ""} ${styles.transition || "transition-colors duration-150"} ${styles.fontWeight || ""} ${styles.cursor || "cursor-pointer"} ${styles.disabledOpacity || ""} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${styles.focusRingColor || ""} whitespace-nowrap ${variant ? `dr-btn-icon-${variant} border` : ""} ${className}`}
             >
                 {hasIcon && (

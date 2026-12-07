@@ -33,6 +33,7 @@ const Tag = ({
             id={uuid}
             onClick={onClick}
             data-size={textSize ? undefined : size}
+            data-rounded={rounded !== "rounded" ? "true" : undefined}
             className={`dr-tag dr-v1 flex flex-row w-fit ${stylesCalculated} ${padding} whitespace-nowrap items-center justify-center transition-colors duration-150`}
         >
             {children !== undefined ? children : text}
@@ -73,6 +74,7 @@ const Tag2 = ({
             id={uuid}
             onClick={onClick}
             data-size={textSize ? undefined : size}
+            data-rounded={rounded !== "rounded" ? "true" : undefined}
             className={`dr-tag dr-v2 flex flex-row w-fit ${stylesCalculated} ${padding} whitespace-nowrap items-center justify-center transition-colors duration-150`}
         >
             {children !== undefined ? children : text}
@@ -107,6 +109,7 @@ const Tag3 = ({
             id={uuid}
             onClick={onClick}
             data-size={textSize ? undefined : size}
+            data-rounded={rounded !== "rounded" ? "true" : undefined}
             className={`dr-tag dr-v3 flex flex-row w-fit ${stylesCalculated} ${padding} whitespace-nowrap items-center justify-center transition-colors duration-150`}
         >
             {children !== undefined ? children : text}

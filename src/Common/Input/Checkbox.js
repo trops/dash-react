@@ -46,7 +46,8 @@ const Checkbox = ({
             className={`flex items-center min-h-6 space-x-2 ${className}`}
             htmlFor={inputId}
         >
-            {/* The box stays 16px; the span gives it a 20px target. */}
+            {/* An 18px box (DASH-284, the mockups'); the span gives it a
+                20px target. */}
             <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center">
                 <input
                     ref={inputRef}
@@ -58,7 +59,7 @@ const Checkbox = ({
                     data-indeterminate={mixed ? "true" : undefined}
                     onChange={(event) => onChange(event.target.checked, event)}
                     disabled={props.disabled}
-                    className={`dr-checkbox h-4 w-4 rounded border ${styles.borderColor} ${styles.backgroundColor} focus-visible:ring-2 ${styles.focusRingColor || ""} disabled:opacity-50 disabled:cursor-not-allowed`}
+                    className={`dr-checkbox h-[18px] w-[18px] rounded border ${styles.borderColor} ${styles.backgroundColor} focus-visible:ring-2 ${styles.focusRingColor || ""} disabled:opacity-50 disabled:cursor-not-allowed`}
                 />
             </span>
             {label && (

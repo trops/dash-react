@@ -139,6 +139,10 @@ const StatusBadge = ({
     label = null,
     compact = false,
     live = false,
+    // DASH-284: false drops the colored dot from the pill, for a text-only
+    // status ("Done", "Merged"), as the mockups' chips. The compact form is
+    // the dot, so it keeps it.
+    dot = true,
     className = "",
     children = null,
     ...props
@@ -189,10 +193,12 @@ const StatusBadge = ({
             className={`dr-badge inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium ${borderRadius} ${stateStyle.bg} ${stateStyle.text} ${className}`}
             {...liveProps}
         >
-            <span
-                className={`inline-block w-1.5 h-1.5 rounded-full ${stateStyle.dot} ${stateStyle.dotAnimation || ""}`}
-                aria-hidden="true"
-            />
+            {dot ? (
+                <span
+                    className={`inline-block w-1.5 h-1.5 rounded-full ${stateStyle.dot} ${stateStyle.dotAnimation || ""}`}
+                    aria-hidden="true"
+                />
+            ) : null}
             {children !== null ? children : label}
         </span>
     );

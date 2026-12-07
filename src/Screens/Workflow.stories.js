@@ -21,7 +21,7 @@ import { Panel2 } from "../Common/Panel";
 import { Card } from "../Common/Card";
 import { ActionMenu } from "../Common/ActionMenu";
 import { Toast } from "../Common/Toast";
-import { Tag3 } from "../Common/Tag";
+import { Tag } from "../Common/Tag";
 import { Button, Button2, Button3 } from "../Common/Button";
 import { ButtonIcon3 } from "../Common/ButtonIcon";
 import { SegmentedControl } from "../Common/SegmentedControl";
@@ -480,12 +480,16 @@ function StepRow({ step, n, selected, onPick }) {
                 className="rounded-none px-1.5 py-0.5"
                 onClick={onPick}
                 ariaLabel={`Step ${n}: ${step.name}`}
-                selected={selected}
+                ariaCurrent={selected}
                 icon={
                     <span className="flex items-center gap-3">
-                        <Tag3 padding="p-0" className="w-6 h-6">
+                        <Tag
+                            rounded="rounded-full"
+                            padding="p-0"
+                            className="w-[22px] h-[22px]"
+                        >
                             {n}
-                        </Tag3>
+                        </Tag>
                         <KindIcon icon={m.icon} tile={m.tile} ink={m.ink} />
                     </span>
                 }
@@ -527,6 +531,7 @@ function Stepper({ label, value, onChange, min, max, step = 1, after = null }) {
                 <ButtonIcon3
                     icon="minus"
                     variant="outline"
+                    size="sm"
                     ariaLabel={`Fewer: ${label}`}
                     onClick={() => onChange(Math.max(min, value - step))}
                 />
@@ -539,6 +544,7 @@ function Stepper({ label, value, onChange, min, max, step = 1, after = null }) {
                 <ButtonIcon3
                     icon="plus"
                     variant="outline"
+                    size="sm"
                     ariaLabel={`More: ${label}`}
                     onClick={() => onChange(Math.min(max, value + step))}
                 />
@@ -573,17 +579,24 @@ function StepFooter({ onUp, onDown, onRemove }) {
             <ButtonIcon3
                 icon="arrow-up"
                 variant="outline"
+                size="sm"
                 ariaLabel="Move up"
                 onClick={onUp}
             />
             <ButtonIcon3
                 icon="arrow-down"
                 variant="outline"
+                size="sm"
                 ariaLabel="Move down"
                 onClick={onDown}
             />
             <div className="flex-1" />
-            <Button3 title="Remove step" size="sm" danger onClick={onRemove} />
+            <Button3
+                title="Remove step"
+                size="sm"
+                danger="text"
+                onClick={onRemove}
+            />
         </div>
     );
 }
@@ -613,6 +626,7 @@ function TriggerRow({
                     meta={meta}
                     control={
                         <Switch
+                            size="sm"
                             checked={on}
                             onChange={disabled ? () => {} : onFlip}
                             ariaLabel={label}
@@ -637,9 +651,13 @@ function ServiceCard({ name, children }) {
             padding="px-3.5 pt-0.5 pb-1.5"
             title={
                 <span className="flex items-center gap-2">
-                    <Tag3 padding="p-0" className="w-6 h-6">
+                    <Tag
+                        rounded="rounded-full"
+                        padding="p-0"
+                        className="w-[22px] h-[22px]"
+                    >
                         {name.slice(0, 1)}
-                    </Tag3>
+                    </Tag>
                     {name}
                 </span>
             }
@@ -712,7 +730,7 @@ function StartsWhen({ st, set }) {
                                     text={d}
                                     ariaLabel={DAY_NAMES[i]}
                                     ariaPressed={!!st.days[i]}
-                                    className="w-8"
+                                    shape="square"
                                     onClick={() => {
                                         const days = st.days.slice();
                                         days[i] = days[i] ? 0 : 1;
@@ -749,8 +767,7 @@ function StartsWhen({ st, set }) {
                     onFlip={flip("event")}
                 >
                     <SelectInput
-                        padding="px-2.5 py-1.5"
-                        inputClassName="text-sm"
+                        size="sm"
                         ariaLabel="Event"
                         value="prNeedsDocs"
                         options={[
@@ -766,8 +783,7 @@ function StartsWhen({ st, set }) {
                     onFlip={flip("other")}
                 >
                     <SelectInput
-                        padding="px-2.5 py-1.5"
-                        inputClassName="text-sm"
+                        size="sm"
                         ariaLabel="Workflow to follow"
                         className="flex-1"
                         value="Release notes"
@@ -776,8 +792,7 @@ function StartsWhen({ st, set }) {
                         ]}
                     />
                     <SelectInput
-                        padding="px-2.5 py-1.5"
-                        inputClassName="text-sm"
+                        size="sm"
                         ariaLabel="When"
                         value="passed"
                         options={[
@@ -801,8 +816,7 @@ function StartsWhen({ st, set }) {
                             >
                                 {fields.map((opts, j) => (
                                     <SelectInput
-                                        padding="px-2.5 py-1.5"
-                                        inputClassName="text-sm"
+                                        size="sm"
                                         key={j}
                                         ariaLabel={`${label}: option ${j + 1}`}
                                         value={opts[0]}
@@ -845,13 +859,12 @@ function BotDetail({ st, set, step, idx, footer }) {
                 kicker={`Step ${idx + 1}`}
                 title={step.name}
                 action={
-                    <Button2 title="Edit bot" size="xs" onClick={() => {}} />
+                    <Button2 title="Edit bot" size="sm" onClick={() => {}} />
                 }
             />
             <Field label="Which bot">
                 <SelectInput
-                    padding="px-2.5 py-1.5"
-                    inputClassName="text-sm"
+                    size="sm"
                     ariaLabel="Which bot"
                     value={step.name}
                     options={[step.name, "Docs", "Security scan"].map((v) => ({
@@ -933,7 +946,7 @@ function BotDetail({ st, set, step, idx, footer }) {
                                 >
                                     <ListRow
                                         className="rounded-none"
-                                        selected={on}
+                                        chosen={on}
                                         leading={
                                             <Checkbox
                                                 checked={on}
@@ -1095,16 +1108,14 @@ function CheckDetail({ st, set, step, idx, footer }) {
             {kind === "bot" ? (
                 <div className="flex items-center gap-2">
                     <SelectInput
-                        padding="px-2.5 py-1.5"
-                        inputClassName="text-sm"
+                        size="sm"
                         ariaLabel="Bot"
                         value={step.back === "Coder" ? "Reviewer" : step.back}
                         options={bots.map((b) => ({ value: b, label: b }))}
                     />
                     <Caption>passes when it</Caption>
                     <SelectInput
-                        padding="px-2.5 py-1.5"
-                        inputClassName="text-sm"
+                        size="sm"
                         ariaLabel="Passes when"
                         value="approves"
                         options={[
@@ -1135,8 +1146,7 @@ function CheckDetail({ st, set, step, idx, footer }) {
                     {fail === "back" ? (
                         <Field label="To">
                             <SelectInput
-                                padding="px-2.5 py-1.5"
-                                inputClassName="text-sm"
+                                size="sm"
                                 ariaLabel="Send back to"
                                 value={step.back}
                                 onChange={(v) => patch({ back: v })}
@@ -1161,8 +1171,7 @@ function StopDetail({ step, idx, footer }) {
             <DetailHead kicker={`Step ${idx + 1}`} title={step.name} />
             <Field label="If nobody answers">
                 <SelectInput
-                    padding="px-2.5 py-1.5"
-                    inputClassName="text-sm"
+                    size="sm"
                     ariaLabel="If nobody answers"
                     value={wait}
                     onChange={setWait}
@@ -1192,8 +1201,7 @@ function EndDetail({ st }) {
             {!email ? (
                 <Field label="Clean up">
                     <SelectInput
-                        padding="px-2.5 py-1.5"
-                        inputClassName="text-sm"
+                        size="sm"
                         ariaLabel="Clean up"
                         value="remove"
                         options={[
@@ -1213,7 +1221,12 @@ function EndDetail({ st }) {
                 </Caption>
                 <div className="flex flex-wrap gap-2">
                     {done.map((d) => (
-                        <StatusBadge key={d} state="success" label={d} />
+                        <StatusBadge
+                            dot={false}
+                            key={d}
+                            state="success"
+                            label={d}
+                        />
                     ))}
                 </div>
                 <div>
@@ -1226,8 +1239,7 @@ function EndDetail({ st }) {
             </Field>
             <Field label="Tell me how it went">
                 <SelectInput
-                    padding="px-2.5 py-1.5"
-                    inputClassName="text-sm"
+                    size="sm"
                     ariaLabel="Tell me how it went"
                     value="rail"
                     options={[
@@ -1239,8 +1251,7 @@ function EndDetail({ st }) {
             </Field>
             <Field label="Show the result in">
                 <SelectInput
-                    padding="px-2.5 py-1.5"
-                    inputClassName="text-sm"
+                    size="sm"
                     ariaLabel="Show the result in"
                     value={shows}
                     options={[{ value: shows, label: shows }]}
@@ -1364,8 +1375,7 @@ function Workflow({ initialSel = "start", preset = "code" }) {
                 <Button3 title="← Code Factory" onClick={() => {}} />
                 <Caption>Workflows /</Caption>
                 <SelectInput
-                    padding="px-2 py-1"
-                    inputClassName="text-lg font-semibold"
+                    variant="heading"
                     ariaLabel="Workflow"
                     value={st.preset}
                     onChange={(v) => setSt(fresh(v))}
@@ -1375,10 +1385,15 @@ function Workflow({ initialSel = "start", preset = "code" }) {
                     ]}
                 />
                 <StatusBadge
+                    dot={false}
                     state={st.on ? "success" : "warning"}
                     label={st.on ? "On" : "Draft · off"}
                 />
-                {hasSug ? <Tag3>1 suggestion · shown in the line</Tag3> : null}
+                {hasSug ? (
+                    <StatusBadge dot={false} state="info">
+                        1 suggestion · shown in the line
+                    </StatusBadge>
+                ) : null}
             </div>
             <div className="flex flex-1">
                 <section
@@ -1389,7 +1404,7 @@ function Workflow({ initialSel = "start", preset = "code" }) {
                         <ListRow
                             className="rounded-none px-1.5 py-0.5"
                             onClick={() => set({ sel: "start" })}
-                            selected={st.sel === "start"}
+                            ariaCurrent={st.sel === "start"}
                             icon={
                                 <KindIcon
                                     icon="play"
@@ -1502,7 +1517,7 @@ function Workflow({ initialSel = "start", preset = "code" }) {
                         <ListRow
                             className="rounded-none px-1.5 py-0.5"
                             onClick={() => set({ sel: "end" })}
-                            selected={st.sel === "end"}
+                            ariaCurrent={st.sel === "end"}
                             icon={
                                 <KindIcon
                                     icon="stop"
@@ -1517,17 +1532,29 @@ function Workflow({ initialSel = "start", preset = "code" }) {
                             }
                         />
                     </Block>
-                    <Card
-                        variant="outline"
-                        title="Try it for real"
-                        actions={<Caption>then turn it on</Caption>}
-                        className="mt-4"
+                    {/* A success-tinted box from the tokens (the mockup's
+                        `.runbox`): this runs for real. */}
+                    <div
+                        className="mt-4 flex flex-col gap-2"
+                        style={{
+                            border: "1px solid color-mix(in srgb, var(--green) 45%, transparent)",
+                            background: "var(--green-soft)",
+                            borderRadius: 12,
+                            padding: "12px 14px",
+                        }}
                     >
+                        <div className="flex items-center justify-between gap-2">
+                            <SubHeading3
+                                as="h3"
+                                padding={false}
+                                title="Try it for real"
+                            />
+                            <Caption>then turn it on</Caption>
+                        </div>
                         <div className="flex flex-col gap-2">
                             <div className="flex items-center gap-2">
                                 <SelectInput
-                                    padding="px-2.5 py-1.5"
-                                    inputClassName="text-sm"
+                                    size="sm"
                                     ariaLabel="Sample to run"
                                     className="flex-1"
                                     value="sample"
@@ -1552,7 +1579,7 @@ function Workflow({ initialSel = "start", preset = "code" }) {
                                 say so.
                             </Caption>
                         </div>
-                    </Card>
+                    </div>
                 </section>
                 <aside
                     className="flex-1 min-w-0"
