@@ -6,7 +6,7 @@ import React, { useState } from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { ThemeContext } from "@dash/Context/ThemeContext";
-import { ChatMessage, ChatToolCall, ChatComposer } from "./Chat";
+import { ChatMessage, ChatToolCall, ChatComposer, ChatAvatar } from "./Chat";
 import { ListRow } from "./ListRow";
 import { PanelHeader } from "./PanelHeader";
 
@@ -22,6 +22,28 @@ const wrap = (node) =>
             {node}
         </ThemeContext.Provider>
     );
+
+describe("ChatAvatar", () => {
+    test("a reply's avatar is the ChatAvatar: the label's first letter", () => {
+        const { container } = wrap(
+            <ChatMessage label="Planner">Morning.</ChatMessage>
+        );
+        const face = container.querySelector(".dr-chat-avatar");
+        expect(face).toHaveTextContent("P");
+        expect(face).toHaveClass("h-8", "w-8", "rounded-full");
+        expect(face).toHaveAttribute("aria-hidden", "true");
+    });
+
+    test("stands alone with its own size and shape (a launcher)", () => {
+        const { container } = wrap(
+            <ChatAvatar className="h-9 w-9 rounded-lg text-xs">Pl</ChatAvatar>
+        );
+        const face = container.querySelector(".dr-chat-avatar");
+        expect(face).toHaveTextContent("Pl");
+        expect(face).toHaveClass("h-9", "w-9", "rounded-lg");
+        expect(face).not.toHaveClass("rounded-full");
+    });
+});
 
 describe("ChatMessage", () => {
     test("yours: right-aligned, no label", () => {
