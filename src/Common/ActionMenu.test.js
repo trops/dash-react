@@ -312,3 +312,21 @@ describe("submenu review fixes", () => {
         expect(screen.queryByRole("menu", { name: "Move to page" })).toBeNull();
     });
 });
+
+describe("variant (DASH-281)", () => {
+    test("ghost by default: the 32px square, no variant mark", () => {
+        setup();
+        expect(button()).not.toHaveAttribute("data-variant");
+        expect(button().className).toContain("h-8 w-8 rounded-md");
+    });
+
+    test("outline: a bordered 28px circle that still opens the menu", () => {
+        setup({ variant: "outline", icon: "plus" });
+        const b = button();
+        expect(b).toHaveAttribute("data-variant", "outline");
+        expect(b.className).toContain("h-7 w-7 rounded-full border");
+        expect(b.className).not.toContain("h-8 w-8");
+        fireEvent.click(b);
+        expect(screen.getByRole("menu")).toBeInTheDocument();
+    });
+});

@@ -34,6 +34,10 @@ import { themeVarsStyle } from "@dash/Utils/themeVars";
  *                attention)
  *   align      — "left" | "right": which edge the menu lines up with
  *   direction  — "down" | "up"
+ *   variant    — "ghost" (default): a quiet 32px square. "outline": a 28px
+ *                bordered circle on a solid fill, for an inline "+" that
+ *                sits on a line (a workflow's steps) and must cover it
+ *                (DASH-281).
  *   portal     — render the menu outside its container, so a clipped one
  *                (a dashboard cell, a scrolling list) can't cut it off: on
  *                document.body, or inside the dialog it's in (so the dialog
@@ -54,6 +58,7 @@ const ActionMenu = ({
     align = "right",
     direction = "down",
     portal = false,
+    variant = "ghost",
     className = "",
 }) => {
     // The default context carries `currentTheme: null` — fall back to {}.
@@ -66,6 +71,7 @@ const ActionMenu = ({
     const panelBg = currentTheme["bg-neutral-very-dark"] || "bg-gray-900";
     const hoverBg = currentTheme["bg-neutral-dark"] || "bg-gray-800";
 
+    const outline = variant === "outline";
     const [open, setOpen] = useState(false);
     const [rect, setRect] = useState(null);
     const rootRef = useRef(null);
@@ -475,9 +481,13 @@ const ActionMenu = ({
                         toggle();
                     }
                 }}
-                className={`dr-action-menu relative inline-flex items-center justify-center h-8 w-8 rounded-md transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 ${idleText} hover:${hoverBg}`}
+                data-variant={outline ? "outline" : undefined}
+                className={`dr-action-menu relative inline-flex items-center justify-center ${outline ? `h-7 w-7 rounded-full border ${border} ${panelBg}` : "h-8 w-8 rounded-md"} transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 ${idleText} hover:${hoverBg}`}
             >
-                <FontAwesomeIcon icon={icon} className="h-4 w-4" />
+                <FontAwesomeIcon
+                    icon={icon}
+                    className={outline ? "h-3 w-3" : "h-4 w-4"}
+                />
                 {dot ? (
                     <span
                         aria-hidden="true"

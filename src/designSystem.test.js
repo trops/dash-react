@@ -55,3 +55,23 @@ describe("variant rules (DASH-196)", () => {
         expect(section).toMatch(re);
     });
 });
+
+describe("DASH-281 pins", () => {
+    test("SectionLabel's sans variant and weight win inside a Panel", () => {
+        // `.dr-panel .uppercase.tracking-wide` (mono, 500) matches a
+        // SectionLabel in a panel; the sans and weight rules need the same
+        // reach, or a label in a detail panel turns mono.
+        [
+            '.dr-panel .dr-section-label[data-variant="sans"]',
+            '.dr-panel .dr-section-label[data-weight="regular"]',
+            '.dr-panel .dr-section-label[data-weight="semibold"]',
+        ].forEach((sel) => expect(css).toContain(sel));
+        expect(
+            css.indexOf('.dr-panel .dr-section-label[data-variant="sans"]')
+        ).toBeGreaterThan(css.indexOf(".dr-panel .uppercase.tracking-wide"));
+    });
+
+    test("ActionMenu's outline trigger has its Aurora surface", () => {
+        expect(css).toContain('.dr-action-menu[data-variant="outline"]');
+    });
+});
