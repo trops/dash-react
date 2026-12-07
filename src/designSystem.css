@@ -1369,15 +1369,33 @@
 
 /* SectionLabel variant="sans": the body font, as menu groups and list
    sections use it ("WATCH", "ATTACHED TO TRIAGE"). */
-[data-design="aurora"] .dr-section-label[data-variant="sans"] {
+[data-design="aurora"] .dr-section-label[data-variant="sans"],
+[data-design="aurora"] .dr-panel .dr-section-label[data-variant="sans"] {
     font-family: var(--font) !important;
     letter-spacing: 0.08em !important;
 }
-[data-design="aurora"] .dr-section-label[data-weight="regular"] {
+[data-design="aurora"] .dr-section-label[data-weight="regular"],
+[data-design="aurora"] .dr-panel .dr-section-label[data-weight="regular"] {
     font-weight: var(--fw-regular) !important;
 }
-[data-design="aurora"] .dr-section-label[data-weight="semibold"] {
+[data-design="aurora"] .dr-section-label[data-weight="semibold"],
+[data-design="aurora"] .dr-panel .dr-section-label[data-weight="semibold"] {
     font-weight: var(--fw-semibold) !important;
+}
+
+/* ---- ActionMenu variant="outline" (DASH-281) --------------------------------
+   An inline "+" on a line of steps: a bordered circle on the solid surface,
+   so the line doesn't show through it. */
+[data-design="aurora"] .dr-action-menu[data-variant="outline"] {
+    background: var(--solid) !important;
+    border-color: var(--hairline-strong) !important;
+    color: var(--text-2) !important;
+}
+[data-design="aurora"] .dr-action-menu[data-variant="outline"]:hover,
+[data-design="aurora"]
+    .dr-action-menu[data-variant="outline"][aria-expanded="true"] {
+    border-color: var(--accent) !important;
+    color: var(--text) !important;
 }
 
 /* ---- ButtonIcon3 variant="outline" / "primary" (DASH-279) -------------------

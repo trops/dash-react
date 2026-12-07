@@ -344,3 +344,44 @@ describe("inside a Modal", () => {
         expect(trigger).toHaveFocus();
     });
 });
+
+describe("SelectInput padding (DASH-281)", () => {
+    const options = [
+        { value: "a", label: "A" },
+        { value: "b", label: "B" },
+    ];
+
+    it("keeps px-3 py-2 by default", () => {
+        renderWithTheme(<SelectInput ariaLabel="Pick" options={options} />);
+        const select = screen.getByRole("combobox", { name: "Pick" });
+        expect(select.className).toContain("px-3 py-2");
+    });
+
+    it("takes a compact padding, as InputText does", () => {
+        renderWithTheme(
+            <SelectInput
+                ariaLabel="Pick"
+                options={options}
+                padding="px-2.5 py-1.5"
+            />
+        );
+        const select = screen.getByRole("combobox", { name: "Pick" });
+        expect(select.className).toContain("px-2.5 py-1.5");
+        expect(select.className).not.toContain("py-2");
+    });
+
+    it("pads the custom dropdown's button the same way", () => {
+        renderWithTheme(
+            <SelectInput
+                ariaLabel="Pick"
+                padding="px-2.5 py-1.5"
+                options={[
+                    { value: "a", label: "A", description: "first" },
+                    { value: "b", label: "B" },
+                ]}
+            />
+        );
+        const button = screen.getByRole("button", { name: "Pick" });
+        expect(button.className).toContain("px-2.5 py-1.5");
+    });
+});
