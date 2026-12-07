@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { ThemeContext } from "@dash/Context/ThemeContext";
 import { getStylesForItem, getUUID } from "@dash/Utils";
 import { themeObjects } from "@dash/Utils/themeObjects";
@@ -6,7 +6,12 @@ import { themeObjects } from "@dash/Utils/themeObjects";
 const Checkbox = ({
     label = "",
     checked = false,
+    // Some but not all of a group is on: shows a dash and reads as "mixed".
+    indeterminate = false,
     onChange = () => {},
+    // Accessible name when there's no visible `label` (a checkbox at the
+    // start of a list row).
+    ariaLabel = null,
     id = null,
     className = "",
     ...props
@@ -28,6 +33,13 @@ const Checkbox = ({
     );
 
     const inputId = id || getUUID("", "checkbox");
+    const inputRef = useRef(null);
+    const mixed = !!indeterminate && !checked;
+
+    // `indeterminate` exists only as a DOM property, never an attribute.
+    useEffect(() => {
+        if (inputRef.current) inputRef.current.indeterminate = mixed;
+    }, [mixed]);
 
     return (
         <label
@@ -37,12 +49,16 @@ const Checkbox = ({
             {/* The box stays 16px; the span gives it a 20px target. */}
             <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center">
                 <input
+                    ref={inputRef}
                     id={inputId}
                     type="checkbox"
                     checked={checked}
+                    aria-checked={mixed ? "mixed" : undefined}
+                    aria-label={label ? undefined : ariaLabel || undefined}
+                    data-indeterminate={mixed ? "true" : undefined}
                     onChange={(event) => onChange(event.target.checked, event)}
                     disabled={props.disabled}
-                    className={`h-4 w-4 rounded border ${styles.borderColor} ${styles.backgroundColor} focus-visible:ring-2 ${styles.focusRingColor || ""} disabled:opacity-50 disabled:cursor-not-allowed`}
+                    className={`dr-checkbox h-4 w-4 rounded border ${styles.borderColor} ${styles.backgroundColor} focus-visible:ring-2 ${styles.focusRingColor || ""} disabled:opacity-50 disabled:cursor-not-allowed`}
                 />
             </span>
             {label && (

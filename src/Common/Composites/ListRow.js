@@ -1,14 +1,28 @@
-import React, { useContext } from "react";
+import React, { useContext, useId } from "react";
 import { ThemeContext } from "@dash/Context/ThemeContext";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 /**
- * A clickable list item (design guide: "List rows"): icon, title, then what
- * it is and when — left-aligned, full width. Row actions (`trailing`, usually
- * ButtonIcon3s) sit outside the row's button and show on hover or focus.
+ * A list item on one line (design guide: "List rows"; less-is-more rule 5):
+ *
+ *   [leading] [icon] title ············ [control] [trailing] [>]
+ *   details, under the row, while `expanded`
+ *
+ * - `leading`: a Checkbox (or other control) before the title, outside the
+ *   row's button, so ticking it doesn't open the row.
+ * - `control`: the row's one control (a Switch, a select), always visible.
+ * - `trailing`: quiet row actions (ButtonIcon3s); in Aurora they show on
+ *   hover or focus.
+ * - `onToggle` + `expanded` + `details`: an expand arrow at the far right.
+ *   When the row has no `onClick`, the title toggles it too.
+ * - `meta`: an optional second line, kept for existing callers. New rows put
+ *   what it would say in `details`.
  *
  * @param {{ title: React.ReactNode, meta?: React.ReactNode,
- *           icon?: string|React.ReactNode, trailing?: React.ReactNode,
+ *           icon?: string|React.ReactNode, leading?: React.ReactNode,
+ *           control?: React.ReactNode, trailing?: React.ReactNode,
+ *           details?: React.ReactNode, expanded?: boolean,
+ *           onToggle?: (next: boolean) => void, expandLabel?: string,
  *           selected?: boolean, mono?: boolean, onClick?: () => void,
  *           ariaLabel?: string }} props
  */
@@ -16,7 +30,13 @@ export const ListRow = ({
     title,
     meta = null,
     icon = null,
+    leading = null,
+    control = null,
     trailing = null,
+    details = null,
+    expanded = false,
+    onToggle = null,
+    expandLabel = "Show details",
     selected = false,
     mono = false,
     onClick = null,
@@ -29,21 +49,42 @@ export const ListRow = ({
     const muted = currentTheme["text-neutral-medium"] || "";
     const strong = currentTheme["text-neutral-light"] || "";
     const selectedBg = currentTheme["bg-neutral-very-dark"] || "";
-    const Main = onClick ? "button" : "div";
+    const detailsId = `dr-list-row-details-${useId().replace(/:/g, "")}`;
+
+    const expandable = typeof onToggle === "function";
+    const open = expandable && !!expanded;
+    const toggle = expandable ? () => onToggle(!open) : null;
+    // Without its own click, the title opens the details like the arrow.
+    const mainClick = onClick || toggle;
+    const Main = mainClick ? "button" : "div";
+    const twoLines = !!meta;
+    const showDetails = open && details !== null && details !== undefined;
+    // Point at the details only while they're on screen.
+    const expandAria = {
+        "aria-expanded": open,
+        "aria-controls": showDetails ? detailsId : undefined,
+    };
+
     return (
         <div
-            className={`dr-list-row group flex flex-row items-center gap-1 rounded-md ${selected ? `dr-list-row-selected ${selectedBg}` : ""} ${className}`}
+            className={`dr-list-row group flex flex-row flex-wrap items-center gap-1 rounded-md ${selected ? `dr-list-row-selected ${selectedBg}` : ""} ${open ? "dr-list-row-open" : ""} ${className}`}
             data-testid={testId}
         >
+            {leading ? (
+                <div className="dr-list-row-lead shrink-0 flex items-center pl-2">
+                    {leading}
+                </div>
+            ) : null}
             <Main
-                {...(onClick ? { type: "button", onClick } : {})}
+                {...(mainClick ? { type: "button", onClick: mainClick } : {})}
+                {...(!onClick && toggle ? expandAria : {})}
                 aria-current={selected ? "true" : undefined}
                 aria-label={ariaLabel || undefined}
-                className="dr-list-row-main flex-1 min-w-0 flex flex-row items-start gap-2.5 px-2 py-2 text-left"
+                className={`dr-list-row-main flex-1 min-w-0 flex flex-row ${twoLines ? "items-start" : "items-center"} gap-2.5 ${leading ? "pl-1" : "pl-2"} pr-2 py-2 text-left`}
             >
                 {icon ? (
                     <span
-                        className={`dr-list-row-icon shrink-0 mt-0.5 ${muted}`}
+                        className={`dr-list-row-icon shrink-0 ${twoLines ? "mt-0.5" : "flex items-center"} ${muted}`}
                         aria-hidden="true"
                     >
                         {typeof icon === "string" ? (
@@ -71,9 +112,49 @@ export const ListRow = ({
                     ) : null}
                 </span>
             </Main>
+            {control ? (
+                <div className="dr-list-row-control shrink-0 flex items-center">
+                    {control}
+                </div>
+            ) : null}
             {trailing ? (
                 <div className="dr-list-row-trail flex flex-row items-center gap-1 pr-1">
                     {trailing}
+                </div>
+            ) : null}
+            {expandable ? (
+                <button
+                    type="button"
+                    onClick={toggle}
+                    {...expandAria}
+                    aria-label={expandLabel}
+                    className={`dr-list-row-chevron shrink-0 flex h-7 w-7 mr-1 items-center justify-center rounded-md ${muted}`}
+                >
+                    {/* Inline, so it shows whether or not the app has
+                        registered Font Awesome's icon library. */}
+                    <svg
+                        viewBox="0 0 16 16"
+                        aria-hidden="true"
+                        focusable="false"
+                        className={`h-3 w-3 transition-transform duration-150 ${open ? "rotate-90" : ""}`}
+                    >
+                        <path
+                            d="M6 3.5 10.5 8 6 12.5"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        />
+                    </svg>
+                </button>
+            ) : null}
+            {showDetails ? (
+                <div
+                    id={detailsId}
+                    className={`dr-list-row-details basis-full min-w-0 pb-2 pr-2 ${leading ? "pl-9" : "pl-2"} text-sm`}
+                >
+                    {details}
                 </div>
             ) : null}
         </div>

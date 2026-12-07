@@ -46,3 +46,34 @@ Tertiary.args = {
     borderColor: "border-tertiary-medium",
     textColor: "text-tertiary-dark",
 };
+
+// A group that is partly on: the box shows a dash and reads as "mixed".
+export const Indeterminate = () => {
+    const items = ["Read issues", "Comment", "Merge"];
+    const [on, setOn] = useState({ "Read issues": true });
+    const count = items.filter((i) => on[i]).length;
+    return (
+        <MockWrapper api={mock.api} theme={mock.themes}>
+            <div className="flex flex-col gap-1">
+                <Checkbox
+                    label="GitHub tools"
+                    checked={count === items.length}
+                    indeterminate={count > 0 && count < items.length}
+                    onChange={(v) =>
+                        setOn(Object.fromEntries(items.map((i) => [i, v])))
+                    }
+                />
+                <div className="flex flex-col gap-1 pl-6">
+                    {items.map((i) => (
+                        <Checkbox
+                            key={i}
+                            label={i}
+                            checked={!!on[i]}
+                            onChange={(v) => setOn({ ...on, [i]: v })}
+                        />
+                    ))}
+                </div>
+            </div>
+        </MockWrapper>
+    );
+};

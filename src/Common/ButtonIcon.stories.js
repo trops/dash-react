@@ -126,6 +126,32 @@ export const RailToggles = () => {
     );
 };
 
+// Icon actions (rule 11): each ButtonIcon3 shows its `ariaLabel` as a
+// tooltip on hover and focus. A `tooltip` that says more than the name also
+// becomes the button's description.
+export const Tooltips = () => (
+    <MockWrapper api={mock.api} theme={mock.themes}>
+        <div className="flex flex-row items-center gap-1 p-6">
+            <ButtonIcon3 icon="play" ariaLabel="Run" onClick={() => {}} />
+            <ButtonIcon3 icon="pause" ariaLabel="Pause" onClick={() => {}} />
+            <ButtonIcon3 icon="copy" ariaLabel="Duplicate" onClick={() => {}} />
+            <ButtonIcon3
+                icon="arrow-up"
+                ariaLabel="Move up"
+                tooltipSide="bottom"
+                onClick={() => {}}
+            />
+            <ButtonIcon3
+                icon="trash"
+                ariaLabel="Remove"
+                tooltip="Remove (you can undo)"
+                onClick={() => {}}
+            />
+            <ButtonIcon3 icon="xmark" ariaLabel="Close" onClick={() => {}} />
+        </div>
+    </MockWrapper>
+);
+
 export const AllVariants = () => (
     <MockWrapper api={mock.api} theme={mock.themes}>
         <div className="space-y-8 p-4">
