@@ -149,4 +149,19 @@ describe("SegmentedControl", () => {
             .getAllByRole("radio")
             .forEach((r) => expect(r).not.toHaveClass("flex-1"));
     });
+
+    // DASH-280: a compact size keeps 14px text in a short track.
+    test('size="compact": 14px text, no vertical padding', () => {
+        renderWithTheme(
+            <SegmentedControl
+                size="compact"
+                options={["No cap", "$5"]}
+                value="$5"
+            />
+        );
+        screen.getAllByRole("radio").forEach((r) => {
+            expect(r).toHaveClass("text-sm");
+            expect(r).toHaveClass("py-0");
+        });
+    });
 });

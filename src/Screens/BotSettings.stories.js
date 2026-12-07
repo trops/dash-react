@@ -134,6 +134,7 @@ function BotSettings({ initialPage = "skills", pageProps = {} }) {
             titleBar={
                 <SettingsModal.Title
                     padding="px-5 py-4"
+                    closeIconSize="h-[13px] w-[13px]"
                     avatar={<BotAvatar initials="Tr" />}
                     title="Triage"
                     status="Idle · on 2 dashboards · you talk to it through Planner"

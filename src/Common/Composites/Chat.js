@@ -37,13 +37,34 @@ function useChatTokens() {
  */
 export const ChatAvatar = ({
     children,
-    className = "h-8 w-8 rounded-full text-sm",
+    className = null,
     variant = null,
+    // DASH-280: "accent" (default) or "amber" — a bot's own color, with ink
+    // that keeps 4.5:1 in both modes. `variant="empty"` is a dashed outline
+    // for a bot that doesn't exist yet (Add bot's "+").
+    color = "accent",
+    // DASH-280: "md" a 32px circle (default); "lg" a 36px rounded square, a
+    // settings window's title avatar. `className` still wins.
+    size = "md",
 }) => {
     const t = useChatTokens();
+    const shape =
+        className ||
+        (size === "lg"
+            ? "h-9 w-9 rounded-[10px] text-sm"
+            : "h-8 w-8 rounded-full text-sm");
+    const look =
+        variant === "soft"
+            ? "dr-chat-avatar-soft"
+            : variant === "empty"
+              ? "dr-chat-avatar-empty font-normal"
+              : color === "amber"
+                ? "dr-chat-avatar-amber"
+                : "";
     return (
         <span
-            className={`dr-chat-avatar ${variant === "soft" ? "dr-chat-avatar-soft" : ""} flex-shrink-0 flex items-center justify-center font-bold ${t.you} ${t.text} ${className}`}
+            data-color={color === "accent" ? undefined : color}
+            className={`dr-chat-avatar ${look} flex-shrink-0 flex items-center justify-center font-bold ${t.you} ${t.text} ${shape}`}
             aria-hidden="true"
         >
             {children}

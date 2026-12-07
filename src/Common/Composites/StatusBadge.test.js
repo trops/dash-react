@@ -177,4 +177,37 @@ describe("StatusBadge", () => {
         expect(apiPropsAcceptedByStatusBadge).not.toContain("backgroundColor");
         expect(apiPropsAcceptedByStatusBadge).not.toContain("textColor");
     });
+
+    // DASH-280
+    test('variant="outline": no fill, a state-colored edge and text', () => {
+        renderBadge({
+            state: "warning",
+            label: "changes",
+            variant: "outline",
+            dot: false,
+        });
+        const badge = screen.getByText("changes");
+        expect(badge).toHaveAttribute("data-variant", "outline");
+        expect(badge).toHaveClass("border");
+        expect(badge).toHaveClass("bg-transparent");
+        expect(badge.className).toContain("border-amber-800");
+        expect(badge.className).toContain("text-amber-300");
+    });
+
+    test("an outline badge's light-mode text is a shade darker (4.5:1 on tinted bands)", () => {
+        render(
+            <ThemeContext.Provider
+                value={{ currentTheme: {}, themeVariant: "light" }}
+            >
+                <StatusBadge
+                    state="warning"
+                    variant="outline"
+                    label="changes"
+                />
+            </ThemeContext.Provider>
+        );
+        expect(screen.getByText("changes").className).toContain(
+            "text-amber-800"
+        );
+    });
 });

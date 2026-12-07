@@ -261,6 +261,24 @@ describe("review follow-ups (DASH-284)", () => {
         expect(row.className).toContain("justify-between");
     });
 
+    it('ChatAvatar color="amber" size="lg" is the bot\'s 36px amber face; variant="empty" a dashed +', () => {
+        const { container } = renderWithTheme(
+            <>
+                <ChatAvatar color="amber" size="lg">
+                    Tr
+                </ChatAvatar>
+                <ChatAvatar variant="empty" size="lg">
+                    +
+                </ChatAvatar>
+            </>
+        );
+        const [amber, empty] = container.querySelectorAll(".dr-chat-avatar");
+        expect(amber).toHaveClass("dr-chat-avatar-amber");
+        expect(amber).toHaveClass("h-9");
+        expect(amber).toHaveAttribute("data-color", "amber");
+        expect(empty).toHaveClass("dr-chat-avatar-empty");
+    });
+
     it('ChatAvatar variant="soft" uses the accent tint class', () => {
         const { container } = renderWithTheme(
             <ChatAvatar variant="soft">Tr</ChatAvatar>

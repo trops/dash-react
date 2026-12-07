@@ -109,11 +109,15 @@ describe("label first, and Toggle as an alias of Switch", () => {
         const sw = screen.getByRole("switch", { name: "Auto-update" });
         expect(sw).toHaveAttribute("aria-checked", "true");
         expect(sw.className).toContain("h-6 w-11");
+        // Toggle's 20px knob, 2px in from each end.
+        const knob = sw.querySelector(".dr-switch-knob");
+        expect(knob.className).toContain("h-5 w-5");
+        expect(knob).toHaveStyle({ transform: "translateX(22px)" });
         sw.click();
         expect(setEnabled).toHaveBeenCalledWith(false);
     });
 
-    test("Toggle2 is the sm switch, Toggle3 the xs one; children name it", () => {
+    test("Toggle2 and Toggle3 keep their old track sizes; children name it", () => {
         wrap(
             <>
                 <Toggle2 enabled={false} setEnabled={() => {}}>
@@ -123,10 +127,16 @@ describe("label first, and Toggle as an alias of Switch", () => {
             </>
         );
         expect(screen.getByRole("switch", { name: "Two" }).className).toContain(
-            "h-[19px] w-[34px]"
+            "h-5 w-9"
         );
         const three = screen.getByRole("switch", { name: "Three" });
-        expect(three.className).toContain("h-[17px] w-[30px]");
+        expect(three.className).toContain("h-4 w-7");
+        expect(three.querySelector(".dr-switch-knob").className).toContain(
+            "h-3 w-3"
+        );
+        // Toggle3's label stays 12px with a 6px gap.
+        expect(screen.getByText("Three")).toHaveClass("text-xs");
+        expect(three.parentElement).toHaveClass("gap-1.5");
         // No setEnabled: clicking is harmless.
         three.click();
     });
@@ -152,5 +162,22 @@ describe("label first, and Toggle as an alias of Switch", () => {
         );
         screen.getByRole("switch", { name: "off" }).click();
         expect(setEnabled).not.toHaveBeenCalled();
+    });
+
+    test("a Toggle's color overrides still apply (ThemeTitlePane's Dark toggle)", () => {
+        wrap(
+            <Toggle
+                text="Dark"
+                enabled={false}
+                setEnabled={() => {}}
+                theme={false}
+                backgroundColor="bg-gray-900"
+                hoverBackgroundColor="hover:bg-gray-900"
+            />
+        );
+        const sw = screen.getByRole("switch", { name: "Dark" });
+        // Off, the track is the hover color without its hover: prefix.
+        expect(sw.className).toContain("bg-gray-900");
+        expect(sw.className).not.toContain("hover:bg-gray-900");
     });
 });

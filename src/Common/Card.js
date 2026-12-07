@@ -83,6 +83,10 @@ const Card = forwardRef(
             selected = false,
             disabled = false,
             ariaLabel = null,
+            // DASH-280: a clickable card that shows or hides something
+            // (a run's details): aria-expanded, and the accent edge while
+            // it's open. null (default) leaves it out.
+            expanded = null,
             testId,
             ...props
         },
@@ -135,6 +139,9 @@ const Card = forwardRef(
                 role={!onClick && hasTitle ? "group" : undefined}
                 aria-labelledby={!onClick && hasTitle ? titleId : undefined}
                 {...clickableProps(onClick, { disabled, ariaLabel })}
+                aria-expanded={
+                    onClick && expanded !== null ? !!expanded : undefined
+                }
                 className={`dr-card ${outline && !selected ? outlineFill : selected ? selectedBg : styles.backgroundColor} ${outline && !selected ? outlineBorder : selected ? selectedBorder : styles.borderColor} ${styles.textColor} ${padding} ${rounded} ${shadow} transition-all duration-200 ${hoverStyles} ${clickableStyles} border ${className}`}
             >
                 {hasTitle && (

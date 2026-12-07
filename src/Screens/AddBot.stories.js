@@ -52,18 +52,47 @@ const ADD_LIBRARY = [
     ),
 ];
 
-const DOCS_SOUL = `# Docs
+// Each template fills in the name and SOUL.md (and, for Docs, the skills,
+// tools and commands): [key, label, line, name, SOUL.md].
+const TEMPLATES = [
+    [
+        "docs",
+        "Writes docs",
+        "After review, updates README",
+        "Docs",
+        `# Docs
 
 You keep documentation in step with code changes.
 - Read the change and the docs it affects.
 - Update only what the change makes wrong or missing.
-- Keep the existing tone and structure.`;
+- Keep the existing tone and structure.`,
+    ],
+    [
+        "review",
+        "Reviews PRs",
+        "Comments and approves",
+        "Reviewer",
+        `# Reviewer
 
-const TEMPLATES = [
-    ["docs", "Writes docs", "After review, updates README"],
-    ["review", "Reviews PRs", "Comments and approves"],
-    ["ci", "Watches CI", "Opens fix jobs on red builds"],
+You review a change like a senior developer.
+- Read the diff and the ticket it answers.
+- Comment on what is wrong or risky, most important first.
+- Approve when nothing blocks it.`,
+    ],
+    [
+        "ci",
+        "Watches CI",
+        "Opens fix jobs on red builds",
+        "CI watcher",
+        `# CI watcher
+
+You watch the builds and act when one goes red.
+- Read the failing step's log.
+- Open a fix job with the error and the likely cause.
+- Don't retry a build more than once.`,
+    ],
 ];
+const DOCS_SOUL = TEMPLATES[0][4];
 
 // [key, label, what this is, when you'd change it]
 const PAGES = [
@@ -113,7 +142,6 @@ function NameAndSoul({ name, setName, soul, setSoul, tpl, setTpl }) {
                     placeholder="e.g. Docs"
                     ariaLabel="Name"
                     inputClassName="text-sm"
-                    autoFocus
                 />
             </Field>
             <Field label="SOUL.md">
@@ -122,6 +150,7 @@ function NameAndSoul({ name, setName, soul, setSoul, tpl, setTpl }) {
                     value={soul}
                     onChange={setSoul}
                     rows={4}
+                    autoGrow
                     inputClassName="text-sm"
                     placeholder="Who it is and how it works, in general terms. Leave out repos and tickets: each dashboard's brief and the task supply those."
                 />
@@ -155,7 +184,7 @@ function ModelPage() {
             <Field label="How much it thinks">
                 <div className="flex">
                     <SegmentedControl
-                        size="md"
+                        size="compact"
                         ariaLabel="How much it thinks"
                         value={think}
                         onChange={setThink}
@@ -174,11 +203,10 @@ function AddBot({ initialPage = "job", template = false }) {
     const [name, setName] = useState(template ? "Docs" : "");
     const [soul, setSoul] = useState(template ? DOCS_SOUL : "");
     const setTpl = (key) => {
+        const [, , , tplName, tplSoul] = TEMPLATES.find(([k]) => k === key);
         setTplKey(key);
-        if (key === "docs") {
-            setName("Docs");
-            setSoul(DOCS_SOUL);
-        }
+        setName(tplName);
+        setSoul(tplSoul);
     };
     const docs = tpl === "docs";
     const [, label, what, when] = PAGES.find(([k]) => k === page);
@@ -189,6 +217,7 @@ function AddBot({ initialPage = "job", template = false }) {
             titleBar={
                 <SettingsModal.Title
                     padding="px-5 py-4"
+                    closeIconSize="h-[13px] w-[13px]"
                     avatar={<BotAvatar />}
                     title={name || "New bot"}
                     status="New bot"
@@ -235,6 +264,7 @@ function AddBot({ initialPage = "job", template = false }) {
                     library={ADD_LIBRARY}
                     initial={docs ? { docs: true } : {}}
                     showCost={false}
+                    compactDetails
                 />
             ) : null}
             {page === "tools" ? (

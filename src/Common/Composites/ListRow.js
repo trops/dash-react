@@ -17,7 +17,10 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
  *   When the row has no `onClick`, the title toggles it too.
  * - `chosen`: a ticked row in a pick list, faintly tinted; `selected` is
  *   the row open in a detail pane (an accent fill, no bar; DASH-284).
- * - `size`: "md" (default, 36px) or "lg" (52px) for settings lists.
+ * - `size`: "md" (default, 36px), "lg" (52px) for settings lists, or "sm"
+ *   (32px) for dense sub-rows (a service's tool groups; DASH-280).
+ * - `flush`: no padding at the row's outer edges, so it lines up with the
+ *   box it sits in (a group row inside a tool picker, a trigger in a card).
  * - `meta`: an optional second line, kept for existing callers. New rows put
  *   what it would say in `details`.
  *
@@ -57,6 +60,7 @@ export const ListRow = ({
     // "md": 36px rows (lists of things). "lg": 52px rows, for settings lists
     // like a bot's skills and services (the Bot settings mockup).
     size = "md",
+    flush = false,
     testId,
     className = "",
 }) => {
@@ -85,9 +89,13 @@ export const ListRow = ({
         <div
             className={`dr-list-row group flex flex-row flex-wrap items-center gap-1 rounded-md ${selected ? `dr-list-row-selected ${selectedBg}` : ""} ${chosen && !selected ? "dr-list-row-chosen" : ""} ${open ? "dr-list-row-open" : ""} ${className}`}
             data-testid={testId}
+            data-size={size === "md" ? undefined : size}
+            data-flush={flush ? "true" : undefined}
         >
             {leading ? (
-                <div className="dr-list-row-lead shrink-0 flex items-center pl-2.5">
+                <div
+                    className={`dr-list-row-lead shrink-0 flex items-center ${flush ? "" : "pl-2.5"}`}
+                >
                     {leading}
                 </div>
             ) : null}
@@ -96,7 +104,7 @@ export const ListRow = ({
                 {...(!onClick && toggle ? expandAria : {})}
                 aria-current={selected || ariaCurrent ? "true" : undefined}
                 aria-label={ariaLabel || undefined}
-                className={`dr-list-row-main flex-1 min-w-0 flex flex-row ${twoLines ? "items-start" : "items-center"} gap-2.5 ${leading ? "pl-1" : "pl-3"} pr-3 ${size === "lg" ? "py-4" : "py-2"} text-left`}
+                className={`dr-list-row-main flex-1 min-w-0 flex flex-row ${twoLines ? "items-start" : "items-center"} gap-2.5 ${leading || flush ? "pl-1" : "pl-3"} pr-3 ${size === "lg" ? "py-4" : size === "sm" ? "py-1.5" : "py-2"} text-left`}
             >
                 {icon ? (
                     <span
@@ -144,7 +152,7 @@ export const ListRow = ({
                     onClick={toggle}
                     {...expandAria}
                     aria-label={expandLabel}
-                    className={`dr-list-row-chevron shrink-0 flex h-7 w-7 mr-2 items-center justify-center rounded-md ${muted}`}
+                    className={`dr-list-row-chevron shrink-0 flex h-7 w-7 ${flush ? "" : "mr-2"} items-center justify-center rounded-md ${muted}`}
                 >
                     {/* Inline, so it shows whether or not the app has
                         registered Font Awesome's icon library. */}

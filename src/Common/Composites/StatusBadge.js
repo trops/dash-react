@@ -127,6 +127,36 @@ const STATE_STYLES = {
     },
 };
 
+// DASH-280: the edge of an outline badge, per mode and state color. In light
+// mode its text is a shade darker than the compact text, so it keeps 4.5:1
+// on tinted bands (a list row's open details).
+const OUTLINE_INK_LIGHT = {
+    emerald: "text-emerald-800",
+    amber: "text-amber-800",
+    rose: "text-rose-800",
+    violet: "text-violet-800",
+    sky: "text-sky-800",
+    slate: "text-slate-800",
+};
+const OUTLINE_EDGE = {
+    dark: {
+        emerald: "border-emerald-800",
+        amber: "border-amber-800",
+        rose: "border-rose-800",
+        violet: "border-violet-800",
+        sky: "border-sky-800",
+        slate: "border-slate-600",
+    },
+    light: {
+        emerald: "border-emerald-400",
+        amber: "border-amber-400",
+        rose: "border-rose-400",
+        violet: "border-violet-400",
+        sky: "border-sky-400",
+        slate: "border-slate-400",
+    },
+};
+
 /**
  * @param {boolean} live  announce changes to screen readers (role=status).
  *   Off by default: a list of rows each with a badge would otherwise be a
@@ -143,6 +173,9 @@ const StatusBadge = ({
     // status ("Done", "Merged"), as the mockups' chips. The compact form is
     // the dot, so it keeps it.
     dot = true,
+    // DASH-280: "outline" is a quiet tag: no fill, a 1px edge and text in the
+    // state's color (the Bot settings mockup's amber "changes things").
+    variant = "fill",
     className = "",
     children = null,
     ...props
@@ -187,10 +220,19 @@ const StatusBadge = ({
         );
     }
 
+    const outline = variant === "outline";
+    const hue = (stateStyle.dot.match(/bg-([a-z]+)-/) || [])[1] || "slate";
+    const edges =
+        themeVariant === "light" ? OUTLINE_EDGE.light : OUTLINE_EDGE.dark;
+    const look = outline
+        ? `border bg-transparent ${edges[hue] || ""} ${themeVariant === "light" ? OUTLINE_INK_LIGHT[hue] || stateStyle.compactText : stateStyle.compactText}`
+        : `${stateStyle.bg} ${stateStyle.text}`;
+
     return (
         <span
             data-size={size}
-            className={`dr-badge inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium ${borderRadius} ${stateStyle.bg} ${stateStyle.text} ${className}`}
+            data-variant={outline ? "outline" : undefined}
+            className={`dr-badge inline-flex items-center gap-1.5 ${outline ? "px-1.5 py-0" : "px-2 py-0.5"} text-xs font-medium ${borderRadius} ${look} ${className}`}
             {...liveProps}
         >
             {dot ? (
