@@ -111,6 +111,11 @@ test("body p-5 at full width; footer note left, actions right", () => {
     expect(footer.lastChild).toContainElement(
         screen.getByRole("button", { name: "Save" })
     );
+    // The footer spans the window, under the menu too: it's a child of the
+    // surface, not of the content column beside the menu.
+    const surface = footer.parentElement;
+    expect(surface).toHaveClass("dr-modal-surface");
+    expect(surface.lastChild).toBe(footer);
 });
 
 test("the original API still works: free-form title, no ✕ added", () => {

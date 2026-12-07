@@ -71,7 +71,7 @@ const SettingsModalGroup = ({ label = null, children, className = "" }) => {
         >
             {label && (
                 <div
-                    className={`dr-section-label px-3 pt-3 pb-1 text-xs font-semibold uppercase tracking-wider ${t.faint}`}
+                    className={`dr-section-label px-2.5 pt-3 pb-1 text-xs font-semibold uppercase tracking-wider ${t.faint}`}
                 >
                     {label}
                 </div>
@@ -101,7 +101,7 @@ const SettingsModalItem = ({
     const color = danger
         ? `dr-settings-item-danger ${status.error.icon}`
         : active
-          ? `${t.accentSoft} ${t.text} font-medium`
+          ? `${t.accentSoft} ${t.text}`
           : `${t.muted} dr-hover-text`;
     return (
         <button
@@ -109,7 +109,7 @@ const SettingsModalItem = ({
             onClick={onClick}
             aria-current={active ? "page" : undefined}
             data-active={active ? "true" : undefined}
-            className={`dr-settings-item flex flex-row items-center gap-2 w-full px-3 py-2 rounded-md text-sm text-left transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${color} ${className}`}
+            className={`dr-settings-item flex flex-row items-center gap-2 w-full px-2.5 py-2 rounded-lg text-sm text-left transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 ${color} ${className}`}
         >
             {icon && <span className="flex-shrink-0">{icon}</span>}
             <span className="flex-1 min-w-0 truncate">{children}</span>
@@ -191,7 +191,7 @@ const SettingsModalFooter = ({
         >
             {left && (
                 <div
-                    className={`flex-1 min-w-0 truncate text-sm ${getDashTokens(currentTheme).muted}`}
+                    className={`dr-settings-note flex-1 min-w-0 truncate text-sm ${getDashTokens(currentTheme).muted}`}
                 >
                     {left}
                 </div>
@@ -250,7 +250,9 @@ const SettingsModalTitle = ({
                             </h2>
                         )}
                         {status && (
-                            <div className={`text-sm truncate ${t.muted}`}>
+                            <div
+                                className={`dr-settings-status text-sm truncate ${t.muted}`}
+                            >
                                 {status}
                             </div>
                         )}
@@ -273,6 +275,7 @@ const SettingsModalTitle = ({
                             ariaLabel={closeLabel}
                             onClick={handleClose}
                             size="md"
+                            iconSize="h-4 w-4"
                             className="dr-settings-close"
                         />
                     )}
@@ -301,6 +304,7 @@ const SettingsModal = ({
     // Separate title, sidebar, and other children
     let title = null;
     let sidebar = null;
+    let footer = null;
     const otherChildren = [];
 
     Children.forEach(children, (child) => {
@@ -308,6 +312,9 @@ const SettingsModal = ({
             title = child;
         } else if (child && child.type === SettingsModalSidebar) {
             sidebar = child;
+        } else if (child && child.type === SettingsModalFooter) {
+            // The footer spans the window, under the menu too (DASH-279).
+            footer = child;
         } else {
             otherChildren.push(child);
         }
@@ -324,6 +331,7 @@ const SettingsModal = ({
                     {otherChildren}
                 </div>
             </div>
+            {footer}
         </div>
     );
 

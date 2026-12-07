@@ -1,4 +1,12 @@
 import { useState } from "react";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import {
+    faCopy,
+    faMagnifyingGlass,
+    faPause,
+    faPlay,
+    faXmark,
+} from "@fortawesome/free-solid-svg-icons";
 import { mock, MockWrapper } from "../../Mock";
 import { SettingsModal } from "./SettingsModal";
 import { Card } from "../Card";
@@ -8,6 +16,10 @@ import { SearchInput } from "../Input/SearchInput";
 import { useDashTokens } from "../../Hooks/useDashTokens";
 import { useStatusTokens } from "../../Hooks/useStatusTokens";
 import "../../tailwind.css";
+
+// The package index registers every icon; a story importing files directly
+// registers the ones it uses.
+library.add(faCopy, faMagnifyingGlass, faPause, faPlay, faXmark);
 
 export default {
     title: "Composites/SettingsModal",
@@ -117,16 +129,19 @@ function BotSettings({ inline = true, initialPage = "Skills" }) {
                     <>
                         <ButtonIcon3
                             icon="play"
+                            variant="primary"
                             ariaLabel="Run now"
                             onClick={() => {}}
                         />
                         <ButtonIcon3
                             icon="pause"
+                            variant="outline"
                             ariaLabel="Pause"
                             onClick={() => {}}
                         />
                         <ButtonIcon3
                             icon="copy"
+                            variant="outline"
                             ariaLabel="Duplicate"
                             onClick={() => {}}
                         />
@@ -176,8 +191,8 @@ function BotSettings({ inline = true, initialPage = "Skills" }) {
             </SettingsModal.Body>
             <SettingsModal.Footer note="Changes apply from the next job.">
                 <span className={`text-sm ${t.muted}`}>No unsaved changes</span>
-                <Button2 title="Discard" onClick={() => {}} />
-                <Button title="Save" onClick={() => {}} />
+                <Button2 title="Discard" size="sm" onClick={() => {}} />
+                <Button title="Save" size="sm" onClick={() => {}} />
             </SettingsModal.Footer>
         </SettingsModal>
     );

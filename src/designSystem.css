@@ -59,6 +59,7 @@
     --accent-glow: 0 4px 18px color-mix(in srgb, var(--accent) 35%, transparent);
     --focus-ring: #8f82f9; /* 6:1 on the dark surfaces */
     --accent-text: #8f82f9; /* accent as text (useDashTokens accent role) */
+    --on-accent: #ffffff; /* text and icons on an accent fill */
 
     /* Semantic */
     --green: #52d59a;
@@ -1325,4 +1326,57 @@
 }
 [data-design="aurora"] .dr-settings-attention {
     background: var(--amber) !important;
+}
+
+/* ---- ButtonIcon3 variant="outline" / "primary" (DASH-279) -------------------
+   A window's header actions: 34px bordered squares; the main one (run ▶) is
+   filled with the accent. */
+[data-design="aurora"] .dr-btn-icon.dr-btn-icon-outline,
+[data-design="aurora"] .dr-btn-icon.dr-btn-icon-primary {
+    width: 34px;
+    height: 34px;
+    padding: 0 !important;
+    border-radius: 8px !important;
+    border: 1px solid var(--hairline-strong) !important;
+    box-shadow: none !important;
+}
+[data-design="aurora"] .dr-btn-icon.dr-btn-icon-outline {
+    background: color-mix(in srgb, var(--text) 5%, transparent) !important;
+    color: var(--text) !important;
+}
+[data-design="aurora"] .dr-btn-icon.dr-btn-icon-outline:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--text) 28%, transparent) !important;
+}
+[data-design="aurora"] .dr-btn-icon.dr-btn-icon-primary {
+    background: var(--accent-grad) !important;
+    border-color: transparent !important;
+    color: var(--on-accent) !important;
+}
+[data-design="aurora"] .dr-btn-icon.dr-btn-icon-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+}
+
+/* SettingsModal details (DASH-279, measured against the Bot settings
+   mockup): a 34px menu search at 13px, and a 36px square close. */
+[data-design="aurora"] .dr-settings-sidebar .dr-input {
+    height: 34px;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    font-size: var(--fs-13) !important;
+}
+[data-design="aurora"] .dr-btn-icon.dr-settings-close {
+    width: 36px;
+    height: 36px;
+    padding: 0 !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    color: var(--text-2) !important;
+}
+[data-design="aurora"] .dr-btn-icon.dr-settings-close:hover {
+    color: var(--text) !important;
+}
+[data-design="aurora"] .dr-settings-status,
+[data-design="aurora"] .dr-settings-note {
+    font-size: var(--fs-13) !important;
 }
