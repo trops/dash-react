@@ -1279,3 +1279,50 @@
 [data-design="aurora"] .dr-p.dr-size-xl {
     font-size: var(--fs-20) !important;
 }
+
+/* ---- Card variant="outline" (DASH-279) ---------------------------------------
+   A section on a settings screen: a flat bordered box with a bold heading.
+   No glass, no shadow; the border is the visible hairline. Placed after the
+   modal-surface card rule so it wins inside modals too. */
+[data-design="aurora"] .dr-card[data-variant="outline"],
+[data-design="aurora"] .dr-modal-surface .dr-card[data-variant="outline"] {
+    background: transparent !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--hairline-strong) !important;
+    border-radius: var(--r-md) !important;
+    box-shadow: none !important;
+}
+[data-design="aurora"] .dr-card .dr-card-title {
+    font-size: var(--fs-14) !important;
+    font-weight: var(--fw-semibold) !important;
+    color: var(--text) !important;
+}
+
+/* ---- SettingsModal shell (DASH-279) -----------------------------------------
+   The left menu sits a step below the modal surface; the title bar and footer
+   are the surface itself with hairline edges (no theme fills). */
+[data-design="aurora"] .dr-settings-sidebar {
+    background: var(--raised-2) !important;
+    border-color: var(--hairline) !important;
+}
+[data-design="aurora"] .dr-settings-title,
+[data-design="aurora"] .dr-settings-footer {
+    background: transparent !important;
+    border-color: var(--hairline) !important;
+}
+[data-design="aurora"] .dr-settings-item:not([data-active]):hover {
+    background: color-mix(in srgb, var(--text) 6%, transparent) !important;
+    color: var(--text) !important;
+}
+[data-design="aurora"] .dr-settings-item[data-active] {
+    background: var(--accent-soft) !important;
+    color: var(--text) !important;
+}
+[data-design="aurora"] .dr-settings-item.dr-settings-item-danger,
+[data-design="aurora"] .dr-settings-item.dr-settings-item-danger:hover {
+    color: var(--red) !important;
+}
+[data-design="aurora"] .dr-settings-attention {
+    background: var(--amber) !important;
+}

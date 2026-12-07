@@ -36,6 +36,7 @@ import * as BreadcrumbsS from "@dash/Common/Breadcrumbs.stories";
 import * as ButtonS from "@dash/Common/Button.stories";
 import * as ButtonIconS from "@dash/Common/ButtonIcon.stories";
 import * as CardS from "@dash/Common/Card.stories";
+import * as SettingsModalS from "@dash/Common/Composites/SettingsModal.stories";
 import * as ChoiceMenuS from "@dash/Common/ChoiceMenu.stories";
 import * as ActionMenuS from "@dash/Common/ActionMenu.stories";
 import * as CodeEditorInlineS from "@dash/Common/CodeEditor/CodeEditorInline.stories";
@@ -363,7 +364,14 @@ const REGISTRY = {
         </div>
     ),
     Panel: stories(PanelS, "Primary", "Secondary", "Tertiary"),
-    Card: stories(CardS, "Primary", "Secondary", "Tertiary"),
+    Card: stories(
+        CardS,
+        "Primary",
+        "Secondary",
+        "Tertiary",
+        "StartsWhen",
+        "IfItFails"
+    ),
     SelectableCard: samples.SelectableCard,
     Accordion: stories(AccordionS, "Primary", "Secondary", "Tertiary"),
     ConfirmationModal: stories(CompositesS, "ConfirmationModalStatic"),
@@ -371,7 +379,7 @@ const REGISTRY = {
     Tooltip: stories(NewCompositesS, "Tooltips"),
     Divider: samples.Divider,
     ResizeHandle: stories(ResizeHandleS, "RightPanel"),
-    SettingsModal: stories(CompositesS, "SettingsModalStatic"),
+    SettingsModal: stories(SettingsModalS, "BotSettingsInline"),
     DashPanel: stories(DashPanelS, "Primary"),
     WidgetChrome: stories(WidgetChromeS, "Primary", "WithFooter"),
     Alert: stories(AlertS, "Primary", "Secondary", "Tertiary"),
@@ -404,6 +412,9 @@ const REGISTRY = {
 };
 
 // ---- Mounting -------------------------------------------------------------
+
+// Window-sized components: dark and light stacked, each at full width.
+const WIDE = new Set(["SettingsModal"]);
 
 const TALL = new Set([
     "FlowGraph",
@@ -465,6 +476,7 @@ function mountAll() {
         el.classList.add("gx-pair");
         // Overlay components need room inside their frame.
         if (TALL.has(key)) el.classList.add("gx-tall");
+        if (WIDE.has(key)) el.classList.add("gx-wide");
         createRoot(el).render(
             <>
                 <Preview Render={Render} mode="dark" />

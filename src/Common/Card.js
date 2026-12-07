@@ -2,6 +2,38 @@ import { forwardRef, useContext } from "react";
 import { ThemeContext } from "@dash/Context/ThemeContext";
 import { getStylesForItem, getUUID } from "@dash/Utils";
 import { themeObjects } from "@dash/Utils/themeObjects";
+import { getDashTokens } from "@dash/Hooks/useDashTokens";
+
+/**
+ * The title row of a card that has a `title` (DASH-279): a 14px semibold
+ * heading, stronger than the rows below it, with `actions` on the right.
+ */
+function CardTitleRow({ id, title, actions, currentTheme }) {
+    const t = getDashTokens(currentTheme);
+    return (
+        <div className="dr-card-title-row flex flex-row items-center justify-between gap-3 mb-3">
+            <h3
+                id={id}
+                className={`dr-card-title text-sm font-semibold leading-snug ${t.text}`}
+            >
+                {title}
+            </h3>
+            {actions && (
+                <div className="flex flex-row items-center gap-2 flex-shrink-0">
+                    {actions}
+                </div>
+            )}
+        </div>
+    );
+}
+
+// variant="outline": a flat bordered box (a section on a settings screen):
+// hairline border, no shadow, ~14px padding, a 12px radius.
+const OUTLINE = {
+    padding: "px-4 py-3",
+    rounded: "rounded-xl",
+    shadow: "shadow-none",
+};
 
 /**
  * A card with `onClick` is a button (WCAG 2.1.1 / 4.1.2): it takes focus,
@@ -35,9 +67,14 @@ const Card = forwardRef(
             children,
             size = "md", // xs · sm · md · lg · xl: the title on the type scale (DASH-196)
             onClick = null,
-            padding = "p-6",
-            rounded = "rounded-lg",
-            shadow = "shadow-sm",
+            // "default" (raised) or "outline" (flat, hairline, no shadow)
+            variant = "default",
+            // A heading row at the top; `actions` sit at its right.
+            title = null,
+            actions = null,
+            padding: paddingProp,
+            rounded: roundedProp,
+            shadow: shadowProp,
             className = "",
             hover = false,
             selected = false,
@@ -48,6 +85,11 @@ const Card = forwardRef(
         },
         ref
     ) => {
+        const outline = variant === "outline";
+        const padding = paddingProp ?? (outline ? OUTLINE.padding : "p-6");
+        const rounded =
+            roundedProp ?? (outline ? OUTLINE.rounded : "rounded-lg");
+        const shadow = shadowProp ?? (outline ? OUTLINE.shadow : "shadow-sm");
         const { currentTheme } = useContext(ThemeContext);
         const styles = getStylesForItem(themeObjects.CARD, currentTheme, {
             ...props,
@@ -56,6 +98,11 @@ const Card = forwardRef(
         });
 
         const uuid = getUUID("", "card");
+        const hasTitle = title !== null && title !== undefined && title !== "";
+        const titleId = hasTitle ? `${uuid}-title` : undefined;
+        const outlineBorder = outline
+            ? getDashTokens(currentTheme).hairline
+            : "";
 
         const hoverBg = styles.hoverBackgroundColor || "";
         const hoverBorder = styles.hoverBorderColor || "";
@@ -81,9 +128,20 @@ const Card = forwardRef(
                 id={uuid}
                 data-testid={testId}
                 data-size={size}
+                data-variant={outline ? "outline" : undefined}
+                role={!onClick && hasTitle ? "group" : undefined}
+                aria-labelledby={!onClick && hasTitle ? titleId : undefined}
                 {...clickableProps(onClick, { disabled, ariaLabel })}
-                className={`dr-card ${selected ? selectedBg : styles.backgroundColor} ${selected ? selectedBorder : styles.borderColor} ${styles.textColor} ${padding} ${rounded} ${shadow} transition-all duration-200 ${hoverStyles} ${clickableStyles} border ${className}`}
+                className={`dr-card ${outline && !selected ? "bg-transparent" : selected ? selectedBg : styles.backgroundColor} ${outline && !selected ? outlineBorder : selected ? selectedBorder : styles.borderColor} ${styles.textColor} ${padding} ${rounded} ${shadow} transition-all duration-200 ${hoverStyles} ${clickableStyles} border ${className}`}
             >
+                {hasTitle && (
+                    <CardTitleRow
+                        id={titleId}
+                        title={title}
+                        actions={actions}
+                        currentTheme={currentTheme}
+                    />
+                )}
                 {children}
             </div>
         );

@@ -51,6 +51,9 @@
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 12px;
 }
+.gx-pair.gx-wide {
+    grid-template-columns: 1fr;
+}
 .gx-frame {
     border-radius: 14px;
     border: 1px solid var(--hairline-strong);

@@ -62,6 +62,14 @@ These steps are NON-NEGOTIABLE and must happen in this exact order before writin
 
 ## MANDATORY: Design Guide
 
+**Compose, don't invent.** dash-react is a component library: larger UI is
+composed from the existing smaller components. Before proposing a new
+component, map every part of the screen to an existing one (ListRow, Menu,
+Checkbox, Card, SegmentedControl, SearchInput, StatusBadge, Tag, Panel,
+SettingsModal, …). Change a component only when it lacks a feature the screen
+needs. Add a new component only when a pattern recurs and cannot be composed.
+A screen is never "missing" because no single component draws it.
+
 UI work follows [docs/design-guide.html](docs/design-guide.html): components from
 dash-react only (add a missing one here first, with a story), Aurora color roles
 instead of palette shades in app code, the 4–24px spacing scale, and the review
