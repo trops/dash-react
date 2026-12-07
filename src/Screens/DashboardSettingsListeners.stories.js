@@ -136,7 +136,7 @@ function Listeners({ wired, setWired, ev, setEv }) {
                     {removed && (
                         <AlertBanner
                             variant="error"
-                            size="compact"
+                            quiet
                             showIcon={false}
                             animate={false}
                             className="mx-3.5 my-2.5"
@@ -147,7 +147,7 @@ function Listeners({ wired, setWired, ev, setEv }) {
                                 </span>
                                 <Button2
                                     title="Unwire all"
-                                    size="xs"
+                                    size="sm"
                                     onClick={() =>
                                         setWired(
                                             wired.filter(
@@ -174,7 +174,7 @@ function Listeners({ wired, setWired, ev, setEv }) {
                                 key={name}
                                 testId={`listener-${name}`}
                                 className={row}
-                                selected={on}
+                                chosen={on}
                                 leading={
                                     <Checkbox
                                         checked={on}
@@ -269,8 +269,8 @@ function DashboardSettings({
                     </div>
                 </SettingsModal.Body>
                 <SettingsModal.Footer>
-                    <Button2 title="Discard" size="xs" onClick={() => {}} />
-                    <Button title="Save" size="sm" onClick={() => {}} />
+                    <Button2 title="Discard" size="sm" onClick={() => {}} />
+                    <Button title="Save" onClick={() => {}} />
                 </SettingsModal.Footer>
             </SettingsModal>
         </div>

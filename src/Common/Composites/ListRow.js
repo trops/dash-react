@@ -15,8 +15,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
  *   hover or focus.
  * - `onToggle` + `expanded` + `details`: an expand arrow at the far right.
  *   When the row has no `onClick`, the title toggles it too.
- * - `chosen`: a ticked row in a pick list, tinted; `selected` is the row
- *   open in a detail pane (accent bar).
+ * - `chosen`: a ticked row in a pick list, faintly tinted; `selected` is
+ *   the row open in a detail pane (an accent fill, no bar; DASH-284).
  * - `size`: "md" (default, 36px) or "lg" (52px) for settings lists.
  * - `meta`: an optional second line, kept for existing callers. New rows put
  *   what it would say in `details`.
@@ -42,10 +42,10 @@ export const ListRow = ({
     expanded = false,
     onToggle = null,
     expandLabel = "Show details",
-    // The row open in a detail pane: accent bar and aria-current.
+    // The row open in a detail pane: accent fill and aria-current.
     selected = false,
     // Ticked in a pick list (its leading checkbox is on): a quiet tint only.
-    // Not "selected": no accent bar, no aria-current.
+    // Not "selected": a fainter tint, no aria-current.
     chosen = false,
     mono = false,
     onClick = null,

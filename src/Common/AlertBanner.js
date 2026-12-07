@@ -26,6 +26,11 @@ import { getStatusColors } from "@dash/Utils/statusColors";
  * Sizes:
  * - default: roomy padding, for pages and modals
  * - compact: tight padding and small text, for widgets
+ *
+ * `quiet` (DASH-284): a 1px border all round instead of the thick left bar,
+ * no shadow, 8px corners and 14px text: a warning inside a list or panel
+ * (about 46px tall with a small button in it, as the mockups'). Works with
+ * either size.
  */
 
 const SIZE_STYLES = {
@@ -45,6 +50,14 @@ const SIZE_STYLES = {
         closeIcon: "w-3 h-3",
         closePadding: "p-1",
     },
+};
+
+// The quiet look: one even edge, no shadow, 14px text.
+const QUIET_STYLE = {
+    container: "rounded-lg px-2.5 py-2",
+    gap: "gap-2",
+    icon: "w-4 h-4",
+    text: "text-sm",
 };
 
 // SVG icon paths for each variant (20x20 viewBox)
@@ -67,6 +80,7 @@ const AlertBanner = ({
     showIcon = true,
     className = "",
     animate = true,
+    quiet = false,
     ...props
 }) => {
     const { currentTheme, themeVariant } = useContext(ThemeContext);
@@ -80,7 +94,12 @@ const AlertBanner = ({
     const statusColors = getStatusColors(themeVariant);
     const key = variant in statusColors ? variant : "info";
     const colors = statusColors[key];
-    const sizeStyle = SIZE_STYLES[size] || SIZE_STYLES.default;
+    const sizeStyle = quiet
+        ? { ...(SIZE_STYLES[size] || SIZE_STYLES.default), ...QUIET_STYLE }
+        : SIZE_STYLES[size] || SIZE_STYLES.default;
+    const frame = quiet
+        ? `border ${colors.border}`
+        : `border-l-4 ${colors.accentBorder}`;
 
     // Animation classes
     const animationClass = animate
@@ -91,11 +110,13 @@ const AlertBanner = ({
         <div
             id={uuid}
             className={`
-                ${colors.bg} border-l-4 ${colors.accentBorder}
+                dr-alert-banner ${quiet ? "dr-alert-banner-quiet" : ""}
+                ${colors.bg} ${frame}
                 ${sizeStyle.container}
                 ${animationClass}
                 ${className}
             `}
+            data-status={key}
             role="alert"
             aria-live="polite"
             aria-atomic="true"

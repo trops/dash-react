@@ -102,7 +102,7 @@ export const ChatMessage = ({
                 data-testid={testId}
             >
                 <div
-                    className={`dr-chat-you px-3 py-2 rounded-lg text-sm whitespace-pre-wrap break-words leading-relaxed ${t.you} ${t.text}`}
+                    className={`dr-chat-you px-2.5 py-2 rounded-lg text-sm whitespace-pre-wrap break-words leading-[1.45] ${t.you} ${t.text}`}
                     // Readable however wide the column is.
                     style={{ maxWidth: "min(80%, 40rem)" }}
                 >
@@ -156,7 +156,7 @@ export const ChatMessage = ({
                     </div>
                 ) : null}
                 <div
-                    className={`dr-chat-reply px-3 py-2 rounded-lg border text-sm break-words leading-relaxed ${t.reply} ${t.text} ${t.hairline} ${
+                    className={`dr-chat-reply px-2.5 py-2 rounded-lg border text-sm break-words leading-[1.45] ${t.reply} ${t.text} ${t.hairline} ${
                         streaming ? "dr-chat-streaming" : ""
                     }`}
                     // A bubble on the left, with room on the right — a chat,
@@ -294,7 +294,7 @@ export const ChatComposer = forwardRef(function ChatComposer(
                             send();
                         }
                     }}
-                    className={`dr-input flex-1 min-w-0 px-3 py-2 rounded-lg border text-sm resize-none focus:outline-none disabled:opacity-50 ${t.reply} ${t.text} ${t.hairline}`}
+                    className={`dr-input flex-1 min-w-0 px-2.5 py-[7px] rounded-lg border text-sm leading-5 resize-none focus:outline-none disabled:opacity-50 ${t.reply} ${t.text} ${t.hairline}`}
                 />
                 {busy && onStop ? (
                     <Button

@@ -13,6 +13,9 @@ const WidgetChrome = ({
     onSettings = null,
     onRefresh = null,
     onPopout = null,
+    // DASH-284: false drops the line under the header (the mockups'
+    // widgets have none; the title sits on the card).
+    divider = true,
     className = "",
     ...props
 }) => {
@@ -30,7 +33,9 @@ const WidgetChrome = ({
             id={uuid}
             className={`dr-card border ${styles.backgroundColor} ${styles.borderColor} ${styles.textColor} rounded-lg ${className}`}
         >
-            <div className="flex items-center justify-between px-4 py-2 border-b">
+            <div
+                className={`flex items-center justify-between px-4 py-2 ${divider ? "border-b" : ""}`}
+            >
                 <div className="text-sm font-semibold truncate">{title}</div>
                 <div className="flex items-center space-x-2">
                     {actions}
@@ -49,7 +54,7 @@ const WidgetChrome = ({
                     {onRemove && <ButtonIcon icon="xmark" onClick={onRemove} />}
                 </div>
             </div>
-            <div className="p-4">{children}</div>
+            <div className={divider ? "p-4" : "px-4 pt-1 pb-4"}>{children}</div>
             {footer && <div className="border-t px-4 py-2">{footer}</div>}
         </div>
     );

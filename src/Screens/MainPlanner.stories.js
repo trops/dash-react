@@ -74,11 +74,8 @@ export default {
     globals: { theme: "indigo" },
 };
 
-// The mockup's button density (36px, and 30px for small ones) through the
-// Buttons' `spacing` style override.
-const BTN_MD = "px-3.5 py-1.5";
-const BTN_SM = "px-2.5 py-1";
-const BTN_CHIP = "px-2.5 py-0.5";
+// The mockup's button density comes from the Buttons' own sizes (DASH-284):
+// md 36px, sm 28px (the mockup's 30), xs 24px for suggestion chips.
 
 const W = 1440;
 const H = 900;
@@ -166,7 +163,11 @@ function AppMenu({ inboxCount }) {
                             active={!!d.active}
                             badge={
                                 d.badge ? (
-                                    <StatusBadge state="warning" size="xs">
+                                    <StatusBadge
+                                        dot={false}
+                                        state="warning"
+                                        size="xs"
+                                    >
                                         {d.badge === "inbox"
                                             ? String(inboxCount)
                                             : d.badge}
@@ -218,13 +219,17 @@ function TeamStrip({ paused, onRun, onPause, onStop }) {
                         <Caption>Next run weekdays 09:00</Caption>
                     </div>
                     {paused ? (
-                        <StatusBadge state="neutral">Paused</StatusBadge>
+                        <StatusBadge dot={false} state="neutral">
+                            Paused
+                        </StatusBadge>
                     ) : (
-                        <StatusBadge state="info">1 job running</StatusBadge>
+                        <StatusBadge dot={false} state="info">
+                            1 job running
+                        </StatusBadge>
                     )}
                 </div>
                 <div style={row()}>
-                    <Button spacing={BTN_MD} onClick={onRun}>
+                    <Button onClick={onRun}>
                         <FontAwesomeIcon icon="play" className="h-3 w-3" />
                         Run now
                     </Button>
@@ -233,19 +238,19 @@ function TeamStrip({ paused, onRun, onPause, onStop }) {
                         ariaLabel={paused ? "Resume" : "Pause"}
                         onClick={onPause}
                     />
-                    <Button2 spacing={BTN_MD} onClick={onStop}>
+                    <Button2 onClick={onStop}>
                         <FontAwesomeIcon icon="stop" className="h-3 w-3" />
                         Stop
                     </Button2>
-                    <Button2 spacing={BTN_MD}>
+                    <Button2>
                         <FontAwesomeIcon icon="flask" className="h-3 w-3" />
                         Test
                     </Button2>
-                    <Button2 spacing={BTN_MD}>
+                    <Button2>
                         <StatusBadge compact state="success" />
                         Setup 5/5
                     </Button2>
-                    <Button3 spacing={BTN_MD}>
+                    <Button3>
                         <FontAwesomeIcon icon="plus" className="h-3 w-3" />
                         Add bot
                     </Button3>
@@ -296,6 +301,7 @@ function Widgets({ jobStatus, onOpenJob }) {
             }}
         >
             <WidgetChrome
+                divider={false}
                 title="Open tickets"
                 actions={<WidgetMenu name="Open tickets" />}
             >
@@ -307,11 +313,14 @@ function Widgets({ jobStatus, onOpenJob }) {
                             onClick={tk.job ? onOpenJob : null}
                             control={
                                 tk.job ? (
-                                    <StatusBadge state={jobStatus.state}>
+                                    <StatusBadge
+                                        dot={false}
+                                        state={jobStatus.state}
+                                    >
                                         {jobStatus.ticket}
                                     </StatusBadge>
                                 ) : (
-                                    <StatusBadge state={tk.state}>
+                                    <StatusBadge dot={false} state={tk.state}>
                                         {tk.word}
                                     </StatusBadge>
                                 )
@@ -321,6 +330,7 @@ function Widgets({ jobStatus, onOpenJob }) {
                 </div>
             </WidgetChrome>
             <WidgetChrome
+                divider={false}
                 title="Pull requests"
                 actions={<WidgetMenu name="Pull requests" />}
             >
@@ -330,7 +340,7 @@ function Widgets({ jobStatus, onOpenJob }) {
                             key={pr.title}
                             title={pr.title}
                             control={
-                                <StatusBadge state={pr.state}>
+                                <StatusBadge dot={false} state={pr.state}>
                                     {pr.word}
                                 </StatusBadge>
                             }
@@ -339,6 +349,7 @@ function Widgets({ jobStatus, onOpenJob }) {
                 </div>
             </WidgetChrome>
             <WidgetChrome
+                divider={false}
                 title="Runs this week"
                 actions={<WidgetMenu name="Runs this week" />}
             >
@@ -404,6 +415,7 @@ function JobSheet({ planDone, onApprove, onClose }) {
                         title={
                             <span style={row()}>
                                 <StatusBadge
+                                    dot={false}
                                     state={planDone ? "info" : "warning"}
                                     live
                                 >
@@ -416,7 +428,7 @@ function JobSheet({ planDone, onApprove, onClose }) {
                         }
                         actions={
                             <>
-                                <Button3 spacing={BTN_SM} size="sm">
+                                <Button3 size="sm">
                                     <FontAwesomeIcon
                                         icon="arrow-up-right-from-square"
                                         className="h-3 w-3"
@@ -457,7 +469,10 @@ function JobSheet({ planDone, onApprove, onClose }) {
                                         s.time ? (
                                             <Caption>{s.time}</Caption>
                                         ) : (
-                                            <StatusBadge state={s.state}>
+                                            <StatusBadge
+                                                dot={false}
+                                                state={s.state}
+                                            >
                                                 {s.word}
                                             </StatusBadge>
                                         )
@@ -467,7 +482,7 @@ function JobSheet({ planDone, onApprove, onClose }) {
                         </div>
                         {planDone ? (
                             <Card variant="outline">
-                                <StatusBadge state="success">
+                                <StatusBadge dot={false} state="success">
                                     Plan approved · Coder started
                                 </StatusBadge>
                             </Card>
@@ -477,7 +492,7 @@ function JobSheet({ planDone, onApprove, onClose }) {
                                 padding="px-3 py-2.5"
                                 title="Fix negative numbers in formatCount"
                                 actions={
-                                    <StatusBadge state="warning">
+                                    <StatusBadge dot={false} state="warning">
                                         Needs you
                                     </StatusBadge>
                                 }
@@ -502,18 +517,11 @@ function JobSheet({ planDone, onApprove, onClose }) {
                                     </li>
                                 </ol>
                                 <div style={row({ marginTop: 12 })}>
-                                    <Button
-                                        spacing={BTN_MD}
-                                        onClick={onApprove}
-                                    >
+                                    <Button onClick={onApprove}>
                                         Approve plan
                                     </Button>
-                                    <Button2 spacing={BTN_MD}>
-                                        Change something…
-                                    </Button2>
-                                    <Button3 spacing={BTN_MD} danger>
-                                        Deny
-                                    </Button3>
+                                    <Button2>Change something…</Button2>
+                                    <Button3 danger>Deny</Button3>
                                 </div>
                             </Card>
                         )}
@@ -533,7 +541,7 @@ function JobSheet({ planDone, onApprove, onClose }) {
                                         onChange={() => {}}
                                     />
                                 </div>
-                                <Button2 spacing={BTN_MD}>Send</Button2>
+                                <Button2>Send</Button2>
                             </div>
                         </div>
                     </div>
@@ -543,11 +551,11 @@ function JobSheet({ planDone, onApprove, onClose }) {
                             padding: "12px 20px",
                         })}
                     >
-                        <Button3 spacing={BTN_MD} danger>
+                        <Button3 danger>
                             <FontAwesomeIcon icon="stop" className="h-3 w-3" />
                             Stop job
                         </Button3>
-                        <Button2 spacing={BTN_MD}>Run again from here</Button2>
+                        <Button2>Run again from here</Button2>
                     </div>
                 </div>
             </Panel>
@@ -582,7 +590,9 @@ function LeadChat({ s, set, onOpenJob }) {
                 <Card className="dr-chat-answer" padding="px-3 py-2.5">
                     <div style={col({ gap: 8 })}>
                         <div style={row()}>
-                            <StatusBadge state="warning">Plan</StatusBadge>
+                            <StatusBadge dot={false} state="warning">
+                                Plan
+                            </StatusBadge>
                             <Caption>Job #12</Caption>
                         </div>
                         <Paragraph2
@@ -591,17 +601,12 @@ function LeadChat({ s, set, onOpenJob }) {
                         />
                         <div style={row()}>
                             <Button
-                                spacing={BTN_SM}
                                 size="sm"
                                 onClick={() => set({ planDone: true })}
                             >
                                 Approve
                             </Button>
-                            <Button2
-                                spacing={BTN_SM}
-                                size="sm"
-                                onClick={onOpenJob}
-                            >
+                            <Button2 size="sm" onClick={onOpenJob}>
                                 Open plan
                             </Button2>
                         </div>
@@ -615,7 +620,6 @@ function LeadChat({ s, set, onOpenJob }) {
             </ChatMessage>
             <div style={row()}>
                 <Button2
-                    spacing={BTN_SM}
                     size="sm"
                     onClick={() =>
                         set({
@@ -633,9 +637,7 @@ function LeadChat({ s, set, onOpenJob }) {
                 >
                     Queue after #12
                 </Button2>
-                <Button2 spacing={BTN_SM} size="sm">
-                    Tonight
-                </Button2>
+                <Button2 size="sm">Tonight</Button2>
             </div>
             {s.chat.map((m, i) => (
                 <ChatMessage
@@ -666,6 +668,7 @@ function LeadChat({ s, set, onOpenJob }) {
                                     ["Reviewer", "warning", "you approve PR"],
                                 ].map(([bot, state, gate]) => (
                                     <StatusBadge
+                                        dot={false}
                                         key={bot}
                                         state={state}
                                         size="xs"
@@ -676,21 +679,19 @@ function LeadChat({ s, set, onOpenJob }) {
                             </div>
                             {s.laStarted ? (
                                 <span style={{ alignSelf: "flex-start" }}>
-                                    <StatusBadge state="info">
+                                    <StatusBadge dot={false} state="info">
                                         Started · job #14
                                     </StatusBadge>
                                 </span>
                             ) : (
                                 <div style={row()}>
                                     <Button
-                                        spacing={BTN_SM}
                                         size="sm"
                                         onClick={() => set({ laStarted: true })}
                                     >
                                         Start job
                                     </Button>
                                     <Button2
-                                        spacing={BTN_SM}
                                         size="sm"
                                         onClick={() =>
                                             set({
@@ -701,9 +702,7 @@ function LeadChat({ s, set, onOpenJob }) {
                                     >
                                         Skip Triage
                                     </Button2>
-                                    <Button3 spacing={BTN_SM} size="sm">
-                                        Other workflow
-                                    </Button3>
+                                    <Button3 size="sm">Other workflow</Button3>
                                 </div>
                             )}
                         </div>
@@ -756,28 +755,35 @@ function LeadChat({ s, set, onOpenJob }) {
                     <Card className="dr-chat-answer" padding="px-3 py-2.5">
                         <div style={col({ gap: 8 })}>
                             <div style={row({ gap: 4, flexWrap: "wrap" })}>
-                                <StatusBadge state="success" size="xs">
+                                <StatusBadge
+                                    dot={false}
+                                    state="success"
+                                    size="xs"
+                                >
                                     Docs · every link answers
                                 </StatusBadge>
-                                <StatusBadge state="warning" size="xs">
+                                <StatusBadge
+                                    dot={false}
+                                    state="warning"
+                                    size="xs"
+                                >
                                     You approve the PR
                                 </StatusBadge>
                             </div>
                             <div style={row()}>
                                 <Button
-                                    spacing={BTN_SM}
                                     size="sm"
                                     onClick={() => set({ lcOnce: true })}
                                 >
                                     Run it once
                                 </Button>
-                                <Button2 spacing={BTN_SM} size="sm">
+                                <Button2 size="sm">
                                     Lay it out as a workflow
                                 </Button2>
                             </div>
                             {s.lcOnce ? (
                                 <span style={{ alignSelf: "flex-start" }}>
-                                    <StatusBadge state="info">
+                                    <StatusBadge dot={false} state="info">
                                         Running once · Docs bot
                                     </StatusBadge>
                                 </span>
@@ -794,20 +800,23 @@ function InboxView({ s, set, onOpenJob }) {
     return (
         <div style={col({ gap: 8 })}>
             {s.toolAnswer ? (
-                <StatusBadge state="success">{s.toolAnswer}</StatusBadge>
+                <StatusBadge dot={false} state="success">
+                    {s.toolAnswer}
+                </StatusBadge>
             ) : (
                 <Card
                     className="dr-chat-answer"
                     padding="px-3 py-2.5"
                     title="Coder · Job #12 · Code Factory"
                     actions={
-                        <StatusBadge state="warning">Permission</StatusBadge>
+                        <StatusBadge dot={false} state="warning">
+                            Permission
+                        </StatusBadge>
                     }
                 >
                     <Code>npm test -- format</Code>
                     <div style={row({ marginTop: 8 })}>
                         <Button
-                            spacing={BTN_SM}
                             size="sm"
                             onClick={() =>
                                 set({
@@ -819,7 +828,6 @@ function InboxView({ s, set, onOpenJob }) {
                             Allow once
                         </Button>
                         <Button2
-                            spacing={BTN_SM}
                             size="sm"
                             onClick={() =>
                                 set({
@@ -831,7 +839,6 @@ function InboxView({ s, set, onOpenJob }) {
                             Always for this team
                         </Button2>
                         <Button3
-                            spacing={BTN_SM}
                             size="sm"
                             danger
                             onClick={() =>
@@ -846,7 +853,7 @@ function InboxView({ s, set, onOpenJob }) {
                 </Card>
             )}
             {s.planDone ? (
-                <StatusBadge state="success">
+                <StatusBadge dot={false} state="success">
                     Plan approved · Job #12 continues
                 </StatusBadge>
             ) : (
@@ -854,7 +861,11 @@ function InboxView({ s, set, onOpenJob }) {
                     className="dr-chat-answer"
                     padding="px-3 py-2.5"
                     title="Planner · Job #12 · Code Factory"
-                    actions={<StatusBadge state="warning">Plan</StatusBadge>}
+                    actions={
+                        <StatusBadge dot={false} state="warning">
+                            Plan
+                        </StatusBadge>
+                    }
                 >
                     <Paragraph2
                         padding={false}
@@ -862,13 +873,12 @@ function InboxView({ s, set, onOpenJob }) {
                     />
                     <div style={row({ marginTop: 8 })}>
                         <Button
-                            spacing={BTN_SM}
                             size="sm"
                             onClick={() => set({ planDone: true })}
                         >
                             Approve
                         </Button>
-                        <Button2 spacing={BTN_SM} size="sm" onClick={onOpenJob}>
+                        <Button2 size="sm" onClick={onOpenJob}>
                             Open plan
                         </Button2>
                     </div>
@@ -877,19 +887,19 @@ function InboxView({ s, set, onOpenJob }) {
             <Card
                 variant="outline"
                 title="Probe lead · Probe"
-                actions={<StatusBadge state="warning">Question</StatusBadge>}
+                actions={
+                    <StatusBadge dot={false} state="warning">
+                        Question
+                    </StatusBadge>
+                }
             >
                 <Paragraph2
                     padding={false}
                     text="Which branch should the probe run against?"
                 />
                 <div style={row({ marginTop: 8 })}>
-                    <Button2 spacing={BTN_SM} size="sm">
-                        Answer here
-                    </Button2>
-                    <Button3 spacing={BTN_SM} size="sm">
-                        Go to Probe
-                    </Button3>
+                    <Button2 size="sm">Answer here</Button2>
+                    <Button3 size="sm">Go to Probe</Button3>
                 </div>
             </Card>
         </div>
@@ -903,7 +913,10 @@ function RunningView({ s, onOpenJob }) {
                 title="DASH-251 · formatCount(-1200)"
                 onClick={onOpenJob}
                 control={
-                    <StatusBadge state={s.planDone ? "info" : "warning"}>
+                    <StatusBadge
+                        dot={false}
+                        state={s.planDone ? "info" : "warning"}
+                    >
                         {s.planDone
                             ? "Coder · step 3 of 4"
                             : "Planner · waiting on you"}
@@ -914,7 +927,9 @@ function RunningView({ s, onOpenJob }) {
                 title="Self-test with DASH-234"
                 onClick={onOpenJob}
                 control={
-                    <StatusBadge state="info">Coder · step 3 of 4</StatusBadge>
+                    <StatusBadge dot={false} state="info">
+                        Coder · step 3 of 4
+                    </StatusBadge>
                 }
             />
         </Card>
@@ -926,23 +941,27 @@ function HistoryView() {
         <Card variant="outline" padding="p-2">
             <ListRow
                 title="Job #11 · DASH-251 · formatCount(-1200)"
-                control={<StatusBadge state="success">Done · 30 s</StatusBadge>}
+                control={
+                    <StatusBadge dot={false} state="success">
+                        Done · 30 s
+                    </StatusBadge>
+                }
             />
             <ListRow
                 title="Job #10 · DASH-247 · formatCount(999999)"
                 control={
-                    <StatusBadge state="error">Failed at Coder</StatusBadge>
+                    <StatusBadge dot={false} state="error">
+                        Failed at Coder
+                    </StatusBadge>
                 }
-                trailing={
-                    <Button2 spacing={BTN_SM} size="sm">
-                        Retry
-                    </Button2>
-                }
+                trailing={<Button2 size="sm">Retry</Button2>}
             />
             <ListRow
                 title="Job #9 · DASH-246 · README links"
                 control={
-                    <StatusBadge state="neutral">Stopped by you</StatusBadge>
+                    <StatusBadge dot={false} state="neutral">
+                        Stopped by you
+                    </StatusBadge>
                 }
             />
         </Card>
@@ -958,11 +977,7 @@ function PlannerRail({ s, set, inboxCount, onClose, onPause, onOpenJob }) {
                     title="Planner and activity"
                     actions={
                         <>
-                            <Button2
-                                spacing={BTN_SM}
-                                size="sm"
-                                onClick={onPause}
-                            >
+                            <Button2 size="sm" onClick={onPause}>
                                 <FontAwesomeIcon
                                     icon={s.paused ? "play" : "pause"}
                                     className="h-3 w-3"
@@ -1039,9 +1054,8 @@ function PlannerRail({ s, set, inboxCount, onClose, onPause, onOpenJob }) {
                         <div style={row({ flexWrap: "wrap", gap: 6 })}>
                             {SUGGESTIONS.map((sg) => (
                                 <Button2
-                                    spacing={BTN_CHIP}
+                                    size="xs"
                                     key={sg.key}
-                                    size="sm"
                                     onClick={() =>
                                         set({ tab: "chat", [sg.key]: true })
                                     }
@@ -1073,7 +1087,9 @@ function Launcher({ unread, last, onOpen }) {
                     {unread > 0 ? <Caption>{last}</Caption> : null}
                 </span>
                 {unread > 0 ? (
-                    <StatusBadge state="warning">{String(unread)}</StatusBadge>
+                    <StatusBadge dot={false} state="warning">
+                        {String(unread)}
+                    </StatusBadge>
                 ) : null}
             </Button2>
         </div>
@@ -1154,7 +1170,7 @@ function MainPlannerScreen({ initial = {} }) {
                             ariaLabel="Dashboard settings"
                         />
                     </div>
-                    <Button3 spacing={BTN_MD}>
+                    <Button3>
                         <FontAwesomeIcon icon="pen" className="h-3 w-3" />
                         Edit layout
                     </Button3>
