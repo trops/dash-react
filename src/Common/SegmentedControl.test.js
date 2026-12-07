@@ -118,4 +118,35 @@ describe("SegmentedControl", () => {
             .getAllByRole("radio")
             .forEach((r) => expect(r).toHaveAttribute("type", "button"));
     });
+
+    test("block fills the width and shares it between the options", () => {
+        renderWithTheme(
+            <SegmentedControl
+                ariaLabel="Views"
+                options={["Lead", "Inbox"]}
+                value="Lead"
+                block
+            />
+        );
+        const group = screen.getByRole("radiogroup", { name: "Views" });
+        expect(group).toHaveClass("flex", "w-full");
+        expect(group).not.toHaveClass("inline-flex");
+        screen
+            .getAllByRole("radio")
+            .forEach((r) => expect(r).toHaveClass("flex-1"));
+    });
+
+    test("without block it stays as wide as its options", () => {
+        renderWithTheme(
+            <SegmentedControl
+                ariaLabel="Views"
+                options={["Lead", "Inbox"]}
+                value="Lead"
+            />
+        );
+        expect(screen.getByRole("radiogroup")).toHaveClass("inline-flex");
+        screen
+            .getAllByRole("radio")
+            .forEach((r) => expect(r).not.toHaveClass("flex-1"));
+    });
 });

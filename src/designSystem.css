@@ -657,6 +657,11 @@
 [data-design="aurora"] .dr-list-row-selected {
     background: var(--raised) !important;
 }
+/* A ticked row in a pick list (the mockups' `.urow.on`): a quiet accent
+   tint, never the selected row's accent bar. */
+[data-design="aurora"] .dr-list-row-chosen {
+    background: color-mix(in srgb, var(--accent) 7%, var(--bg)) !important;
+}
 [data-design="aurora"] .dr-list-row-selected {
     box-shadow: inset 2px 0 0 var(--accent) !important;
 }
@@ -689,8 +694,21 @@
 [data-design="aurora"] .dr-list-row-chevron:hover {
     background: var(--raised) !important;
 }
+/* Open details sit edge to edge under the row in an accent-tinted band
+   (the mockups' `.skd`): the accent mixed into the page surface, with an
+   accent hairline above and below. */
 [data-design="aurora"] .dr-list-row-details {
     color: var(--text-2) !important;
+    background: color-mix(in srgb, var(--accent) 10%, var(--bg)) !important;
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--bg)) !important;
+    border-radius: 0 !important;
+}
+/* A row's hover tint stops at the row line once its details are open. */
+[data-design="aurora"]
+    .dr-list-row-open:hover:not(.dr-list-row-selected):not(
+        .dr-list-row-chosen
+    ) {
+    background: transparent !important;
 }
 /* A ticked or partly ticked box is filled with the accent (the mockups'
    `.box.on` / `.box.part`), so its state reads in both modes. */

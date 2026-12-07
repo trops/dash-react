@@ -3,6 +3,7 @@ import { mock, MockWrapper } from "../../Mock";
 import { ListRow } from "./ListRow";
 import { Checkbox } from "../Input/Checkbox";
 import { Switch } from "../Input/Switch";
+import { Toggle3 } from "../Toggle";
 import { Button3 } from "../Button";
 import { ButtonIcon3 } from "../ButtonIcon";
 
@@ -19,7 +20,8 @@ const List = ({ children, label }) => (
         style={{
             display: "flex",
             flexDirection: "column",
-            maxWidth: 560,
+            // The Bot settings mockup's list is 846px wide.
+            maxWidth: 846,
             border: "1px solid var(--hairline)",
             borderRadius: "var(--r-md)",
             overflow: "hidden",
@@ -65,7 +67,7 @@ const SKILLS = [
 export const SkillsList = () => {
     const [on, setOn] = useState({ size: true, triage: true });
     const [always, setAlways] = useState({ size: true });
-    const [open, setOpen] = useState("triage");
+    const [open, setOpen] = useState("size");
     const rows = SKILLS.filter((s) => on[s.key]).concat(
         SKILLS.filter((s) => !on[s.key])
     );
@@ -75,6 +77,8 @@ export const SkillsList = () => {
                 {rows.map((s) => (
                     <ListRow
                         key={s.key}
+                        size="lg"
+                        chosen={!!on[s.key]}
                         testId={`skill-row-${s.key}`}
                         title={s.name}
                         leading={
@@ -86,10 +90,12 @@ export const SkillsList = () => {
                         }
                         control={
                             on[s.key] ? (
-                                <Switch
-                                    label="Always load"
-                                    checked={!!always[s.key]}
-                                    onChange={(v) =>
+                                // The smallest switch (16x28) until Switch
+                                // gets a small, label-first size.
+                                <Toggle3
+                                    text="Always load"
+                                    enabled={!!always[s.key]}
+                                    setEnabled={(v) =>
                                         setAlways({ ...always, [s.key]: v })
                                     }
                                 />
@@ -112,6 +118,9 @@ export const SkillsList = () => {
         </MockWrapper>
     );
 };
+
+// The mockups' indigo theme, so the story compares with them fairly.
+SkillsList.globals = { theme: "indigo" };
 
 // Every slot at once: a group checkbox that's partly on, an icon, the one
 // control, a hover action and the expand arrow.
