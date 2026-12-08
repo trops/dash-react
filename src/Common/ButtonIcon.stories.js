@@ -152,6 +152,28 @@ export const Tooltips = () => (
     </MockWrapper>
 );
 
+// DASH-298: a header's secondary actions as outlined icon buttons; the
+// destructive one (`danger`) in soft red.
+export const HeaderActionsWithDanger = () => (
+    <MockWrapper api={mock.api} theme={mock.themes}>
+        <div className="flex flex-row items-center gap-2 p-6">
+            <ButtonIcon3
+                icon="plug"
+                variant="outline"
+                ariaLabel="Edit connection"
+                onClick={() => {}}
+            />
+            <ButtonIcon3
+                icon="trash"
+                variant="outline"
+                danger
+                ariaLabel="Delete provider"
+                onClick={() => {}}
+            />
+        </div>
+    </MockWrapper>
+);
+
 export const AllVariants = () => (
     <MockWrapper api={mock.api} theme={mock.themes}>
         <div className="space-y-8 p-4">
