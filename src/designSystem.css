@@ -1073,6 +1073,19 @@
 [data-design="aurora"] .dr-role-accent-soft {
     background: var(--accent-soft) !important;
 }
+/* Strong accent text (DASH-294): small links on a tinted fill, such as an
+   outline card's. In light mode --accent-text is checked on the page's
+   surfaces only, and a theme's can fall under 4.5:1 on the card fill
+   (theme-1's blue-600: 4.41:1), so it is mixed a fifth toward the text color
+   (5.8:1 there). Dark mode keeps --accent-text. */
+[data-design="aurora"] .dr-role-accent-strong {
+    color: var(--accent-text) !important;
+}
+[data-design="aurora"][data-mode="light"] .dr-role-accent-strong,
+[data-mode="light"] [data-design="aurora"] .dr-role-accent-strong,
+[data-design="aurora"] [data-mode="light"] .dr-role-accent-strong {
+    color: color-mix(in srgb, var(--accent-text) 80%, var(--text)) !important;
+}
 
 /* A muted control that brightens on hover (TabbedNavbar's inactive tabs). */
 [data-design="aurora"] .dr-role-muted.dr-hover-text:hover {

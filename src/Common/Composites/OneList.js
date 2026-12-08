@@ -5,8 +5,12 @@ import { SectionLabel } from "../Text/SectionLabel";
 import { useDashTokens } from "@dash/Hooks/useDashTokens";
 
 /**
- * "Clear all" in a list's section heading: a ghost Button3 in the accent
- * text color, so it reads as a link.
+ * "Clear all" in a list's section heading: a ghost Button3 that reads as a
+ * link, at 14px (DASH-294). Size lg is Aurora's 14px button text; the
+ * 16px line height and no vertical padding keep it inside the heading row's
+ * height (the 12px label sets it). The color is the strong accent role: the
+ * plain accent text is under 4.5:1 on an outline card's fill in some light
+ * themes (theme-1's blue).
  */
 function ClearAll({ onClick, label = "Clear all", ariaLabel }) {
     const t = useDashTokens();
@@ -14,9 +18,9 @@ function ClearAll({ onClick, label = "Clear all", ariaLabel }) {
         <Button3
             title={label}
             ariaLabel={ariaLabel}
-            size="xs"
+            size="lg"
             padding="px-1.5 py-0"
-            className={t.accent}
+            className={`text-sm leading-4 ${t.accentStrong}`}
             onClick={onClick}
         />
     );

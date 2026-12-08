@@ -2,7 +2,7 @@ import { useContext } from "react";
 import { ThemeContext } from "@dash/Context/ThemeContext";
 
 /**
- * The design guide's seven color roles. Each role is the theme key that
+ * The design guide's color roles. Each role is the theme key that
  * applies outside Aurora plus a `dr-role-*` class that Aurora maps to its
  * CSS variable (designSystem.css), so under Aurora the variable wins.
  *
@@ -17,6 +17,9 @@ export const DASH_ROLES = {
     well: { key: "bg-neutral-very-dark", role: "dr-role-well" },
     hairline: { key: "border-neutral-dark", role: "dr-role-hairline" },
     accent: { key: "text-primary-medium", role: "dr-role-accent" },
+    // Accent text for small links on a tinted fill (OneList's "Clear all",
+    // DASH-294): darker than accent in light mode, so it keeps 4.5:1 there.
+    accentStrong: { key: "text-primary-dark", role: "dr-role-accent-strong" },
     accentSoft: { key: "bg-primary-very-dark", role: "dr-role-accent-soft" },
 };
 
@@ -39,7 +42,7 @@ export function getDashTokens(currentTheme) {
  *   <div className={`border ${t.hairline} ${t.surface}`}>…</div>
  *
  * Returns { text, muted, faint, surface, well, hairline, accent,
- * accentSoft }. Muted text is a role, never opacity. Status colors come
+ * accentStrong, accentSoft }. Muted text is a role, never opacity. Status colors come
  * from useStatusTokens().
  */
 export const useDashTokens = () => {
