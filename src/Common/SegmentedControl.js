@@ -15,6 +15,8 @@ import { ThemeContext } from "@dash/Context/ThemeContext";
  *   onChange  — called with the newly selected value (not called when the
  *               already-selected option is clicked)
  *   size      — "sm" (default) | "md" | "compact" (30px track, 14px text)
+ *               | "xs" (30px track, 12px text, tight padding: four options
+ *               fit a 272px list column, DASH-298)
  *   ariaLabel — accessible name for the group
  *   block     — fill the width, the options sharing it equally (a view
  *               switcher across the top of a side panel, DASH-283)
@@ -35,6 +37,9 @@ const SIZE_CLASSES = {
     // DASH-280: a 30px track with 14px text, the height of the small buttons
     // beside it (the Bot settings mockup's ask level and spending cap).
     compact: "px-2.5 py-0 text-sm leading-5",
+    // DASH-298: the compact track with 12px text and 8px sides, so a narrow
+    // list column's filter (All / Needs you / Running / Paused) fits.
+    xs: "px-2 py-0 text-xs leading-5",
 };
 
 const SegmentedControl = ({

@@ -164,4 +164,22 @@ describe("SegmentedControl", () => {
             expect(r).toHaveClass("py-0");
         });
     });
+
+    // DASH-298: xs — 12px text, 8px sides, the same 20px line as compact.
+    test('size="xs": 12px text, tight padding, compact track height', () => {
+        renderWithTheme(
+            <SegmentedControl
+                size="xs"
+                block
+                options={["All", "Needs you", "Running", "Paused"]}
+                value="All"
+            />
+        );
+        screen.getAllByRole("radio").forEach((r) => {
+            expect(r).toHaveClass("text-xs");
+            expect(r).toHaveClass("px-2");
+            expect(r).toHaveClass("py-0");
+            expect(r).toHaveClass("leading-5");
+        });
+    });
 });

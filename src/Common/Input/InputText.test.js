@@ -126,3 +126,41 @@ describe("a field that fails its check", () => {
         );
     });
 });
+
+// DASH-298: a secret with a built-in Show / Hide.
+describe("InputText revealable", () => {
+    const { fireEvent, screen } = require("@testing-library/react");
+    test("a password gets Show / Hide; onReveal runs the first time it's shown", () => {
+        const onReveal = jest.fn();
+        renderWithTheme(
+            <InputText
+                type="password"
+                ariaLabel="API key"
+                value="k"
+                revealable
+                onReveal={onReveal}
+            />
+        );
+        const input = screen.getByLabelText("API key");
+        expect(input).toHaveAttribute("type", "password");
+        fireEvent.click(screen.getByRole("button", { name: "Show API key" }));
+        expect(onReveal).toHaveBeenCalledTimes(1);
+        expect(screen.getByLabelText("API key")).toHaveAttribute(
+            "type",
+            "text"
+        );
+        fireEvent.click(screen.getByRole("button", { name: "Hide API key" }));
+        expect(screen.getByLabelText("API key")).toHaveAttribute(
+            "type",
+            "password"
+        );
+        expect(onReveal).toHaveBeenCalledTimes(1);
+    });
+
+    test("no eye unless it's a revealable password", () => {
+        renderWithTheme(<InputText type="text" ariaLabel="Name" revealable />);
+        expect(screen.queryByRole("button")).toBeNull();
+        renderWithTheme(<InputText type="password" ariaLabel="Key" />);
+        expect(screen.queryByRole("button")).toBeNull();
+    });
+});

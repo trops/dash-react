@@ -28,3 +28,22 @@ test("no variant: unchanged", () => {
     expect(b).not.toHaveAttribute("data-variant");
     expect(b.className).not.toMatch(/dr-btn-icon-(outline|primary)/);
 });
+
+// DASH-298: a destructive icon action is marked for the soft red.
+test("danger: marked for the destructive style; off by default", () => {
+    wrap(
+        <ButtonIcon3
+            icon="trash"
+            ariaLabel="Delete provider"
+            variant="outline"
+            danger
+        />
+    );
+    expect(
+        screen.getByRole("button", { name: "Delete provider" })
+    ).toHaveAttribute("data-danger", "true");
+    wrap(<ButtonIcon3 icon="plug" ariaLabel="Edit connection" />);
+    expect(
+        screen.getByRole("button", { name: "Edit connection" })
+    ).not.toHaveAttribute("data-danger");
+});

@@ -40,3 +40,12 @@ Tertiary.args = {
     borderColor: "border-tertiary-medium",
     textColor: "text-tertiary-dark",
 };
+
+// DASH-298: a secret with Show / Hide.
+export const RevealableSecret = Template.bind({});
+RevealableSecret.args = {
+    label: "API key",
+    type: "password",
+    value: "sk-example-not-real",
+    revealable: true,
+};

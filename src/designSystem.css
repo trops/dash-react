@@ -1624,6 +1624,13 @@
 [data-design="aurora"] .dr-btn-icon.dr-btn-icon-outline:hover:not(:disabled) {
     border-color: color-mix(in srgb, var(--text) 28%, transparent) !important;
 }
+/* danger (DASH-298): a destructive icon action, its icon in the soft red. */
+[data-design="aurora"] .dr-btn-icon[data-danger="true"] {
+    color: var(--red) !important;
+}
+[data-design="aurora"] .dr-btn-icon[data-danger="true"]:hover:not(:disabled) {
+    background: var(--red-soft) !important;
+}
 [data-design="aurora"] .dr-btn-icon.dr-btn-icon-primary {
     background: var(--accent-grad) !important;
     border-color: transparent !important;
