@@ -198,6 +198,29 @@ describe("OneList", () => {
         ).toHaveLength(1);
     });
 
+    it("draws Clear all at 14px with a 16px line, in the strong accent (DASH-294)", () => {
+        renderWithTheme(
+            <OneList
+                renderRow={row}
+                sections={[
+                    {
+                        label: "Attached",
+                        items: items("a", 1),
+                        onClearAll: () => {},
+                    },
+                ]}
+            />
+        );
+        const b = screen.getByRole("button", { name: "Clear all: Attached" });
+        // lg is Aurora's 14px button text; text-sm is 14px outside it.
+        expect(b).toHaveAttribute("data-size", "lg");
+        expect(b).toHaveClass("text-sm", "leading-4", "py-0");
+        // No taller than the 16px line: the heading row keeps its height.
+        expect(b.className).not.toMatch(/(^|\s)py-[1-9]/);
+        expect(b).toHaveClass("dr-role-accent-strong");
+        expect(b).not.toHaveClass("dr-role-accent");
+    });
+
     it("shows `empty` when no section has rows", () => {
         renderWithTheme(
             <OneList
@@ -363,4 +386,42 @@ describe("ChatAvatar palette colors", () => {
             );
         }
     );
+});
+
+// DASH-294: the strong accent keeps 4.5:1 on an outline card's fill in light
+// mode, with the default Storybook theme's (theme-1) blue accent text.
+describe("strong accent text contrast", () => {
+    const css = require("fs").readFileSync(
+        require("path").join(__dirname, "../../designSystem.css"),
+        "utf8"
+    );
+    const rgb = (hex) =>
+        [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const hex = (c) =>
+        "#" +
+        c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+    // `pct`% of a over b, as color-mix(in srgb) or alpha compositing.
+    const mix = (a, pct, b) =>
+        hex(
+            rgb(a).map((v, i) => v * (pct / 100) + rgb(b)[i] * (1 - pct / 100))
+        );
+    const colors = require("tailwindcss/colors");
+
+    it("mixes accent text a fifth toward the text color in light mode", () => {
+        expect(css).toMatch(
+            /\[data-mode="light"\] \.dr-role-accent-strong[\s\S]*?color-mix\(\s*in srgb,\s*var\(--accent-text\) 80%,\s*var\(--text\)\s*\)/
+        );
+    });
+
+    it("passes 4.5:1 on the outline card fill where plain accent text doesn't", () => {
+        const text = "#1a1d23"; // light --text
+        const accentText = colors.blue[600]; // theme-1's light --accent-text
+        // theme-1's light page: gray-100 at 24% into Aurora's #f6f7fb, under
+        // the outline card's --raised-2 (rgba(16, 18, 24, 0.04)).
+        const page = mix(colors.gray[100], 24, "#f6f7fb");
+        const card = mix("#101218", 4, page);
+        const strong = mix(accentText, 80, text);
+        expect(contrastRatio(accentText, card)).toBeLessThan(4.5);
+        expect(contrastRatio(strong, card)).toBeGreaterThanOrEqual(4.5);
+    });
 });

@@ -454,8 +454,13 @@
                         <code>muted</code>, <code>faint</code>,
                         <code>surface</code>, <code>well</code>,
                         <code>hairline</code>, <code>accent</code>,
-                        <code>accentSoft</code>) so no screen picks keys itself.
-                        dash-core's <code>useConfigTokens</code> reads its keys.
+                        <code>accentStrong</code>, <code>accentSoft</code>) so
+                        no screen picks keys itself.
+                        <code>accentStrong</code> (DASH-294) is accent text for
+                        a small link on a tinted fill, such as "Clear all" in an
+                        outline card: in light mode it is mixed toward the text
+                        color so it keeps 4.5:1 there. dash-core's
+                        <code>useConfigTokens</code> reads its keys.
                     </p>
                 </section>
 
@@ -2167,8 +2172,10 @@
                         <li>
                             <strong>Accent text passes in light mode.</strong>
                             Accent-colored text uses the light-mode accent text
-                            shade, at least 4.5:1 on light surfaces. Body text
-                            is never accent-colored.
+                            shade, at least 4.5:1 on light surfaces. On a tinted
+                            fill (an outline card), use the
+                            <code>accentStrong</code> role. Body text is never
+                            accent-colored.
                         </li>
                         <li>
                             <strong>One widget header.</strong> Every widget

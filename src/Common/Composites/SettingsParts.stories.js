@@ -18,9 +18,6 @@ import { SegmentedControl } from "../SegmentedControl";
  */
 export default {
     title: "Composites/Settings parts",
-    // The mockups' indigo theme, as the Bot settings screens use. (theme-1's
-    // light accent text is 4.41:1 on an outline card's fill, under AA.)
-    globals: { theme: "indigo" },
 };
 
 const Page = ({ children }) => (

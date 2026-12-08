@@ -208,6 +208,8 @@ const SettingsModal = ({
     className = "",
     // Render the surface in place instead of in a dialog (docs, previews).
     inline = false,
+    // A click on the dimmed area outside the window closes it (DASH-294).
+    closeOnOutsideClick = true,
 }) => {
     const { currentTheme } = useContext(ThemeContext);
     const panelStyles = getStylesForItem(themeObjects.PANEL, currentTheme, {
@@ -264,6 +266,7 @@ const SettingsModal = ({
                     setIsOpen={setIsOpen}
                     width={width}
                     height={height}
+                    closeOnOutsideClick={closeOnOutsideClick}
                 >
                     {surface}
                 </Modal>

@@ -17,6 +17,8 @@ const ConfirmationModal = ({
     variant = "default", // "default" | "danger"
     children = null,
     className = "",
+    // A click on the dimmed area outside closes it, like Cancel (DASH-294).
+    closeOnOutsideClick = true,
 }) => {
     const { currentTheme } = useContext(ThemeContext);
     const panelStyles = getStylesForItem(themeObjects.PANEL, currentTheme, {
@@ -59,6 +61,7 @@ const ConfirmationModal = ({
             setIsOpen={setIsOpen}
             width="w-full max-w-md"
             height="h-auto"
+            closeOnOutsideClick={closeOnOutsideClick}
         >
             <div
                 // Raised above the dimmed page (design guide rule 2).
