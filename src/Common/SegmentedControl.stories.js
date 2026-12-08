@@ -42,3 +42,17 @@ Medium.args = {
     value: "Week",
     size: "md",
 };
+
+// DASH-298: four filters in a 272px list column (Settings › Bots).
+export const ExtraSmallInNarrowColumn = (args) => (
+    <div style={{ width: 243 }}>
+        <Template {...args} />
+    </div>
+);
+ExtraSmallInNarrowColumn.args = {
+    options: ["All", "Needs you", "Running", "Paused"],
+    value: "All",
+    size: "xs",
+    block: true,
+    ariaLabel: "Status",
+};
