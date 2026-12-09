@@ -109,7 +109,7 @@ const SidebarItem = ({
             className={`dr-sidebar-item flex items-center w-full ${collapsed ? "justify-center px-2 py-2" : "px-3 py-2"} gap-2 ${styles.borderRadius || "rounded-md"} ${styles.transition || "transition-colors duration-150"} ${styles.cursor || "cursor-pointer"} text-sm ${activeClasses} ${className}`}
         >
             {icon && (
-                <span className={`flex-shrink-0 ${collapsed ? "" : ""}`}>
+                <span className="flex-shrink-0 flex items-center justify-center">
                     {icon}
                 </span>
             )}
