@@ -7,9 +7,25 @@
    chrome inherits it because it renders through these same dash-react
    components.
 
+   THE BASE LOOK COMES FROM THE OWNER'S APPROVED BOARDS (DASH-309): Inter body
+   text and Space Grotesk headings, flat opaque surfaces (page #0d1017, cards
+   #141824 with a 1px #262c3d edge, fields #0d1017 with #2f3648), filled
+   normal buttons, the boards' type sizes, spacing, heights and corners, and
+   no glass, blur or background glow. THEMES COLOUR IT: a theme's accent
+   drives primary buttons, selected states, links and focus, and its primary
+   tints the surfaces toward these base values at the theme's Strength
+   (dash-core auroraTokens.js writes --bg, --raised, --hairline, --accent,
+   --accent-grad … on <html> or a dashboard's wrapper). Where a board uses a
+   literal purple (selected nav #22264a, selected tab #262b45, your message
+   #2c2a7a, running chip #1f2552), the rule derives it from --accent with
+   relative oklch(), so it equals the board on the default accent (#8f8cff)
+   and follows the theme's accent otherwise.
+
    THREE layers:
-     1. Tokens (:root)            — surfaces, accent, semantic, shape, type, mesh.
-     2. [data-mode="light"]       — inverts surfaces/text for light variant.
+     1. Tokens (:root)            — surfaces, accent, semantic, shape, type.
+     2. [data-mode="light"]       — inverts surfaces/text for light variant
+                                    (the boards are dark only; light mode keeps
+                                    its colours and takes the boards' shapes).
      3. [data-design="aurora"] .dr-*  — the component treatment, GATED.
 
    Why gated: components always emit the `.dr-*` class, but the Aurora styling
@@ -26,42 +42,96 @@
    hex fallbacks below only apply in Storybook / before-mount.
    ============================================================================ */
 
+/* ---- 0. FONTS (DASH-309) ----------------------------------------------------
+   Inter (body) and Space Grotesk (headings), variable weights, latin +
+   latin-ext, bundled from ./fonts (fontsource, SIL OFL 1.1) so the app needs
+   no network font. dash-electron's webpack bundles them through
+   dist/designSystem.css; Storybook through src/tailwind.css. */
+@font-face {
+    font-family: "Inter Variable";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url(./fonts/inter-latin-ext-wght-normal.woff2)
+        format("woff2-variations");
+    unicode-range:
+        U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+        U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+        U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: "Inter Variable";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url(./fonts/inter-latin-wght-normal.woff2) format("woff2-variations");
+    unicode-range:
+        U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+        U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+        U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Space Grotesk Variable";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 300 700;
+    src: url(./fonts/space-grotesk-latin-ext-wght-normal.woff2)
+        format("woff2-variations");
+    unicode-range:
+        U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+        U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+        U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: "Space Grotesk Variable";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 300 700;
+    src: url(./fonts/space-grotesk-latin-wght-normal.woff2)
+        format("woff2-variations");
+    unicode-range:
+        U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+        U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+        U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /* ---- 1. TOKENS ------------------------------------------------------------- */
 :root {
-    /* Surfaces */
-    --bg: #0a0b10;
-    /* A chat window: quiet sides (shell), the conversation lifted (stage). */
-    --chat-shell: #0d0e13;
-    --chat-stage: #1a1b22;
-    --raised: rgba(23, 25, 34, 0.55); /* glass cards / panels */
-    --raised-2: rgba(0, 0, 0, 0.25); /* inputs / wells */
-    --solid: #16181d; /* opaque fallback where blur can't be used */
-    --hairline: rgba(255, 255, 255, 0.08);
-    --hairline-strong: rgba(255, 255, 255, 0.14);
+    /* Surfaces — the approved boards' (DASH-309), flat and opaque. A theme
+       tints these toward its primary (dash-core auroraTokens.js BASE). */
+    --bg: #0d1017; /* the page */
+    /* A chat window: quiet sides (shell, the boards' rail), the conversation
+       on a card (stage). */
+    --chat-shell: #0a0c11;
+    --chat-stage: #141824;
+    --raised: #141824; /* cards, panels, widgets, tab bars */
+    --raised-2: #0d1017; /* fields / wells */
+    --solid: #141824; /* opaque surface (same as a card now: no glass) */
+    --hairline: #262c3d; /* a card's edge */
+    --hairline-strong: #2f3648; /* a field's or a button's edge */
 
     /* Text */
-    --text: #f0f1f5;
-    --text-2: #a4a9b8;
-    --text-3: #9095a6; /* ≥4.5:1 on every surface incl. dock panels and inputs (was #868c9d, 4.1–4.4:1 there) */
+    --text: #e6e8ef;
+    --text-2: #c9cedb; /* secondary: sidebar items, ghost buttons */
+    --text-3: #9aa1b2; /* muted: meta, idle tabs */
+    --text-label: #8b93a6; /* section labels (11px caps) */
+    --text-strong: #ffffff; /* selected nav item / tab, hovered control */
 
-    /* Accent — FIXED Aurora violet→cyan signature (the mockup look), so the
-       mesh/glow/buttons/active-pill pop regardless of the theme's primary.
-       (Swap these back to var(--primary-500)/var(--secondary-500) to re-bind
-       the accent to the active theme.) */
-    --accent: #8f82f9;
+    /* Accent — the boards' indigo. A theme replaces these with its own accent
+       (dash-core auroraTokens.js), and every accent use below follows. */
+    --accent: #8f8cff; /* selected dot, focus, accent edges */
     --accent-2: #45c8e0;
     --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
-    /* Primary button fill: deep enough for a white label at 4.5:1+
-       (the old accent→darker gradient started at 3.1:1). */
-    --accent-grad: linear-gradient(135deg, #6a5cf0, #5b4fe0);
+    /* Primary button fill: flat (the boards' #5b58e6), white label 5.4:1. */
+    --accent-grad: linear-gradient(135deg, #5b58e6, #5b58e6);
     /* The same strong accent as one solid colour, where a gradient can't go
        (a ticked checkbox draws its tick as a background image). */
-    --accent-fill: #5b4fe0;
+    --accent-fill: #5b58e6;
     /* Brand moments only (logo mark, onboarding) — never controls or panels. */
     --brand-grad: linear-gradient(140deg, var(--accent), var(--accent-2));
-    --accent-glow: 0 4px 18px color-mix(in srgb, var(--accent) 35%, transparent);
-    --focus-ring: #8f82f9; /* 6:1 on the dark surfaces */
-    --accent-text: #8f82f9; /* accent as text (useDashTokens accent role) */
+    --accent-glow: none; /* the boards have no glow */
+    --focus-ring: #8f8cff;
+    --accent-text: #a9a7ff; /* links and accent text */
     --on-accent: #ffffff; /* text and icons on an accent fill */
 
     /* Semantic */
@@ -71,31 +141,52 @@
     --amber-soft: rgba(230, 178, 90, 0.15);
     --red: #f47076;
     --red-soft: rgba(244, 112, 118, 0.15);
+    --danger-text: #ff9b92; /* a danger button's label (Deny) */
 
-    /* Shape / depth (DASH-284: the mockups' radii). --r-sm buttons, inputs,
-       rows and menu items; --r-md boxes (outline cards, wells, tool rows);
+    /* Status chips (the boards' .chip): fill / text. Running is derived from
+       the accent in the rule (StatusBadge info). */
+    --st-wait-bg: #3a2c12;
+    --st-wait: #f2bd5a;
+    --st-done-bg: #15301f;
+    --st-done: #6fd39f;
+    --st-fail-bg: #3a1d1c;
+    --st-fail: #ff8a80;
+    --st-stop-bg: #262b38;
+    --st-stop: #b5bccb;
+    --st-test-bg: #113234;
+    --st-test: #6fd6cf;
+    /* The needs-you card (the boards' .ask). */
+    --ask-bg: #17150f;
+    --ask-edge: #4a3a17;
+
+    /* Shape / depth (DASH-284, DASH-309: the boards' radii). --r-sm buttons,
+       inputs, rows and menu items; --r-md boxes, the tab bar, bubbles;
        --r-lg panels, cards, the rail and sheets; --r-xl modals. */
     --r-sm: 8px;
     --r-md: 10px;
     --r-lg: 12px;
     --r-xl: 16px;
-    --r-chip: 7px; /* squarer chips: day pickers, numbers */
+    --r-chip: 7px; /* nav items, tabs; squarer chips: day pickers, numbers */
     --r-pill: 999px;
-    --shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
-    --shadow-lg: 0 16px 44px rgba(0, 0, 0, 0.45);
-    --card-shadow: 0 10px 34px rgba(0, 0, 0, 0.32);
-    --blur: blur(20px) saturate(1.3);
+    /* Only floating things cast a shadow (menus, toasts, sheets, modals);
+       cards, panels, buttons and tabs are flat. */
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.5);
+    --card-shadow: none;
+    --blur: none;
 
-    /* Type */
-    --font:
-        "Hanken Grotesk Variable", "Hanken Grotesk", system-ui, -apple-system,
-        sans-serif;
+    /* Type (DASH-309): Inter for text, Space Grotesk (600) for headings. */
+    --font: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
+    --font-heading:
+        "Space Grotesk Variable", "Space Grotesk", "Inter Variable", "Inter",
+        system-ui, sans-serif;
     --mono:
         "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono",
         Menlo, monospace;
 
-    /* Type scale (DASH-196): six sizes, three weights. Titles of panels and
-       cards are --fs-14/600; body and rows --fs-13; labels and meta --fs-12. */
+    /* Type scale (DASH-196, DASH-309): body 14, rows and controls 13, labels
+       12, chips 11. Titles of panels and cards are --fs-14/600. */
+    --fs-11: 11px;
     --fs-12: 12px;
     --fs-13: 13px;
     --fs-14: 14px;
@@ -114,23 +205,9 @@
     --sp-6: 24px;
     --sp-8: 32px;
 
-    /* Atmosphere — tight gradient-mesh from the two accents (subtle, cornered) */
-    --mesh:
-        radial-gradient(
-            520px 380px at 2% -12%,
-            color-mix(in srgb, var(--accent) 18%, transparent),
-            transparent 62%
-        ),
-        radial-gradient(
-            560px 400px at 98% 4%,
-            color-mix(in srgb, var(--accent-2) 13%, transparent),
-            transparent 60%
-        ),
-        radial-gradient(
-            600px 520px at 60% 115%,
-            color-mix(in srgb, var(--accent) 9%, transparent),
-            transparent 60%
-        );
+    /* Atmosphere — none: the boards' page is flat. (A theme may still write
+       its own --mesh; dash-react paints none.) */
+    --mesh: none;
 }
 
 /* ---- 2. LIGHT MODE — inverted surfaces/text (dash-core sets data-mode) ----- */
@@ -158,7 +235,23 @@
     --accent-text: #4c40cc; /* ≥4.5:1 on light surfaces and accent-soft fills */
     --shadow: 0 6px 20px rgba(16, 18, 24, 0.08);
     --shadow-lg: 0 16px 44px rgba(16, 18, 24, 0.16);
-    --card-shadow: 0 8px 26px rgba(16, 18, 24, 0.08);
+    --card-shadow: none;
+    /* DASH-309 roles, in light: */
+    --text-label: #575d69;
+    --text-strong: #1a1d23;
+    --danger-text: #b42323;
+    /* Status chips: the light pairs StatusBadge used before (Tailwind's
+       100 fill / 800 text), 4.5:1 or better. */
+    --st-wait-bg: #fef3c7;
+    --st-wait: #92400e;
+    --st-done-bg: #d1fae5;
+    --st-done: #065f46;
+    --st-fail-bg: #ffe4e6;
+    --st-fail: #9f1239;
+    --st-stop-bg: #e2e8f0;
+    --st-stop: #1e293b;
+    --st-test-bg: #ccfbf1;
+    --st-test: #115e59;
 }
 
 /* ============================================================================
@@ -1360,7 +1453,7 @@
      role      xs   sm   md   lg   xl
      title     12   13   14   16   20    panel / DashPanel / card header
      control   12   12   13   14   16    Button, ButtonIcon, MenuItem
-     label     12   12   12   13   14    Tag, StatusBadge
+     label     11   11   11   13   14    Tag, StatusBadge (the boards' chips)
      body      12   13   14   16   20    Paragraph (2 = sm, 3 = xs by default)
 
    Components set data-size from the prop. A caller's explicit textSize (a
@@ -1444,17 +1537,17 @@
 [data-design="aurora"] .dr-tag[data-size="xs"],
 [data-design="aurora"] .dr-badge[data-size="xs"],
 [data-design="aurora"] .dr-badge[data-size="xs"] span {
-    font-size: var(--fs-12) !important;
+    font-size: var(--fs-11) !important;
 }
 [data-design="aurora"] .dr-tag[data-size="sm"],
 [data-design="aurora"] .dr-badge[data-size="sm"],
 [data-design="aurora"] .dr-badge[data-size="sm"] span {
-    font-size: var(--fs-12) !important;
+    font-size: var(--fs-11) !important;
 }
 [data-design="aurora"] .dr-tag[data-size="md"],
 [data-design="aurora"] .dr-badge[data-size="md"],
 [data-design="aurora"] .dr-badge[data-size="md"] span {
-    font-size: var(--fs-12) !important;
+    font-size: var(--fs-11) !important;
 }
 [data-design="aurora"] .dr-tag[data-size="lg"],
 [data-design="aurora"] .dr-badge[data-size="lg"],
@@ -1661,4 +1754,492 @@
 [data-design="aurora"] .dr-settings-status,
 [data-design="aurora"] .dr-settings-note {
     font-size: var(--fs-13) !important;
+}
+
+/* ============================================================================
+   DASH-309 — the approved boards as the base look
+   -----------------------------------------------------------------------------
+   Later rules at the same reach win over the ones above. Colours come from
+   the tokens only (themes tint those). The boards' literal purples are the
+   accent in relative oklch: the lightness is the board's, the chroma a share
+   of the accent's and the hue the accent's (a few degrees turned), so on the
+   default accent (#8f8cff) each equals the board exactly and under a theme
+   it takes the theme's accent hue:
+     selected nav item  #22264a = oklch(from accent 0.285  c*0.397  h-5.8)
+     selected tab       #262b45 = oklch(from accent 0.297  c*0.289  h-7.6)
+     your message       #2c2a7a = oklch(from accent 0.341  c*0.798  h-4.5)
+     running chip fill  #1f2552 = oklch(from accent 0.286  c*0.493  h-8)
+     running chip text  #b3b1ff = oklch(from accent 0.791  c*0.665  h+2.4)
+     avatar initials    #c9c8ff = oklch(from accent 0.852  c*0.461  h+3.1)
+   The boards' neutral in-between greys are mixes of the surface tokens:
+     control fill       #1a1f2d = 35% hairline into raised
+     row line, edges    #1f2433 = 73% hairline into bg
+     sidebar            #090b10 = 70% bg into black
+     sheet / modal      #11141d = bg and raised half and half
+     nav item hover     #151a26 = 8% hairline into raised
+   Dark-only fills (the boards are dark) have a light override that keeps
+   light mode's own colours.
+   ============================================================================ */
+
+/* ---- Page text: Inter 14px (the boards' body) ------------------------------ */
+[data-design="aurora"] body,
+div[data-design="aurora"] {
+    font-family: var(--font);
+    font-size: var(--fs-14);
+    line-height: 1.45;
+}
+
+/* ---- Headings: Space Grotesk 600 ------------------------------------------- */
+[data-design="aurora"] .dr-heading,
+[data-design="aurora"] .dr-subheading,
+[data-design="aurora"] .dr-panel-title,
+[data-design="aurora"] .dr-card-title,
+[data-design="aurora"] .dr-panel-head-title,
+[data-design="aurora"] .dr-widget-title {
+    font-family: var(--font-heading) !important;
+    font-weight: var(--fw-semibold) !important;
+}
+/* Page title (workspace header): 22px. */
+[data-design="aurora"] .dr-header .dr-subheading {
+    font-size: 22px !important;
+    letter-spacing: -0.01em !important;
+}
+/* A widget's title 14.5px, a rail's (a panel's own header) 16px. */
+[data-design="aurora"] .dr-card .dr-panel-head-title,
+[data-design="aurora"] .dr-panel .dr-card .dr-panel-head-title,
+[data-design="aurora"] .dr-widget-title,
+[data-design="aurora"] .dr-panel .dr-subheading {
+    font-size: 14.5px !important;
+}
+[data-design="aurora"] .dr-panel > .dr-panel-head .dr-panel-head-title {
+    font-size: var(--fs-16) !important;
+}
+
+/* ---- Buttons ----------------------------------------------------------------
+   34px (11 boards; 36px on 3), 12px sides; small 28px, 9px sides, 12px text;
+   8px corners, 13px/500. */
+[data-design="aurora"] .dr-btn {
+    gap: 6px !important;
+}
+[data-design="aurora"] .dr-btn[data-size="md"]:not([data-padding]) {
+    height: 34px;
+    padding: 0 12px !important;
+}
+[data-design="aurora"] .dr-btn[data-size="sm"]:not([data-padding]) {
+    height: 28px;
+    padding: 0 9px !important;
+}
+/* Normal (Button2): a filled box with an edge. */
+[data-design="aurora"] .dr-btn-secondary {
+    background: color-mix(
+        in srgb,
+        var(--hairline) 35%,
+        var(--raised)
+    ) !important;
+    border-color: var(--hairline-strong) !important;
+    color: var(--text) !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+[data-design="aurora"] .dr-btn-secondary:hover:not(:disabled) {
+    border-color: color-mix(
+        in srgb,
+        var(--text) 16%,
+        var(--hairline-strong)
+    ) !important;
+    color: var(--text-strong) !important;
+}
+/* Ghost (Button3): no fill, secondary text; the control fill on hover. */
+[data-design="aurora"] .dr-btn-ghost {
+    color: var(--text-2) !important;
+}
+[data-design="aurora"] .dr-btn-ghost:hover:not(:disabled) {
+    background: color-mix(
+        in srgb,
+        var(--hairline) 35%,
+        var(--raised)
+    ) !important;
+}
+/* Danger (any tier): no fill, the boards' soft red label; the soft red fill
+   on hover. */
+[data-design="aurora"] .dr-btn.dr-btn-danger {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: var(--danger-text) !important;
+}
+[data-design="aurora"] .dr-btn.dr-btn-danger:hover:not(:disabled) {
+    background: var(--red-soft) !important;
+}
+/* Light mode keeps its own normal and ghost colours. */
+[data-design="aurora"][data-mode="light"] .dr-btn-secondary,
+[data-mode="light"] [data-design="aurora"] .dr-btn-secondary,
+[data-design="aurora"] [data-mode="light"] .dr-btn-secondary {
+    background: color-mix(in srgb, var(--accent) 7%, var(--solid)) !important;
+}
+[data-design="aurora"][data-mode="light"] .dr-btn-ghost:hover:not(:disabled),
+[data-mode="light"] [data-design="aurora"] .dr-btn-ghost:hover:not(:disabled),
+[data-design="aurora"] [data-mode="light"] .dr-btn-ghost:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--text) 6%, transparent) !important;
+}
+/* Suggestion chips (a normal or ghost Button, shape="pill"): 12px/400 on the
+   sheet surface, 4px 9px, a pill; the accent edge on hover. */
+[data-design="aurora"] .dr-btn.dr-btn-secondary[data-shape="pill"],
+[data-design="aurora"] .dr-btn.dr-btn-ghost[data-shape="pill"] {
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 4px 9px !important;
+    font-size: var(--fs-12) !important;
+    font-weight: var(--fw-regular) !important;
+    line-height: 1.45 !important;
+    background: color-mix(in srgb, var(--bg) 50%, var(--raised)) !important;
+    border-color: var(--hairline-strong) !important;
+    color: var(--text-2) !important;
+}
+[data-design="aurora"] .dr-btn.dr-btn-secondary[data-shape="pill"]:hover,
+[data-design="aurora"] .dr-btn.dr-btn-ghost[data-shape="pill"]:hover {
+    border-color: var(--accent) !important;
+    color: var(--text-strong) !important;
+}
+
+/* ---- Cards, panels, widgets: #141824, 1px edge, 12px, flat ----------------- */
+[data-design="aurora"] .dr-card,
+[data-design="aurora"] .dr-panel {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none !important;
+}
+[data-design="aurora"] .dr-grid .dr-panel {
+    padding: 14px 16px !important;
+}
+
+/* ---- Sheets and modals: the sheet surface, a strong edge, the deep shadow -- */
+[data-design="aurora"] .dr-modal-surface {
+    background: color-mix(in srgb, var(--bg) 50%, var(--raised)) !important;
+}
+[data-design="aurora"][data-mode="light"] .dr-modal-surface,
+[data-mode="light"] [data-design="aurora"] .dr-modal-surface,
+[data-design="aurora"] [data-mode="light"] .dr-modal-surface {
+    background: var(--solid) !important;
+}
+
+/* ---- Fields: #0d1017 well, #2f3648 edge, 8px, 13px, 36px ------------------- */
+[data-design="aurora"] .dr-input,
+[data-design="aurora"]
+    .dr-panel
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+        [type="color"]
+    ):not([type="file"]),
+[data-design="aurora"] .dr-panel textarea,
+[data-design="aurora"] .dr-panel select {
+    font-size: var(--fs-13) !important;
+}
+[data-design="aurora"] input.dr-input:not([data-variant="heading"]),
+[data-design="aurora"] select.dr-input:not([data-variant="heading"]) {
+    min-height: 36px;
+}
+/* InputText's default height (h-10) is the boards' 36px field. */
+[data-design="aurora"] input.dr-input.h-10 {
+    height: 36px !important;
+}
+/* The sidebar's search: a card-coloured box, muted 13px text. */
+[data-design="aurora"] .dr-sidebar .dr-input {
+    background-color: var(--raised) !important;
+    border-color: var(--hairline) !important;
+}
+[data-design="aurora"] .dr-modal-surface .dr-sidebar .dr-input {
+    background-color: var(--raised-2) !important;
+    border-color: var(--hairline-strong) !important;
+}
+
+/* ---- Section labels: 11px caps in the label grey --------------------------- */
+[data-design="aurora"] .dr-caption,
+[data-design="aurora"] .dr-section-label,
+[data-design="aurora"] .dr-panel .uppercase.tracking-wide {
+    color: var(--text-label) !important;
+}
+
+/* ---- Tab bars (Tabs, SegmentedControl) --------------------------------------
+   The boards' rail tabs: a card-coloured bar, 1px edge, 10px corners, 4px
+   inside; tabs 13px/500 muted, 30px (4 boards; 32px on 1), 7px corners; the
+   open tab filled (the accent's dark tint) with white text. A small
+   SegmentedControl (sm, xs, compact) is the boards' `.seg`: 9px corners, 3px
+   inside, 6px tabs. */
+[data-design="aurora"] .dr-tabs-list,
+[data-design="aurora"] .dr-segmented {
+    background: var(--raised) !important;
+    border: 1px solid var(--hairline) !important;
+    border-radius: var(--r-md) !important;
+    padding: 4px !important;
+    gap: 4px !important;
+}
+[data-design="aurora"] .dr-segmented:not([data-size="md"]) {
+    border-radius: 9px !important;
+    padding: 3px !important;
+    gap: 2px !important;
+}
+[data-design="aurora"] .dr-tabs-trigger,
+[data-design="aurora"] .dr-segment {
+    color: var(--text-3) !important;
+    border-radius: var(--r-chip) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    font-weight: var(--fw-medium) !important;
+}
+[data-design="aurora"] .dr-tabs-trigger,
+[data-design="aurora"] .dr-segmented[data-size="md"] .dr-segment {
+    min-height: 30px;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    font-size: var(--fs-13) !important;
+}
+[data-design="aurora"] .dr-segmented:not([data-size="md"]) .dr-segment {
+    border-radius: 6px !important;
+}
+[data-design="aurora"] .dr-tabs-trigger:hover,
+[data-design="aurora"] .dr-segment:hover:not(:disabled) {
+    color: var(--text-strong) !important;
+}
+[data-design="aurora"] .dr-tabs-trigger-active,
+[data-design="aurora"] .dr-tabs-trigger-active:hover,
+[data-design="aurora"] .dr-segment-active,
+[data-design="aurora"] .dr-segment-active:hover:not(:disabled) {
+    background: oklch(
+        from var(--accent) 0.297 calc(c * 0.289) calc(h - 7.6)
+    ) !important;
+    color: var(--text-strong) !important;
+    box-shadow: none !important;
+}
+/* Light: the open tab is the solid surface with an edge (light mode's own). */
+[data-design="aurora"][data-mode="light"] .dr-tabs-trigger-active,
+[data-mode="light"] [data-design="aurora"] .dr-tabs-trigger-active,
+[data-design="aurora"] [data-mode="light"] .dr-tabs-trigger-active,
+[data-design="aurora"][data-mode="light"] .dr-segment-active,
+[data-mode="light"] [data-design="aurora"] .dr-segment-active,
+[data-design="aurora"] [data-mode="light"] .dr-segment-active {
+    background: var(--solid) !important;
+    box-shadow: 0 0 0 1px var(--hairline-strong) !important;
+}
+
+/* ---- Sidebar (the app menu) ---------------------------------------------------
+   #090b10 with a #1f2433 edge; items 13.5px secondary text, 8px inside, 7px
+   corners; hover a lighter fill; the open item the accent's dark tint with
+   white text. */
+[data-design="aurora"] .dr-sidebar {
+    background: color-mix(in srgb, var(--bg) 70%, black) !important;
+    border-color: color-mix(in srgb, var(--hairline) 73%, var(--bg)) !important;
+}
+[data-design="aurora"] .dr-sidebar-item {
+    padding: 8px !important;
+    font-size: 13.5px !important;
+    gap: 9px !important;
+    border-radius: var(--r-chip) !important;
+}
+[data-design="aurora"] .dr-sidebar-item:not([data-danger]):not([data-active]) {
+    color: var(--text-2) !important;
+}
+[data-design="aurora"] .dr-sidebar-item:not([data-active]):hover {
+    background: color-mix(
+        in srgb,
+        var(--hairline) 8%,
+        var(--raised)
+    ) !important;
+    color: var(--text-strong) !important;
+}
+[data-design="aurora"] .dr-sidebar-item[data-active] {
+    background: oklch(
+        from var(--accent) 0.285 calc(c * 0.397) calc(h - 5.8)
+    ) !important;
+    color: var(--text-strong) !important;
+}
+[data-design="aurora"][data-mode="light"] .dr-sidebar,
+[data-mode="light"] [data-design="aurora"] .dr-sidebar,
+[data-design="aurora"] [data-mode="light"] .dr-sidebar {
+    background: color-mix(in srgb, var(--text) 3%, var(--bg)) !important;
+    border-color: var(--hairline) !important;
+}
+[data-design="aurora"][data-mode="light"]
+    .dr-sidebar-item:not([data-active]):hover,
+[data-mode="light"]
+    [data-design="aurora"]
+    .dr-sidebar-item:not([data-active]):hover,
+[data-design="aurora"]
+    [data-mode="light"]
+    .dr-sidebar-item:not([data-active]):hover {
+    background: color-mix(in srgb, var(--text) 6%, transparent) !important;
+}
+[data-design="aurora"][data-mode="light"] .dr-sidebar-item[data-active],
+[data-mode="light"] [data-design="aurora"] .dr-sidebar-item[data-active],
+[data-design="aurora"] [data-mode="light"] .dr-sidebar-item[data-active] {
+    background: var(--accent-soft) !important;
+}
+/* A settings window's menu keeps its own (quieter) treatment. */
+[data-design="aurora"] .dr-modal-surface .dr-sidebar {
+    background: var(--raised-2) !important;
+    border-color: var(--hairline) !important;
+}
+[data-design="aurora"] .dr-modal-surface .dr-sidebar-item:not([data-active]) {
+    background: transparent !important;
+}
+[data-design="aurora"]
+    .dr-modal-surface
+    .dr-sidebar-item:not([data-active]):hover {
+    background: color-mix(in srgb, var(--text) 6%, transparent) !important;
+}
+
+/* ---- Rows: 13px, lines in the row-line grey -------------------------------- */
+[data-design="aurora"] .dr-list-row-title {
+    font-size: var(--fs-13) !important;
+}
+
+/* ---- Chips (Tag, StatusBadge): 11px/600 pills, 2px 8px --------------------- */
+[data-design="aurora"] .dr-tag,
+[data-design="aurora"] .dr-badge[data-state]:not([data-variant]) {
+    font-weight: var(--fw-semibold) !important;
+    line-height: 1.45 !important;
+    padding: 2px 8px !important;
+    gap: 5px !important;
+}
+[data-design="aurora"] .dr-tag:not([data-rounded]),
+[data-design="aurora"] .dr-badge[data-state]:not([data-variant]) {
+    border-radius: var(--r-pill) !important;
+}
+/* Tag: neutral = the control fill with an edge; outlined; accent = the
+   running chip's accent tint. */
+[data-design="aurora"] .dr-tag.dr-v1 {
+    background: color-mix(
+        in srgb,
+        var(--hairline) 35%,
+        var(--raised)
+    ) !important;
+    border-color: var(--hairline-strong) !important;
+    color: var(--text-2) !important;
+}
+[data-design="aurora"] .dr-tag.dr-v3 {
+    background: oklch(
+        from var(--accent) 0.286 calc(c * 0.493) calc(h - 8)
+    ) !important;
+    border-color: transparent !important;
+    color: oklch(
+        from var(--accent) 0.791 calc(c * 0.665) calc(h + 2.4)
+    ) !important;
+}
+[data-design="aurora"][data-mode="light"] .dr-tag.dr-v1,
+[data-mode="light"] [data-design="aurora"] .dr-tag.dr-v1,
+[data-design="aurora"] [data-mode="light"] .dr-tag.dr-v1 {
+    background: color-mix(in srgb, var(--text) 8%, transparent) !important;
+    border-color: transparent !important;
+}
+[data-design="aurora"][data-mode="light"] .dr-tag.dr-v3,
+[data-mode="light"] [data-design="aurora"] .dr-tag.dr-v3,
+[data-design="aurora"] [data-mode="light"] .dr-tag.dr-v3 {
+    background: var(--accent-soft) !important;
+    border-color: color-mix(in srgb, var(--accent) 30%, transparent) !important;
+    color: var(--text) !important;
+}
+/* Status chips: waiting, running, done, failed, stopped. */
+[data-design="aurora"] .dr-badge[data-state="pending"]:not([data-variant]),
+[data-design="aurora"] .dr-badge[data-state="warning"]:not([data-variant]) {
+    background: var(--st-wait-bg) !important;
+    color: var(--st-wait) !important;
+}
+[data-design="aurora"] .dr-badge[data-state="success"]:not([data-variant]),
+[data-design="aurora"] .dr-badge[data-state="open"]:not([data-variant]) {
+    background: var(--st-done-bg) !important;
+    color: var(--st-done) !important;
+}
+[data-design="aurora"] .dr-badge[data-state="error"]:not([data-variant]) {
+    background: var(--st-fail-bg) !important;
+    color: var(--st-fail) !important;
+}
+[data-design="aurora"] .dr-badge[data-state="neutral"]:not([data-variant]) {
+    background: var(--st-stop-bg) !important;
+    color: var(--st-stop) !important;
+}
+[data-design="aurora"] .dr-badge[data-state="info"]:not([data-variant]) {
+    background: oklch(
+        from var(--accent) 0.286 calc(c * 0.493) calc(h - 8)
+    ) !important;
+    color: oklch(
+        from var(--accent) 0.791 calc(c * 0.665) calc(h + 2.4)
+    ) !important;
+}
+[data-design="aurora"][data-mode="light"]
+    .dr-badge[data-state="info"]:not([data-variant]),
+[data-mode="light"]
+    [data-design="aurora"]
+    .dr-badge[data-state="info"]:not([data-variant]),
+[data-design="aurora"]
+    [data-mode="light"]
+    .dr-badge[data-state="info"]:not([data-variant]) {
+    background: var(--accent-soft) !important;
+    color: var(--accent-text) !important;
+}
+
+/* ---- Conversation -------------------------------------------------------------
+   Bubbles 13px, 10px corners, 8px 10px: the lead's on the control fill, yours
+   the accent's deep tint; the needs-you card amber-dark with an amber edge. */
+[data-design="aurora"] .dr-chat-you,
+[data-design="aurora"] .dr-chat-reply {
+    font-size: var(--fs-13) !important;
+    border-radius: var(--r-md) !important;
+}
+[data-design="aurora"] .dr-chat-you {
+    background: oklch(
+        from var(--accent) 0.341 calc(c * 0.798) calc(h - 4.5)
+    ) !important;
+    color: var(--text) !important;
+}
+[data-design="aurora"] .dr-chat-reply {
+    background: color-mix(
+        in srgb,
+        var(--hairline) 35%,
+        var(--raised)
+    ) !important;
+}
+[data-design="aurora"][data-mode="light"] .dr-chat-you,
+[data-mode="light"] [data-design="aurora"] .dr-chat-you,
+[data-design="aurora"] [data-mode="light"] .dr-chat-you {
+    background: var(--accent-grad) !important;
+    color: var(--on-accent) !important;
+}
+[data-design="aurora"][data-mode="light"] .dr-chat-reply,
+[data-mode="light"] [data-design="aurora"] .dr-chat-reply,
+[data-design="aurora"] [data-mode="light"] .dr-chat-reply {
+    background: color-mix(in srgb, var(--text) 8%, transparent) !important;
+}
+[data-design="aurora"] .dr-chat-answer {
+    background: var(--ask-bg) !important;
+    border-color: var(--ask-edge) !important;
+    box-shadow: none !important;
+}
+[data-design="aurora"][data-mode="light"] .dr-chat-answer,
+[data-mode="light"] [data-design="aurora"] .dr-chat-answer,
+[data-design="aurora"] [data-mode="light"] .dr-chat-answer {
+    background: var(--chat-stage) !important;
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent) !important;
+}
+/* A team member's initials (the boards' avatars). */
+[data-design="aurora"] .dr-chat-avatar.dr-chat-avatar-soft {
+    background: oklch(
+        from var(--accent) 0.297 calc(c * 0.289) calc(h - 7.6)
+    ) !important;
+    color: oklch(
+        from var(--accent) 0.852 calc(c * 0.461) calc(h + 3.1)
+    ) !important;
+}
+[data-design="aurora"][data-mode="light"] .dr-chat-avatar.dr-chat-avatar-soft,
+[data-mode="light"] [data-design="aurora"] .dr-chat-avatar.dr-chat-avatar-soft,
+[data-design="aurora"] [data-mode="light"] .dr-chat-avatar.dr-chat-avatar-soft {
+    background: var(--accent-soft) !important;
+    color: var(--accent-text) !important;
+}
+[data-design="aurora"] .dr-chat-composer {
+    border-color: color-mix(in srgb, var(--hairline) 73%, var(--bg)) !important;
+}
+
+/* ---- Quiet controls: hover fills from the tokens, not a white glow ---------- */
+[data-design="aurora"] .dr-header .dr-btn-icon:hover,
+[data-design="aurora"] .dr-pill:hover {
+    background: color-mix(in srgb, var(--text) 6%, transparent) !important;
 }

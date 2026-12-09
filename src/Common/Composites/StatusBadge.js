@@ -231,6 +231,7 @@ const StatusBadge = ({
     return (
         <span
             data-size={size}
+            data-state={state}
             data-variant={outline ? "outline" : undefined}
             className={`dr-badge inline-flex items-center gap-1.5 ${outline ? "px-1.5 py-0" : "px-2 py-0.5"} text-xs font-medium ${borderRadius} ${look} ${className}`}
             {...liveProps}

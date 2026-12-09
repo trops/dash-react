@@ -2,6 +2,8 @@
 // the theme frames get the same Aurora tokens the app writes on <html>.
 // dash-react can't import dash-core (dash-core depends on dash-react).
 // Keep in sync when dash-core's copy changes.
+// DASH-309: BASE.dark below already holds the approved boards' values (the
+// new designSystem.css base); dash-core's BASE needs the same change.
 
 /**
  * auroraTokens — the Aurora design tokens for a theme, at its strength.
@@ -39,13 +41,13 @@ const MIX = {
 // Aurora's own base values (dash-react designSystem.css), mixed toward.
 const BASE = {
   dark: {
-    bg: "#0a0b10",
-    chatShell: "#0d0e13",
-    chatStage: "#1a1b22",
-    raised: "rgba(23, 25, 34, 0.55)",
-    solid: "#16181d",
-    hairline: "rgba(255, 255, 255, 0.08)",
-    hairlineStrong: "rgba(255, 255, 255, 0.14)",
+    bg: "#0d1017",
+    chatShell: "#0a0c11",
+    chatStage: "#141824",
+    raised: "#141824",
+    solid: "#141824",
+    hairline: "#262c3d",
+    hairlineStrong: "#2f3648",
   },
   light: {
     bg: "#f6f7fb",

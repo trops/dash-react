@@ -9,7 +9,7 @@ const css = fs.readFileSync(path.join(__dirname, "designSystem.css"), "utf8");
 
 describe("designSystem.css scales", () => {
     test("defines the six type sizes and the spacing scale", () => {
-        [12, 13, 14, 16, 20, 24].forEach((n) =>
+        [11, 12, 13, 14, 16, 20, 24].forEach((n) =>
             expect(css).toMatch(new RegExp(`--fs-${n}: ${n}px;`))
         );
         [1, 2, 3, 4, 6, 8].forEach((n) =>
@@ -46,7 +46,7 @@ describe("variant rules (DASH-196)", () => {
         ["dr-panel-header", "xl", 20],
         ["dr-btn", "md", 13],
         ["dr-menu-item", "lg", 14],
-        ["dr-tag", "md", 12],
+        ["dr-tag", "md", 11], // DASH-309: the boards' 11px chips
         ["dr-badge", "lg", 13],
     ])("%s size=%s is %ipx", (cls, size, px) => {
         const re = new RegExp(

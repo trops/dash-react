@@ -65,6 +65,7 @@ const SegmentedControl = ({
         <div
             role="radiogroup"
             aria-label={ariaLabel}
+            data-size={size}
             className={`dr-segmented ${block ? "flex w-full" : "inline-flex"} items-center gap-0.5 p-0.5 rounded-md border ${trackBg} ${trackBorder} ${className}`}
         >
             {options.map(normalize).map((opt) => {
