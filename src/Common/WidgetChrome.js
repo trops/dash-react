@@ -36,7 +36,9 @@ const WidgetChrome = ({
             <div
                 className={`flex items-center justify-between px-4 py-2 ${divider ? "border-b" : ""}`}
             >
-                <div className="text-sm font-semibold truncate">{title}</div>
+                <div className="dr-widget-title text-sm font-semibold truncate">
+                    {title}
+                </div>
                 <div className="flex items-center space-x-2">
                     {actions}
                     {onPopout && (
