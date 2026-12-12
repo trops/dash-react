@@ -1,0 +1,438 @@
+import React, { useState } from "react";
+import { SettingsModal } from "../../Common/Composites/SettingsModal";
+import { Sidebar } from "../../Common/Composites/Sidebar";
+import { ListRow } from "../../Common/Composites/ListRow";
+import { ChatAvatar } from "../../Common/Composites/Chat";
+import { StatusBadge } from "../../Common/Composites/StatusBadge";
+import { AlertBanner } from "../../Common/AlertBanner";
+import { Card } from "../../Common/Card";
+import { Button2 } from "../../Common/Button";
+import { SearchInput } from "../../Common/Input/SearchInput";
+import { SelectInput } from "../../Common/Input/SelectInput";
+import { SubHeading, SubHeading3 } from "../../Common/Text/Heading";
+import { Caption } from "../../Common/Text/Caption";
+import { useDashTokens } from "../../Hooks/useDashTokens";
+import { Overlay, ALL_BOTS, sharedFolderNote } from "./Bots";
+import { Changed, Icon, col, openBlocked, row } from "./Frame";
+import { useProvidersPage } from "./AppProviders";
+import { useAiModelsPage } from "./AppAiModels";
+import { useSkillsPage } from "./AppSkills";
+import { useWidgetsPage } from "./AppWidgets";
+
+/**
+ * App Settings: only what isn't about one dashboard. Drawn pages: Providers
+ * & tools (AppProviders.js), AI models (AppAiModels.js), Skills
+ * (AppSkills.js), Widgets (AppWidgets.js) and Bots & teams (here). Bots & teams lists
+ * every bot once (John, 2026-12-11: a bot on a team is a member, like a
+ * person in several group chats, never a copy). Each row says which teams
+ * it's on; picking a team narrows the list to that team's bots. A bot's
+ * summary has Edit bot (its one window) and the teams it's on, each with
+ * what that team adds. The Dash team's bots are application bots, part of
+ * Dash itself: listed in their own section, never editable (John,
+ * 2026-12-11). There's no "+ New team": a team comes with its dashboard.
+ * Call 4: "Pause all bots" lives here (A) or goes (B). Every dashboard has
+ * its lead (John, 2026-12-11: mandatory), so there's no "Create team leads
+ * automatically" switch and no Team leads page.
+ */
+
+/**
+ * The menu in today's groups (the Library board, DASH-317). DRAWN_PAGES
+ * open; the others are only listed. Providers & tools' count is the
+ * providers that need setup.
+ */
+const GROUPS = [
+    [
+        // 43: was "What bots can use": widgets use providers too, and John wants a short word.
+        "Capabilities",
+        [
+            ["providers", "Providers & tools"],
+            ["ai", "AI models"],
+            ["skills", "Skills"],
+        ],
+    ],
+    [
+        "What you build",
+        [
+            ["bots", "Bots & teams"],
+            ["spending", "Spending", "sub"],
+            ["activity", "Activity log", "sub"],
+            ["widgets", "Widgets"],
+            ["themes", "Themes"],
+        ],
+    ],
+    [
+        "How Dash behaves",
+        [
+            ["permissions", "Permissions & approvals"],
+            ["notifications", "Notifications"],
+            ["account", "Account & app"],
+        ],
+    ],
+    [
+        "More",
+        [
+            ["dashboards", "Dashboards"],
+            ["jobs", "Jobs"],
+            ["issues", "Issues"],
+            ["profiles", "Profiles"],
+        ],
+    ],
+];
+const DRAWN_PAGES = ["providers", "ai", "skills", "bots", "widgets"];
+
+const TEAM_FILTER = [
+    { value: "all", label: "All teams" },
+    { value: "Code Factory", label: "Code Factory" },
+    { value: "Probe", label: "Probe" },
+    { value: "Algolia merchandising", label: "Algolia merchandising" },
+    {
+        value: "Code Factory (Dash widgets)",
+        label: "Code Factory (Dash widgets)",
+    },
+    { value: "none", label: "Not on a dashboard" },
+    { value: "dash", label: "Built into Dash" },
+];
+
+const keyOf = (b) => b.key || b.name;
+const teamsText = (b) =>
+    b.builtIn
+        ? "Built into Dash"
+        : b.teams.length
+          ? b.teams.map((t) => t.team).join(", ")
+          : "Not on a dashboard";
+
+function BotSummary({ bot, go }) {
+    const t = useDashTokens();
+    const rows = [
+        ["SOUL.md", bot.line],
+        ["Skills", bot.skills],
+        ["Tools", bot.tools],
+        ["Model", bot.model],
+        ["Spending cap", bot.cap],
+    ];
+    const warn = sharedFolderNote(bot);
+    return (
+        <div style={col({ gap: 16 })}>
+            <Card variant="outline" padding="px-4 py-3">
+                <div style={col({ gap: 12 })}>
+                    <div style={row({ justifyContent: "space-between" })}>
+                        <span style={row({ gap: 12 })}>
+                            <ChatAvatar size="md" color={bot.color}>
+                                {bot.initials}
+                            </ChatAvatar>
+                            <SubHeading3 padding={false} title={bot.name} />
+                        </span>
+                        <span style={row({ gap: 12 })}>
+                            {bot.builtIn ? (
+                                <Changed n="26">
+                                    <StatusBadge dot={false} state="neutral">
+                                        Built into Dash · view only
+                                    </StatusBadge>
+                                </Changed>
+                            ) : null}
+                            <Button2
+                                disabled={!!bot.builtIn}
+                                tooltip={
+                                    bot.builtIn
+                                        ? "Built into Dash; it can't be edited"
+                                        : undefined
+                                }
+                                onClick={() => go({ bot: keyOf(bot) })}
+                            >
+                                <Icon icon="pen" />
+                                Edit bot
+                            </Button2>
+                        </span>
+                    </div>
+                    <div
+                        className="grid gap-x-3 gap-y-2 text-sm"
+                        style={{ gridTemplateColumns: "96px minmax(0,1fr)" }}
+                    >
+                        {rows.map(([k, v]) => (
+                            <React.Fragment key={k}>
+                                <span className={`text-xs ${t.muted}`}>
+                                    {k}
+                                </span>
+                                <span className={t.text}>{v}</span>
+                            </React.Fragment>
+                        ))}
+                    </div>
+                </div>
+            </Card>
+            <Changed n="24" block>
+                <Card
+                    variant="outline"
+                    title="On these teams"
+                    padding="px-4 py-3"
+                >
+                    {bot.teams.length ? (
+                        bot.teams.map((tm) => (
+                            <ListRow
+                                key={tm.team}
+                                title={`${tm.team} · ${tm.place}`}
+                                meta={tm.adds}
+                                control={
+                                    <Button2
+                                        size="sm"
+                                        title="Open"
+                                        ariaLabel={`Open ${bot.name} on ${tm.team}`}
+                                        disabled={!!openBlocked(tm.team)}
+                                        tooltip={
+                                            openBlocked(tm.team) || undefined
+                                        }
+                                        onClick={() =>
+                                            go({
+                                                overlay: null,
+                                                bot: null,
+                                                dash: tm.team,
+                                                screen: "workflow",
+                                            })
+                                        }
+                                    />
+                                }
+                            />
+                        ))
+                    ) : (
+                        <Caption block>Not on a dashboard yet.</Caption>
+                    )}
+                </Card>
+            </Changed>
+            {warn ? (
+                <Changed n="W2" block>
+                    <AlertBanner
+                        variant="warning"
+                        size="compact"
+                        quiet
+                        animate={false}
+                        message={warn}
+                    />
+                </Changed>
+            ) : null}
+        </div>
+    );
+}
+
+export function AppSettingsScreen({ s, go, call4 = "A" }) {
+    const [page, setPage] = useState((s && s.appPage) || "bots");
+    const prov = useProvidersPage({ s, go });
+    const ai = useAiModelsPage({ s, go });
+    const skills = useSkillsPage({ s, go });
+    // Widgets' Needs providers: Open goes to that provider, Set up to the
+    // service's setup (today's Providers page links).
+    const widgets = useWidgetsPage({
+        s,
+        go,
+        onOpenProvider: (name) => {
+            setPage("providers");
+            prov.open(name);
+        },
+        onSetUpProvider: (service) => {
+            setPage("providers");
+            prov.setUp(service);
+        },
+    });
+    const drawn = { providers: prov, ai, skills, widgets };
+    // Leaving a page with unsaved changes asks first.
+    const guard = (fn) => (drawn[page] ? drawn[page].guard(fn) : fn());
+    const [team, setTeam] = useState("all");
+    const [sel, setSel] = useState((s && s.botsSel) || "Coder");
+    const shown = ALL_BOTS.filter((b) =>
+        team === "all"
+            ? true
+            : team === "dash"
+              ? b.builtIn
+              : team === "none"
+                ? b.teams.length === 0
+                : b.teams.some((t) => t.team === team)
+    );
+    const yours = shown.filter((b) => !b.builtIn);
+    const app = shown.filter((b) => b.builtIn);
+    const bot = ALL_BOTS.find((b) => keyOf(b) === sel) || ALL_BOTS[0];
+    const rowFor = (b) => (
+        <ListRow
+            key={keyOf(b)}
+            leading={
+                <ChatAvatar size="md" color={b.color}>
+                    {b.initials}
+                </ChatAvatar>
+            }
+            title={b.name}
+            control={
+                <Caption>
+                    {b.lead && !b.builtIn ? "Lead" : teamsText(b)}
+                </Caption>
+            }
+            chosen={sel === keyOf(b)}
+            onClick={() => setSel(keyOf(b))}
+        />
+    );
+    return (
+        <Overlay>
+            <div
+                style={{
+                    width: "min(1240px, calc(100% - 32px))",
+                    height: 844,
+                    margin: "0 auto",
+                }}
+            >
+                <SettingsModal inline>
+                    <SettingsModal.Title
+                        title="Settings"
+                        onClose={() => go({ overlay: null })}
+                    />
+                    <Sidebar width="w-60">
+                        <Sidebar.Header className="pb-0">
+                            <SearchInput
+                                placeholder="Search settings"
+                                ariaLabel="Search settings"
+                            />
+                        </Sidebar.Header>
+                        <Sidebar.Content className="px-3">
+                            {GROUPS.map(([label, items]) => (
+                                <Sidebar.Group
+                                    key={label}
+                                    label={
+                                        label === "Capabilities" ? (
+                                            <Changed n="43">{label}</Changed>
+                                        ) : (
+                                            label
+                                        )
+                                    }
+                                >
+                                    {items.map(([key, name, kind]) => (
+                                        <Sidebar.Item
+                                            key={key}
+                                            active={key === page}
+                                            className={
+                                                kind === "sub" ? "pl-6" : ""
+                                            }
+                                            onClick={
+                                                DRAWN_PAGES.includes(key)
+                                                    ? () =>
+                                                          guard(() => {
+                                                              setPage(key);
+                                                              if (drawn[key])
+                                                                  drawn[
+                                                                      key
+                                                                  ].reset();
+                                                          })
+                                                    : null
+                                            }
+                                            badge={
+                                                key === "providers" &&
+                                                prov.needs ? (
+                                                    <StatusBadge
+                                                        dot={false}
+                                                        size="xs"
+                                                        state="warning"
+                                                    >
+                                                        {String(prov.needs)}
+                                                    </StatusBadge>
+                                                ) : null
+                                            }
+                                        >
+                                            {name}
+                                        </Sidebar.Item>
+                                    ))}
+                                </Sidebar.Group>
+                            ))}
+                        </Sidebar.Content>
+                    </Sidebar>
+                    <SettingsModal.Body padding="px-6 py-5">
+                        {drawn[page] ? (
+                            drawn[page].body
+                        ) : (
+                            <div style={col({ gap: 16 })}>
+                                <div
+                                    style={row({
+                                        justifyContent: "space-between",
+                                    })}
+                                >
+                                    <SubHeading
+                                        as="h2"
+                                        title="Bots & teams"
+                                        padding={false}
+                                    />
+                                    <div style={row({ gap: 12 })}>
+                                        {call4 === "A" ? (
+                                            <Changed n="4A">
+                                                <Button2>
+                                                    <Icon icon="pause" />
+                                                    Pause all bots
+                                                </Button2>
+                                            </Changed>
+                                        ) : null}
+                                        <Button2>
+                                            <Icon icon="plus" />
+                                            New bot
+                                        </Button2>
+                                    </div>
+                                </div>
+                                <div
+                                    style={{
+                                        display: "grid",
+                                        gridTemplateColumns:
+                                            "296px minmax(0,1fr)",
+                                        gap: 24,
+                                    }}
+                                >
+                                    <Changed n="17" block>
+                                        <div style={col({ gap: 8 })}>
+                                            <SearchInput
+                                                placeholder="Search bots"
+                                                ariaLabel="Search bots"
+                                            />
+                                            <SelectInput
+                                                size="sm"
+                                                ariaLabel="Team"
+                                                value={team}
+                                                onChange={setTeam}
+                                                options={TEAM_FILTER}
+                                            />
+                                            <Card
+                                                variant="outline"
+                                                padding="p-2"
+                                            >
+                                                {yours.length ? (
+                                                    yours.map(rowFor)
+                                                ) : (
+                                                    <Caption block>
+                                                        No bots of yours here.
+                                                    </Caption>
+                                                )}
+                                            </Card>
+                                            <Changed n="26" block>
+                                                <Card
+                                                    variant="outline"
+                                                    padding="p-2"
+                                                    title="Built into Dash"
+                                                >
+                                                    {app.length ? (
+                                                        app.map(rowFor)
+                                                    ) : (
+                                                        <Caption block>
+                                                            None with this
+                                                            filter.
+                                                        </Caption>
+                                                    )}
+                                                </Card>
+                                            </Changed>
+                                        </div>
+                                    </Changed>
+                                    <div style={col({ gap: 16 })}>
+                                        <BotSummary bot={bot} go={go} />
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </SettingsModal.Body>
+                    {drawn[page] ? drawn[page].footer : null}
+                </SettingsModal>
+            </div>
+            {prov.modals}
+            {ai.modals}
+            {skills.modals}
+            {widgets.modals}
+        </Overlay>
+    );
+}
