@@ -44,9 +44,11 @@ import {
  *     page's ← Widgets and the registry's own ← Back, both on screen).
  * 45: Installing from a file or a folder is a worded Install menu (today:
  *     a ⋯ that holds only those two).
- * 46: Cancelling the file picker leaves you where you were, and Install
- *     another opens the picker again (today: both land on an old five-way
- *     chooser that repeats the header's buttons).
+ * 46: An install ends in its window: Done closes it and you're on the
+ *     Widgets list, refreshed with what was installed. Cancelling the file
+ *     picker leaves you where you were (John, 2026-12-12; today: a result
+ *     page with Install another, and both land on an old five-way chooser
+ *     that repeats the header's buttons).
  * 47: A widget's row opens that widget; its package is a link in its
  *     header (today: the name opens the package).
  * 48: Update all and Clean up drafts always show, disabled when there's
@@ -798,7 +800,6 @@ export function useWidgetsPage({ s, go, onOpenProvider, onSetUpProvider }) {
     const [regQuery, setRegQuery] = useState("");
     const [showAll, setShowAll] = useState(false);
     const [filters, setFilters] = useState(NO_FILTERS);
-    const [result, setResult] = useState(null);
 
     const usage = (w) => w.usedOn.filter(([d]) => dashNames.includes(d));
     const go2 = (v) => {
@@ -867,7 +868,8 @@ export function useWidgetsPage({ s, go, onOpenProvider, onSetUpProvider }) {
             },
         });
     };
-    const installPackages = (list, message, details = null) => {
+    // 46: the window says what was installed; Done closes it, on the list.
+    const installPackages = (list, details = null) => {
         const fresh = list.filter((p) => !pkgs.some((x) => x.id === p.id));
         setPkgs([...pkgs, ...fresh]);
         setDialog({
@@ -883,20 +885,11 @@ export function useWidgetsPage({ s, go, onOpenProvider, onSetUpProvider }) {
                     : "Installed",
             ]),
         });
-        return { message, details };
+        toList();
     };
     // The map "picks" countdown.zip; one that's installed asks first (today).
     const installFile = () => {
-        const run = () => {
-            setResult({
-                ...installPackages(
-                    [FROM_FILE],
-                    `Installed as ${FROM_FILE.id}.`
-                ),
-                kind: "file",
-            });
-            go2({ mode: "result" });
-        };
+        const run = () => installPackages([FROM_FILE]);
         if (!pkgs.some((p) => p.id === FROM_FILE.id)) return run();
         setAsk({
             title: "Replace the installed package?",
@@ -909,17 +902,11 @@ export function useWidgetsPage({ s, go, onOpenProvider, onSetUpProvider }) {
             },
         });
     };
-    const installFolder = () => {
-        setResult({
-            ...installPackages(
-                FROM_FOLDER,
-                `Loaded ${FROM_FOLDER.length} widgets from folder: ${FROM_FOLDER.map((p) => p.id).join(", ")}.`,
-                FROM_FOLDER.map((p) => p.widgets[0].title)
-            ),
-            kind: "folder",
-        });
-        go2({ mode: "result" });
-    };
+    const installFolder = () =>
+        installPackages(
+            FROM_FOLDER,
+            FROM_FOLDER.map((p) => p.widgets[0].title)
+        );
 
     // Every widget in Dash, by name (50), filtered as the Add panel filters.
     const rows = pkgs
@@ -1838,39 +1825,6 @@ export function useWidgetsPage({ s, go, onOpenProvider, onSetUpProvider }) {
         );
     };
 
-    /* ---- what an install did ---- */
-    const resultBody = result ? (
-        <div style={col({ gap: 12 })}>
-            <span className="text-sm" style={row({ gap: 8 })}>
-                <Icon icon="circle-check" />
-                {result.message}
-            </span>
-            {result.details ? (
-                <div style={{ ...col({ gap: 4 }), paddingLeft: 24 }}>
-                    {result.details.map((d) => (
-                        <Caption key={d} block>
-                            {d}
-                        </Caption>
-                    ))}
-                </div>
-            ) : null}
-            <div>
-                <Changed n="46">
-                    <Button3
-                        size="sm"
-                        title="Install another"
-                        onClick={() =>
-                            setStatus(
-                                `Your Mac's ${result.kind} picker opens again. Cancel it and you stay here.`
-                            )
-                        }
-                    />
-                </Changed>
-            </div>
-            {statusBanner}
-        </div>
-    ) : null;
-
     /* ---- which view ---- */
     const current = pkgs.find((p) => p.id === view.id) || null;
     const currentWidget =
@@ -1909,13 +1863,6 @@ export function useWidgetsPage({ s, go, onOpenProvider, onSetUpProvider }) {
             <div style={col({ gap: 12 })}>
                 {back("Browse registry", () => go2({ mode: "registry" }), true)}
                 {registryPkgBody(r)}
-            </div>
-        );
-    } else if (view.mode === "result" && result) {
-        body = (
-            <div style={col({ gap: 12 })}>
-                {back("Widgets", toList)}
-                {resultBody}
             </div>
         );
     }
@@ -2335,7 +2282,6 @@ export function useWidgetsPage({ s, go, onOpenProvider, onSetUpProvider }) {
         guard: (fn) => fn(),
         reset: () => {
             toList();
-            setResult(null);
         },
     };
 }

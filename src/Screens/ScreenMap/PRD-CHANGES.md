@@ -434,7 +434,7 @@ Gaps the map leaves:
     - **The PRD is behind the app.** AC14 still describes DASH-300's list + detail (+ Add widget ▾, search and chips, packages as group rows). Today's page is the Library board (DASH-317: Just built, Built into Dash cards, Installed rows, ← Widgets details), which has no AC. The update rewrites AC14 to today's page, with these changes:
     - **44** Browse registry has one back, named for where it goes (← Widgets on its list, ← Browse registry on a package).
     - **45** Installing from a file or a folder is a worded **Install** menu (From a .zip file…, From a folder…), not a ⋯ with two items.
-    - **46** Cancelling the file or folder picker leaves the user where they were; Install another opens the picker again. The old chooser (`InstallWidgetPicker`) goes.
+    - **46** An install ends in its window, which lists what was installed: Done closes it and the user is on the Widgets list, refreshed. No result page, no Install another (John, 2026-12-12). Cancelling the file or folder picker leaves the user where they were. The old chooser (`InstallWidgetPicker`) goes.
     - **47** A widget's name (card, row, Just built's Preview) opens that widget; the widget's header links to its package.
     - **50** (John, 2026-12-11) The page is one list of every widget in Dash, A–Z, each row with its package as the subtitle (the package id, "@dash/bots" for Dash's own; none for a draft), its providers and where it's used, and its Fix / Update / Draft tag. It filters with the Add panel's filters (WidgetSidebar: search, Show, Packages, Providers, Events, Handlers, "N of M widgets", Clear).
     - **51** (John, 2026-12-11) No Add to <dashboard>, no Just built banner, no Built into Dash cards: the page is app-wide.
@@ -442,7 +442,7 @@ Gaps the map leaves:
     - Acceptance:
         - [ ] AC-W1 The registry shows one back control at a time, labelled with where it goes.
         - [ ] AC-W2 The Widgets header has Install, Build a widget and Browse registry, and no ⋯.
-        - [ ] AC-W3 Cancelling the picker from Install or Install another shows the screen the user was on; no chooser screen exists.
+        - [ ] AC-W3 After an install, Done closes the install window and shows the Widgets list with the new widgets in it; there is no result page. Cancelling the picker shows the screen the user was on; no chooser screen exists.
         - [ ] AC-W4 Clicking a widget's row opens that widget; its header's package link opens the package.
         - [ ] AC-W5 With no updates and no drafts, Update all and Clean up drafts are on screen and disabled; a registry package with no update shows Up to date, disabled; every installed package shows Checks.
         - [ ] AC-W6 Settings › Widgets lists every widget in Dash once, sorted by name, each with its package id under its name; the same six filters as the Add panel narrow it, with "N of M widgets" and Clear.
