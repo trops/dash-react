@@ -43,6 +43,7 @@ const START = {
     folderClash: false,
     botsSel: null,
     teamAdding: false,
+    sharedAdding: false,
     llmApiKey: false,
     appPage: null,
     provSel: null,
