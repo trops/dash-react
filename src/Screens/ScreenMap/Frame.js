@@ -241,12 +241,32 @@ export function AppMenu({ current, go }) {
     return (
         <Sidebar width="w-full">
             <Sidebar.Header>
-                <div style={{ padding: "8px 8px 12px" }}>
+                <div
+                    style={row({
+                        justifyContent: "space-between",
+                        padding: "8px 8px 12px",
+                    })}
+                >
                     <SubHeading3
                         padding={false}
                         title="Dash"
                         className="font-bold"
                     />
+                    {/* 64: + opens the Create window on its
+                        first screen: "What should we make?" */}
+                    <Changed n="64">
+                        <ButtonIcon3
+                            icon="plus"
+                            variant="outline"
+                            ariaLabel="Make something"
+                            tooltip="Make something: a dashboard, widget, bot, theme or skill"
+                            onClick={() =>
+                                go({
+                                    create: { making: null, from: "rail" },
+                                })
+                            }
+                        />
+                    </Changed>
                 </div>
                 <SearchInput
                     placeholder="Search dashboards"
@@ -276,14 +296,22 @@ export function AppMenu({ current, go }) {
                             {d.name}
                         </Sidebar.Item>
                     ))}
-                    <Sidebar.Item
-                        icon={<FontAwesomeIcon icon="plus" />}
-                        onClick={() =>
-                            go({ dash: "Inbox summary", screen: "dash" })
-                        }
-                    >
-                        New dashboard
-                    </Sidebar.Item>
+                    {/* 65: opens the Create window on Making: a dashboard. */}
+                    <Changed n="65" block>
+                        <Sidebar.Item
+                            icon={<FontAwesomeIcon icon="plus" />}
+                            onClick={() =>
+                                go({
+                                    create: {
+                                        making: "dashboard",
+                                        from: "newdash",
+                                    },
+                                })
+                            }
+                        >
+                            New dashboard
+                        </Sidebar.Item>
+                    </Changed>
                 </Sidebar.Group>
             </Sidebar.Content>
             <Sidebar.Footer border={false}>
@@ -454,7 +482,7 @@ function LeadChat({ lead, s, set, go }) {
     );
 }
 
-function InboxView({ s, set, go }) {
+export function InboxView({ s, set, go }) {
     return (
         <div style={col({ gap: 8 })}>
             {s.folderClash ? (

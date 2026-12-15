@@ -6,6 +6,7 @@ import { BotWindowScreen, NewBotScreen } from "./Bots";
 import { DashboardSettingsScreen } from "./DashboardSettings";
 import { JobsScreen } from "./Jobs";
 import { AppSettingsScreen } from "./AppSettings";
+import { CreateWindow } from "./Create";
 import { H, LEADS, MarksContext, W } from "./Frame";
 
 /**
@@ -29,6 +30,8 @@ const START = {
     bot: null,
     addBot: null,
     test: false,
+    // The team can't take work yet: a setup check fails (call 5 A).
+    setupFails: false,
     sel: "start",
     planDone: false,
     paused: false,
@@ -48,6 +51,11 @@ const START = {
     skillSel: null,
     skillMode: null,
     widgetsView: null,
+    // The lead workspace's full view, opened straight from a "new" button
+    // (marks 64–68): { making, from, step, way }.
+    create: null,
+    // Where the New bot form says the bot lands, when not a step.
+    botHome: null,
 };
 
 export function ScreenMapApp({
@@ -121,6 +129,7 @@ export function ScreenMapApp({
                 {s.addBot !== null ? (
                     <NewBotScreen s={s} go={go} step={s.addBot} />
                 ) : null}
+                {s.create ? <CreateWindow s={s} go={go} /> : null}
             </div>
         </MarksContext.Provider>
     );

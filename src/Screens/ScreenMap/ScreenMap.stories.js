@@ -107,7 +107,7 @@ export const DashboardSettingsTeamCall1A = story(
 export const DashboardSettingsTeamCall1B = story(
     { overlay: "dashSettings", settingsPage: "team" },
     { call1: "B" },
-    "Call 1 B: how jobs run stays on the Workflow (see Workflow Call 1 B)."
+    "Call 1 B: how jobs run stays on the Workflow (see Workflow Call 1 B and Workflow How It Runs). 52 the team's other shared values (Base branch, Tracker). 53 + Add a skill and a remove button per skill. 54 the budget's Each bot this period. 55 Open workflow. 56 a status dot on each bot; Triage needs something (a Slack account)."
 );
 
 export const TeamAddToTeam = story(
@@ -178,7 +178,25 @@ export const BotWindow = story(
 export const TestCall5 = story(
     { screen: "workflow", test: true },
     {},
-    "Call 5: Test holds the Team setup sheet's checks and the test job (the old Setup & test and Run a first job)."
+    "Call 5 A: no Team setup sheet; Test holds its checks and the test job (the old Setup & test and Run a first job). 58 setup rows (Package commands), the repos' state. 59 Item to run: Another ticket… shows a field. 60 Run a test job waits while a check fails."
+);
+
+export const TestCall5Failing = story(
+    { screen: "workflow", test: true, setupFails: true, paused: true },
+    { call1: "B" },
+    "Call 5 A, failing: Triage has no Slack account (58 Go to it opens Connections at Slack) and package commands are off (58 Review and turn on). 60 Run a test job is disabled and says why."
+);
+
+export const WorkflowCantTakeWork = story(
+    { screen: "workflow", setupFails: true, paused: true },
+    { call1: "B" },
+    "61 This team can't take work yet, with Test. 62 Resume (it replaces Go live) is disabled: Test must pass first."
+);
+
+export const WorkflowHowItRuns = story(
+    { screen: "workflow", sel: null },
+    { call1: "B" },
+    "Call 1 B with nothing picked in the line (click the picked block again): 57 How it runs. Bots pass work in a standard format; Stop and ask me before Starting the work and Merging."
 );
 
 // ---- The simple task: a new dashboard's first workflow ---------------------------
@@ -192,13 +210,13 @@ export const EmptyWorkflow = story(
 export const NewBotStep = story(
     { ...NEW, screen: "workflow", pending: true, sel: 0 },
     {},
-    "+ › A bot does work. 31 Pick from this team, your other bots or the registry; the bot joins the team and takes this step. Or make a new one; it lands right here."
+    "+ › A bot does work. 31 Pick from this team, your other bots or the registry; the bot joins the team and takes this step. 66 Or + Make a new bot: the Create window opens on Making: a bot."
 );
 
 export const NewBot = story(
     { ...NEW, screen: "workflow", pending: true, sel: 0, addBot: 0 },
     {},
-    "The new bot's window. 12 the lead walks you through it (not the Planner)."
+    "The new bot's window. 70 Let <lead> walk me through it is gone from the footer (Ask AI is a way in Create). 63 today's Test / Test again and Show results on the dashboard stay."
 );
 
 export const SimpleTaskDone = story(
@@ -211,6 +229,128 @@ export const SimpleTaskDone = story(
     },
     {},
     "After Create bot: step 1 is the Mail summarizer, weekdays at 08:00, and When it ends shows the result in the Unread email summary widget."
+);
+
+// ---- Making things: the Create window (marks 64–70) -----------------------------
+
+export const Create = story(
+    { create: { making: null, from: "rail" } },
+    {},
+    "64 The left rail's + opens Create, its own window: a title and ✕, no lead tabs, lead picker or Recents. Step 1: the heading, Describe it in your own words and the Reply / Ask box as today, with five equal cards (Dashboard, Bot, Widget, Theme, Skill: icon, name, one line). Today's examples, the caption under them, Or start from and A change are gone from it. Picking one opens its ways (step 2)."
+);
+
+export const CreateDashboard = story(
+    { create: { making: "dashboard", from: "newdash" } },
+    {},
+    "65 + New dashboard opens the same window on Making: a dashboard and its ways: Ask AI, or a dashboard from the registry, a copy, blank, or a file. As today once open."
+);
+
+export const CreateBot = story(
+    {
+        screen: "workflow",
+        sel: 2,
+        create: { making: "bot", from: "step", step: 2 },
+    },
+    {},
+    "66 A Workflow step's + Make a new bot opens the window on Making: a bot — for the Code Factory dashboard, and the bot's ways: Ask AI, a bot from the registry, a copy, a blank bot (the New bot form), a bot file. As today once open; Ask AI is this window's conversation, its results in Outputs."
+);
+
+export const CreateWidget = story(
+    { create: { making: "widget", from: "rail" } },
+    {},
+    "Step 2 for a widget: Making: a widget and today's ways layout. 69 its ways are new: a widget from the registry, a blank widget (today's Build it by hand) and a widget file, each opening in this window; a copy isn't in Dash today, so it's dimmed."
+);
+
+export const CreateTheme = story(
+    { create: { making: "theme", from: "rail" } },
+    {},
+    "Step 2 for a theme. 69 its ways are new: the registry, a copy (today's Duplicate) and a blank theme (today's New theme: a preset, one color, a website); a theme file isn't in Dash today."
+);
+
+export const CreateSkill = story(
+    { create: { making: "skill", from: "rail" } },
+    {},
+    "Step 2 for a skill. 69 its ways are new: a blank skill (today's Write one) and a skill folder (Import folder…); a registry and a copy aren't in Dash today."
+);
+
+export const CreateBlankBot = story(
+    {
+        screen: "workflow",
+        sel: 2,
+        create: { making: "bot", from: "step", step: 2, way: "blank" },
+    },
+    {},
+    "A blank bot, inside Create: the whole New bot form (Name and SOUL.md with Start from, Skills, Tools and permissions, Commands, Model; Show results on the dashboard, Test, Close, Create bot), with Create's title (Making a bot, where it goes beside it) and ← Back. 70 no Let <lead> walk me through it. Create bot ends on the made screen; Done closes Create."
+);
+
+export const CreateBlankWidget = story(
+    { create: { making: "widget", from: "rail", way: "blank" } },
+    {},
+    "A blank widget, inside Create: today's Widget Builder, Build by hand, whole (Preview, Code, Configure, Logs, Style checks; Widget name; What kind of widget: Search, View, Act, Custom, Provider → Starter layouts → Composition; Or start blank; Rather describe it? → Ask AI). A starter adds Save as draft, Open in editor, Category and Install widget, which ends on the made screen. Create's title (Making a widget), ← Back and ✕."
+);
+
+export const CreateBlankTheme = story(
+    { create: { making: "theme", from: "rail", way: "blank" } },
+    {},
+    "A blank theme, inside Create: today's New theme window, whole, with one approved change: 1 Name it (empty, at the top; today it's step 4 and a preset fills it), Use it for the app now; 2 Start from: A preset, One color, Surprise me, A website (no The registry or Or describe it to the Dash Lead: Create's registry and Ask AI ways cover them, approved); 3 that start's colors; 4 Strength; the Dark/Light preview; Cancel, Create theme). Create theme ends on the made screen. Create's title (Making a theme), ← Back and ✕."
+);
+
+export const CreateBlankSkill = story(
+    { create: { making: "skill", from: "rail", way: "blank" } },
+    {},
+    "A blank skill, inside Create: today's Settings › Skills Write one form, whole (New skill name with Saved as …, When to use it, Instructions). Create ends on the made screen; ← Back is today's Discard."
+);
+
+export const CreateBotAskAi = story(
+    {
+        screen: "workflow",
+        sel: 2,
+        create: { making: "bot", from: "step", step: 2, way: "ai" },
+    },
+    {},
+    "Ask AI, as today: What should the bot do?, where it goes, starters and the box, in this window; Outputs on the right fills as the team plans and builds it. Nothing here is new."
+);
+
+export const CreateBotAskAiStarted = story(
+    {
+        screen: "workflow",
+        sel: 2,
+        create: {
+            making: "bot",
+            from: "step",
+            step: 2,
+            way: "ai",
+            asked: [
+                "Watch CI on dash-core and open a fix job when a build goes red.",
+                "Every push to master. Post to the Code Factory team.",
+            ],
+        },
+    },
+    {},
+    "Ask AI once the conversation has started: ← Back stays; leaving asks \"Leave this? What you've said so far is kept.\" Goes on: Code Factory · Change is a small line, never a gate. The Reply / Ask box sits in the content's column."
+);
+
+export const CreateBotFromSettings = story(
+    {
+        overlay: "appSettings",
+        create: { making: "bot", from: "settings" },
+    },
+    {},
+    "67 Settings › Bots & teams' New bot opens the window on Making: a bot — from the Bots page, with the Dash Lead (a bot from here is on no dashboard until you say). 68 Add bots' + Make a new bot (the Team page, a step's Find a bot) does the same."
+);
+
+export const CreateCellAskAi = story(
+    {
+        screen: "edit",
+        create: {
+            making: "widget",
+            from: "cell",
+            way: "ai",
+            cell: { row: 2, col: 2 },
+        },
+    },
+    {},
+    "76 The layout editor's empty cell › Build with AI opens Create over the editor, straight at Making a widget › Ask AI: For: Code Factory — the empty cell in row 2, column 2, What should go in this cell?, the lead's starters and the box; Outputs on the right. The dashboard's lead makes it, with no lead picker, tabs or Pause all; the built widget goes in that cell. Its only way is this conversation, so no ← Back."
 );
 
 // ---- 5. Jobs ------------------------------------------------------------------------

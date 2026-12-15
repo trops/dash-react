@@ -362,10 +362,23 @@ export function AppSettingsScreen({ s, go, call4 = "A" }) {
                                                 </Button2>
                                             </Changed>
                                         ) : null}
-                                        <Button2>
-                                            <Icon icon="plus" />
-                                            New bot
-                                        </Button2>
+                                        {/* 67: opens the Create window on
+                                            Making: a bot, with the Dash Lead. */}
+                                        <Changed n="67">
+                                            <Button2
+                                                onClick={() =>
+                                                    go({
+                                                        create: {
+                                                            making: "bot",
+                                                            from: "settings",
+                                                        },
+                                                    })
+                                                }
+                                            >
+                                                <Icon icon="plus" />
+                                                New bot
+                                            </Button2>
+                                        </Changed>
                                     </div>
                                 </div>
                                 <div

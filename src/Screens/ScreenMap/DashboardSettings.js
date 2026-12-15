@@ -9,6 +9,7 @@ import { ChatAvatar } from "../../Common/Composites/Chat";
 import { Card } from "../../Common/Card";
 import { AlertBanner } from "../../Common/AlertBanner";
 import { Button, Button2, Button3 } from "../../Common/Button";
+import { ButtonIcon3 } from "../../Common/ButtonIcon";
 import { SegmentedControl } from "../../Common/SegmentedControl";
 import { InputText } from "../../Common/Input/InputText";
 import { SelectInput } from "../../Common/Input/SelectInput";
@@ -21,6 +22,7 @@ import { SelectableCard } from "../../Common/Composites/SelectableCard";
 import { AddBotsWindow, Overlay, ProfileAvatar } from "./Bots";
 import { CODE_TEAM, Changed, LEADS, col, row } from "./Frame";
 import { ServerSetup } from "./ServerSetup";
+import { MenuButton } from "./AppSkills";
 
 /**
  * Place 3 of the screen map: Dashboard settings, one window for everything
@@ -531,6 +533,27 @@ function Dependencies() {
     );
 }
 
+/**
+ * A bot tile's status dot (mark 56): green when it has what it needs, amber
+ * when it needs something (an account, a tool), with the reason on hover.
+ */
+function TileAvatar({ b }) {
+    const why = b.needs ? `Needs something: ${b.needs}` : "Has what it needs";
+    return (
+        <span style={{ position: "relative", display: "inline-flex" }}>
+            <ProfileAvatar initials={b.initials} />
+            <span
+                role="img"
+                aria-label={why}
+                title={why}
+                style={{ position: "absolute", right: -4, bottom: -4 }}
+            >
+                <StatusBadge compact state={b.needs ? "warning" : "success"} />
+            </span>
+        </span>
+    );
+}
+
 /** The team's bots as profile tiles: avatar, then name and place, centred. */
 function BotGrid({ bots, onOpen }) {
     return (
@@ -544,9 +567,15 @@ function BotGrid({ bots, onOpen }) {
             {bots.map((b) => (
                 <SelectableCard
                     key={b.name}
-                    icon={<ProfileAvatar initials={b.initials} />}
+                    icon={
+                        <Changed n="56">
+                            <TileAvatar b={b} />
+                        </Changed>
+                    }
                     label={b.name}
-                    description={b.role}
+                    description={
+                        b.needs ? `${b.role} · Needs something` : b.role
+                    }
                     onSelect={() => onOpen(b.name)}
                 />
             ))}
@@ -562,8 +591,31 @@ function Team({ dash, go, call1, added = [], onAddBots }) {
         ? [{ initials: lead.initials, name: lead.name, role: "Lead" }].concat([
               { initials: "Ms", name: "Mail summarizer", role: "Step 1" },
           ])
-        : CODE_TEAM;
+        : CODE_TEAM.map((b) =>
+              // The fixture's Slack has no account, and Triage reads Slack.
+              b.name === "Triage" ? { ...b, needs: "a Slack account" } : b
+          );
     const [budget, setBudget] = useState("month");
+    const [skills, setSkills] = useState(() =>
+        ["dash-repo-map", "code-review-checklist", "jira-labels"].map(
+            (name, i) => ({ name, on: !isNew && i < 2 })
+        )
+    );
+    const [perBotOpen, setPerBotOpen] = useState(false);
+    const spent = isNew
+        ? [
+              [lead.name, "$0.00"],
+              ["Mail summarizer", "$0.00"],
+          ]
+        : [
+              [lead.name, "$1.20"],
+              ["Triage", "$3.10"],
+              ["Planner", "$6.40"],
+              ["Coder", "$18.20"],
+              ["Reviewer", "$7.90"],
+              ["Plan Reviewer", "$0.00"],
+              ["Tester", "$0.00"],
+          ];
 
     return (
         <div style={col({ gap: 16 })}>
@@ -572,11 +624,26 @@ function Team({ dash, go, call1, added = [], onAddBots }) {
                 title="Bots"
                 padding="px-4 py-3"
                 actions={
-                    <Changed n="30">
-                        <Button2 size="sm" onClick={onAddBots}>
-                            + Add to team
-                        </Button2>
-                    </Changed>
+                    <div style={row({ gap: 12 })}>
+                        <Changed n="55">
+                            <Button3
+                                size="sm"
+                                onClick={() =>
+                                    go({
+                                        overlay: null,
+                                        screen: "workflow",
+                                    })
+                                }
+                            >
+                                Open workflow
+                            </Button3>
+                        </Changed>
+                        <Changed n="30">
+                            <Button2 size="sm" onClick={onAddBots}>
+                                + Add to team
+                            </Button2>
+                        </Changed>
+                    </div>
                 }
             >
                 <BotGrid
@@ -632,27 +699,86 @@ function Team({ dash, go, call1, added = [], onAddBots }) {
                             </div>
                         </Field>
                     }
+                    <Changed n="52" block>
+                        <div style={col({ gap: 12 })}>
+                            {[
+                                ["Base branch", "master"],
+                                ["Tracker", "Jira · DASH"],
+                            ].map(([label, value]) => (
+                                <Field key={label} label={label}>
+                                    <InputText
+                                        ariaLabel={label}
+                                        value={isNew ? "" : value}
+                                        placeholder="None"
+                                        onChange={() => {}}
+                                    />
+                                </Field>
+                            ))}
+                        </div>
+                    </Changed>
                     <div>
                         <Button3 size="sm" title="Show how bots use it" />
                     </div>
                 </div>
             </Card>
-            <Card variant="outline" title="Team skills" padding="px-4 py-3">
-                {["dash-repo-map", "code-review-checklist", "jira-labels"].map(
-                    (k, i) => (
-                        <ListRow
-                            key={k}
-                            title={k}
-                            leading={
-                                <Checkbox
-                                    checked={!isNew && i < 2}
-                                    onChange={() => {}}
-                                    ariaLabel={k}
-                                />
-                            }
+            <Card
+                variant="outline"
+                title="Team skills"
+                padding="px-4 py-3"
+                actions={
+                    <Changed n="53">
+                        <MenuButton
+                            title="+ Add a skill"
+                            items={[
+                                "ticket-sizing",
+                                "writing-tests",
+                                "summaries",
+                            ]
+                                .filter(
+                                    (k) => !skills.some((x) => x.name === k)
+                                )
+                                .map((k) => [
+                                    k,
+                                    () =>
+                                        setSkills(
+                                            skills.concat({ name: k, on: true })
+                                        ),
+                                ])}
                         />
-                    )
-                )}
+                    </Changed>
+                }
+            >
+                {skills.map((k) => (
+                    <ListRow
+                        key={k.name}
+                        title={k.name}
+                        leading={
+                            <Checkbox
+                                checked={k.on}
+                                onChange={() =>
+                                    setSkills(
+                                        skills.map((x) =>
+                                            x === k ? { ...x, on: !x.on } : x
+                                        )
+                                    )
+                                }
+                                ariaLabel={k.name}
+                            />
+                        }
+                        control={
+                            <Changed n="53">
+                                <ButtonIcon3
+                                    icon="xmark"
+                                    size="sm"
+                                    ariaLabel={`Remove ${k.name} from the team`}
+                                    onClick={() =>
+                                        setSkills(skills.filter((x) => x !== k))
+                                    }
+                                />
+                            </Changed>
+                        }
+                    />
+                ))}
             </Card>
             {call1 === "A" ? (
                 <Changed n="1A" block>
@@ -688,6 +814,32 @@ function Team({ dash, go, call1, added = [], onAddBots }) {
                         ]}
                     />
                 </div>
+                <Changed n="54" block>
+                    <ListRow
+                        flush
+                        title="Each bot this period"
+                        expandLabel="Show each bot's spending"
+                        expanded={perBotOpen}
+                        onToggle={setPerBotOpen}
+                        details={
+                            <div style={col({ gap: 4 })}>
+                                {spent.map(([name, amount]) => (
+                                    <div
+                                        key={name}
+                                        style={row({
+                                            justifyContent: "space-between",
+                                        })}
+                                    >
+                                        <span>{name}</span>
+                                        <Caption className="font-mono">
+                                            {amount}
+                                        </Caption>
+                                    </div>
+                                ))}
+                            </div>
+                        }
+                    />
+                </Changed>
             </Card>
             <div style={row({ gap: 12 })}>
                 <Button2 title="Export team" />
@@ -795,7 +947,7 @@ export function DashboardSettingsScreen({
                     onClose={() => setAddingBots(false)}
                     onMake={() => {
                         setAddingBots(false);
-                        go({ addBot: 0 });
+                        go({ create: { making: "bot", from: "team" } });
                     }}
                     onAdd={(names) => {
                         setAdded(
