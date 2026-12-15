@@ -23,6 +23,8 @@ import { AddBotsWindow, Overlay, ProfileAvatar } from "./Bots";
 import { CODE_TEAM, Changed, LEADS, col, row } from "./Frame";
 import { ServerSetup } from "./ServerSetup";
 import { MenuButton } from "./AppSkills";
+import { SharedValues } from "./SharedValues";
+import { TeamSkillsList } from "./TeamSkillsList";
 
 /**
  * Place 3 of the screen map: Dashboard settings, one window for everything
@@ -584,7 +586,7 @@ function BotGrid({ bots, onOpen }) {
 }
 
 /** Call 1: the team's settings live here (A), or some stay on the Workflow (B). */
-function Team({ dash, go, call1, added = [], onAddBots }) {
+function Team({ dash, go, call1, added = [], onAddBots, sharedAdding }) {
     const isNew = dash === "Inbox summary";
     const lead = LEADS[dash];
     const bots = isNew
@@ -596,11 +598,6 @@ function Team({ dash, go, call1, added = [], onAddBots }) {
               b.name === "Triage" ? { ...b, needs: "a Slack account" } : b
           );
     const [budget, setBudget] = useState("month");
-    const [skills, setSkills] = useState(() =>
-        ["dash-repo-map", "code-review-checklist", "jira-labels"].map(
-            (name, i) => ({ name, on: !isNew && i < 2 })
-        )
-    );
     const [perBotOpen, setPerBotOpen] = useState(false);
     const spent = isNew
         ? [
@@ -651,135 +648,11 @@ function Team({ dash, go, call1, added = [], onAddBots }) {
                     onOpen={(name) => go({ bot: name })}
                 />
             </Card>
-            <Card variant="outline" title="Shared values" padding="px-4 py-3">
-                <div style={col({ gap: 12 })}>
-                    <Field label="Work folder">
-                        <div style={row({ gap: 8 })}>
-                            <InputText
-                                ariaLabel="Work folder"
-                                value={isNew ? "" : "~/Code/dash"}
-                                placeholder="None"
-                                onChange={() => {}}
-                                className="flex-1"
-                            />
-                            <Button2 title="Choose…" />
-                        </div>
-                        {isNew ? null : (
-                            <Changed n="W1" block>
-                                <AlertBanner
-                                    variant="warning"
-                                    size="compact"
-                                    quiet
-                                    animate={false}
-                                    message="Probe also works in ~/Code/dash. If both teams run a job at the same time, they can overwrite each other's changes."
-                                />
-                            </Changed>
-                        )}
-                    </Field>
-                    {
-                        <Field label="Repos">
-                            <div style={row({ gap: 8, flexWrap: "wrap" })}>
-                                {(isNew
-                                    ? []
-                                    : [
-                                          "dash-core",
-                                          "dash-electron",
-                                          "dash-react",
-                                      ]
-                                ).map((r) => (
-                                    <StatusBadge
-                                        key={r}
-                                        dot={false}
-                                        state="neutral"
-                                    >
-                                        {r}
-                                    </StatusBadge>
-                                ))}
-                                <Button3 size="sm" title="Add" />
-                            </div>
-                        </Field>
-                    }
-                    <Changed n="52" block>
-                        <div style={col({ gap: 12 })}>
-                            {[
-                                ["Base branch", "master"],
-                                ["Tracker", "Jira · DASH"],
-                            ].map(([label, value]) => (
-                                <Field key={label} label={label}>
-                                    <InputText
-                                        ariaLabel={label}
-                                        value={isNew ? "" : value}
-                                        placeholder="None"
-                                        onChange={() => {}}
-                                    />
-                                </Field>
-                            ))}
-                        </div>
-                    </Changed>
-                    <div>
-                        <Button3 size="sm" title="Show how bots use it" />
-                    </div>
-                </div>
-            </Card>
-            <Card
-                variant="outline"
-                title="Team skills"
-                padding="px-4 py-3"
-                actions={
-                    <Changed n="53">
-                        <MenuButton
-                            title="+ Add a skill"
-                            items={[
-                                "ticket-sizing",
-                                "writing-tests",
-                                "summaries",
-                            ]
-                                .filter(
-                                    (k) => !skills.some((x) => x.name === k)
-                                )
-                                .map((k) => [
-                                    k,
-                                    () =>
-                                        setSkills(
-                                            skills.concat({ name: k, on: true })
-                                        ),
-                                ])}
-                        />
-                    </Changed>
-                }
-            >
-                {skills.map((k) => (
-                    <ListRow
-                        key={k.name}
-                        title={k.name}
-                        leading={
-                            <Checkbox
-                                checked={k.on}
-                                onChange={() =>
-                                    setSkills(
-                                        skills.map((x) =>
-                                            x === k ? { ...x, on: !x.on } : x
-                                        )
-                                    )
-                                }
-                                ariaLabel={k.name}
-                            />
-                        }
-                        control={
-                            <Changed n="53">
-                                <ButtonIcon3
-                                    icon="xmark"
-                                    size="sm"
-                                    ariaLabel={`Remove ${k.name} from the team`}
-                                    onClick={() =>
-                                        setSkills(skills.filter((x) => x !== k))
-                                    }
-                                />
-                            </Changed>
-                        }
-                    />
-                ))}
-            </Card>
+            {/* 77–79 Shared values the user defines (John, 2026-12-15). */}
+            <SharedValues isNew={isNew} adding={sharedAdding} />
+            {/* 80 Team skills as the bot window's Skills page (John,
+                2026-12-15; replaces 53's menu). */}
+            <TeamSkillsList isNew={isNew} teamName={dash} go={go} />
             {call1 === "A" ? (
                 <Changed n="1A" block>
                     <Card
@@ -879,6 +752,7 @@ export function DashboardSettingsScreen({
                 go={go}
                 call1={call1}
                 added={added}
+                sharedAdding={!!s.sharedAdding}
                 onAddBots={() => setAddingBots(true)}
             />
         ),

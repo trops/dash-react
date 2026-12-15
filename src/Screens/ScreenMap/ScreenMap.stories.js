@@ -110,6 +110,29 @@ export const DashboardSettingsTeamCall1B = story(
     "Call 1 B: how jobs run stays on the Workflow (see Workflow Call 1 B and Workflow How It Runs). 52 the team's other shared values (Base branch, Tracker). 53 + Add a skill and a remove button per skill. 54 the budget's Each bot this period. 55 Open workflow. 56 a status dot on each bot; Triage needs something (a Slack account)."
 );
 
+export const TeamSharedValuesFromScratch = story(
+    { ...NEW, overlay: "dashSettings", settingsPage: "team" },
+    {},
+    "A team built from scratch (Inbox summary): 79 no shared values yet, and what they're for. 77 + Add a shared value. Bots use one by name; publishing the team carries the fields, never the values, and whoever installs it fills them in during setup."
+);
+
+export const TeamSharedValuesAdd = story(
+    {
+        ...NEW,
+        overlay: "dashSettings",
+        settingsPage: "team",
+        sharedAdding: true,
+    },
+    {},
+    "77 + Add a shared value, inline in the card: Name, Kind (Text, Folder, List), What it's for (shown to whoever installs the team), Required, and how bots use it ({emailAccount}). Add puts it in the list."
+);
+
+export const TeamSharedValuesFactory = story(
+    { overlay: "dashSettings", settingsPage: "team" },
+    { call1: "B" },
+    "Code Factory's shared values (its package declared them): each one shows its kind, 78 Edit and Remove. Edit opens the same form in place."
+);
+
 export const TeamAddToTeam = story(
     { overlay: "dashSettings", settingsPage: "team", teamAdding: true },
     {},
