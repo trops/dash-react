@@ -315,14 +315,14 @@ const REGISTRY = [
 ];
 
 /** A file and a folder the map "picks" for Install. */
-const FROM_FILE = {
+export const FROM_FILE = {
     id: "@acme/countdown",
     version: "1.0.0",
     fromFile: true,
     description: "Days left until a date you pick.",
     widgets: [wd("Countdown", "Countdown", { settings: ["Date"] })],
 };
-const FROM_FOLDER = [
+export const FROM_FOLDER = [
     {
         id: "@trops/kanban-lite",
         version: "0.2.0",

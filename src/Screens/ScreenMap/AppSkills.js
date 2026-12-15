@@ -228,7 +228,7 @@ function Section({ title, help = null, action = null, children }) {
 }
 
 /** A menu behind a button ("+ New skill ▾", "Give to a team…"). */
-function MenuButton({ title, items, primary = false }) {
+export function MenuButton({ title, items, primary = false }) {
     const [open, setOpen] = useState(false);
     const B = primary ? Button : Button2;
     return (

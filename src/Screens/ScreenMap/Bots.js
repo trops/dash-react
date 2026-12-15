@@ -773,14 +773,45 @@ const TEMPLATES = [
     ["Writes docs", "After review, updates README"],
 ];
 
-/** + › A bot does work › Make a new bot. It lands at the step it came from. */
+/**
+ * + › A bot does work › Make a new bot, or Create's A blank bot / Copy
+ * and open the form (NewBotForm, in the Create window). It lands at the step it came from, or
+ * where the workspace said (`s.botHome`).
+ */
 export function NewBotScreen({ s, go, step = 0 }) {
+    return (
+        <Overlay>
+            <NewBotForm s={s} go={go} step={step} />
+        </Overlay>
+    );
+}
+
+/**
+ * The New bot form itself, whole: its menu (Name and SOUL.md, Skills, Tools
+ * and permissions, Commands, Model), every page and its footer. Create's
+ * "A blank bot" shows it in the Create window, with Create's title bar
+ * (`titleBar`), and its Close and Create bot handled there.
+ */
+export function NewBotForm({
+    s,
+    go,
+    step = 0,
+    titleBar = null,
+    onClose = null,
+    onCreate = null,
+    prefill = null,
+}) {
     const [page, setPage] = useState("soul");
-    const isNew = s.dash === "Inbox summary";
-    const lead = LEADS[s.dash];
-    const [name, setName] = useState(isNew ? "Mail summarizer" : "");
+    const isNew = s.dash === "Inbox summary" && !onCreate;
+    const [name, setName] = useState(
+        prefill || (isNew ? "Mail summarizer" : "")
+    );
     const [soul, setSoul] = useState(isNew ? BOTS["Mail summarizer"].soul : "");
     const workflow = isNew ? "Inbox summary" : "Fix DASH bugs";
+    // Today's footer keeps Test (Test again once it has run) and Show
+    // results on the dashboard (mark 63).
+    const [tested, setTested] = useState(false);
+    const [showResults, setShowResults] = useState(true);
     const groups = [
         {
             label: "New bot",
@@ -793,109 +824,125 @@ export function NewBotScreen({ s, go, step = 0 }) {
             ],
         },
     ];
+    const close = onClose || (() => go({ addBot: null, botHome: null }));
     return (
-        <Overlay>
-            <BotWindow
-                titleBar={
+        <BotWindow
+            titleBar={
+                titleBar || (
                     <SettingsModal.Title
                         padding="px-5 py-4"
                         avatar={<BotAvatar />}
                         title="New bot"
-                        status={`Lands as step ${step + 1} of ${workflow}`}
-                        onClose={() => go({ addBot: null })}
+                        status={
+                            s.botHome ||
+                            `Lands as step ${step + 1} of ${workflow}`
+                        }
+                        onClose={close}
                     />
-                }
-                groups={groups}
-                page={page}
-                setPage={setPage}
-                actions={
-                    <>
-                        <Changed n="12">
-                            <Button3
-                                title={`Let ${lead.name} walk me through it`}
+                )
+            }
+            groups={groups}
+            page={page}
+            setPage={setPage}
+            actions={
+                <>
+                    {/* 70: Let <lead> walk me through it is gone
+                            (John, 2026-12-14): Ask AI is a way in Create. */}
+                    <Changed n="70">
+                        <span style={{ width: 8, height: 32 }} />
+                    </Changed>
+                    <div style={{ flex: 1 }} />
+                    <Changed n="63">
+                        <span style={row({ gap: 12 })}>
+                            <Checkbox
+                                label="Show results on the dashboard"
+                                checked={showResults}
+                                onChange={() => setShowResults(!showResults)}
                             />
-                        </Changed>
-                        <div style={{ flex: 1 }} />
-                        <Button2
-                            title="Close"
-                            onClick={() => go({ addBot: null })}
+                            <Button2
+                                title={tested ? "Test again" : "Test"}
+                                onClick={() => setTested(true)}
+                            />
+                        </span>
+                    </Changed>
+                    <Button2 title="Close" onClick={close} />
+                    <Button
+                        title="Create bot"
+                        onClick={() =>
+                            onCreate
+                                ? onCreate(name.trim() || "New bot")
+                                : go({
+                                      addBot: null,
+                                      botHome: null,
+                                      summaryBot: !s.botHome,
+                                      sel: step,
+                                  })
+                        }
+                    />
+                </>
+            }
+        >
+            {page === "soul" ? (
+                <div style={col({ gap: 16 })}>
+                    <PageHead title="Name and SOUL.md" />
+                    <Field label="Name">
+                        <InputText
+                            ariaLabel="Name"
+                            value={name}
+                            onChange={setName}
                         />
-                        <Button
-                            title="Create bot"
-                            onClick={() =>
-                                go({
-                                    addBot: null,
-                                    summaryBot: true,
-                                    sel: step,
-                                })
-                            }
+                    </Field>
+                    <Field label="Start from">
+                        <div
+                            style={{
+                                display: "grid",
+                                gridTemplateColumns: "repeat(3, minmax(0,1fr))",
+                                gap: 12,
+                            }}
+                        >
+                            {TEMPLATES.map(([title, meta]) => (
+                                <Card
+                                    key={title}
+                                    variant="outline"
+                                    padding="p-0"
+                                >
+                                    <ListRow
+                                        title={title}
+                                        meta={meta}
+                                        onClick={() => {}}
+                                    />
+                                </Card>
+                            ))}
+                        </div>
+                    </Field>
+                    <Field label="SOUL.md">
+                        <TextArea
+                            ariaLabel="SOUL.md"
+                            value={soul}
+                            onChange={setSoul}
+                            rows={8}
+                            placeholder="Who is this bot and how does it work?"
+                            inputClassName="font-mono text-sm"
                         />
-                    </>
-                }
-            >
-                {page === "soul" ? (
-                    <div style={col({ gap: 16 })}>
-                        <PageHead title="Name and SOUL.md" />
-                        <Field label="Name">
-                            <InputText
-                                ariaLabel="Name"
-                                value={name}
-                                onChange={setName}
-                            />
-                        </Field>
-                        <Field label="Start from">
-                            <div
-                                style={{
-                                    display: "grid",
-                                    gridTemplateColumns:
-                                        "repeat(3, minmax(0,1fr))",
-                                    gap: 12,
-                                }}
-                            >
-                                {TEMPLATES.map(([title, meta]) => (
-                                    <Card
-                                        key={title}
-                                        variant="outline"
-                                        padding="p-0"
-                                    >
-                                        <ListRow
-                                            title={title}
-                                            meta={meta}
-                                            onClick={() => {}}
-                                        />
-                                    </Card>
-                                ))}
-                            </div>
-                        </Field>
-                        <Field label="SOUL.md">
-                            <TextArea
-                                ariaLabel="SOUL.md"
-                                value={soul}
-                                onChange={setSoul}
-                                rows={8}
-                                placeholder="Who is this bot and how does it work?"
-                                inputClassName="font-mono text-sm"
-                            />
-                        </Field>
-                    </div>
-                ) : null}
-                {page === "skills" ? (
-                    <SkillsSection bot={name || "it"} compactDetails />
-                ) : null}
-                {page === "tools" ? (
-                    <ToolsSection bot={name || "it"} hints={false} />
-                ) : null}
-                {page === "cmds" ? (
-                    <CommandsSection hint="It may run these without asking you." />
-                ) : null}
-                {page === "model" ? <ModelSection /> : null}
-            </BotWindow>
-        </Overlay>
+                    </Field>
+                </div>
+            ) : null}
+            {page === "skills" ? (
+                <SkillsSection bot={name || "it"} compactDetails />
+            ) : null}
+            {page === "tools" ? (
+                <ToolsSection bot={name || "it"} hints={false} />
+            ) : null}
+            {page === "cmds" ? (
+                <CommandsSection hint="It may run these without asking you." />
+            ) : null}
+            {page === "model" ? <ModelSection /> : null}
+        </BotWindow>
     );
 }
 
 // Bots in the registry, to get into your library (mock data).
-const REGISTRY = [
+export const REGISTRY = [
     {
         name: "Inbox digest",
         initials: "Id",
@@ -925,7 +972,7 @@ const REGISTRY = [
     },
 ];
 
-const asChoice = (b) => ({
+export const asChoice = (b) => ({
     name: b.name,
     initials: b.initials,
     desc: b.line,
@@ -941,7 +988,7 @@ const asChoice = (b) => ({
  * does, its skills and tools, and where it's used or which registry package
  * it is. Its control (a tick, or Use here) sits at the right.
  */
-function BotChoice({ bot, control }) {
+export function BotChoice({ bot, control }) {
     const t = useDashTokens();
     return (
         <Card variant="outline" padding="p-3">
@@ -1113,9 +1160,12 @@ export function AddBotsWindow({
                                     { value: "registry", label: "Registry" },
                                 ]}
                             />
-                            <Button3 size="sm" onClick={onMake}>
-                                + Make a new bot
-                            </Button3>
+                            {/* 68: opens the Create window on Making: a bot. */}
+                            <Changed n="68">
+                                <Button3 size="sm" onClick={onMake}>
+                                    + Make a new bot
+                                </Button3>
+                            </Changed>
                         </div>
                         <SearchInput
                             placeholder={

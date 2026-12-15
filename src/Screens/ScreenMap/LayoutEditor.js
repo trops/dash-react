@@ -139,7 +139,9 @@ function EditCell({ title, children }) {
     );
 }
 
-function EmptyEditCell() {
+/** An empty cell: Add widget, and Build with AI (76: Create, over the
+ * editor, at Making a widget › Ask AI for this cell). */
+function EmptyEditCell({ onBuild = null }) {
     return (
         <div
             style={col({
@@ -155,10 +157,12 @@ function EmptyEditCell() {
                 <Icon icon="plus" />
                 Add widget
             </Button2>
-            <Button3>
-                <Icon icon="wand-magic-sparkles" />
-                Build with AI
-            </Button3>
+            <Changed n="76">
+                <Button3 onClick={onBuild}>
+                    <Icon icon="wand-magic-sparkles" />
+                    Build with AI
+                </Button3>
+            </Changed>
         </div>
     );
 }
@@ -345,7 +349,18 @@ export function LayoutEditorScreen({ s, set, go, initialTab = "add" }) {
                         <EditCell title="Runs this week">
                             <RunsBody />
                         </EditCell>
-                        <EmptyEditCell />
+                        <EmptyEditCell
+                            onBuild={() =>
+                                go({
+                                    create: {
+                                        making: "widget",
+                                        from: "cell",
+                                        way: "ai",
+                                        cell: { row: 2, col: 2 },
+                                    },
+                                })
+                            }
+                        />
                     </div>
                 </Changed>
             </main>

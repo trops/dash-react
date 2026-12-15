@@ -6,6 +6,7 @@ import { PanelHeader } from "../../Common/Composites/PanelHeader";
 import { Panel, Panel2 } from "../../Common/Panel";
 import { Card } from "../../Common/Card";
 import { ActionMenu } from "../../Common/ActionMenu";
+import { AlertBanner } from "../../Common/AlertBanner";
 import { Tag } from "../../Common/Tag";
 import { Button, Button2, Button3 } from "../../Common/Button";
 import { ButtonIcon3 } from "../../Common/ButtonIcon";
@@ -643,9 +644,11 @@ function NewBotStep({ idx, footer, team, onMake, onPick, onFind }) {
                         <Button2 size="sm" onClick={onFind}>
                             Find a bot: yours or the registry
                         </Button2>
-                        <Button3 size="sm" onClick={onMake}>
-                            + Make a new bot
-                        </Button3>
+                        <Changed n="66">
+                            <Button3 size="sm" onClick={onMake}>
+                                + Make a new bot
+                            </Button3>
+                        </Changed>
                     </div>
                     <SectionLabel variant="sans" weight="semibold">
                         On this team
@@ -766,6 +769,46 @@ function StopDetail({ step, idx, footer }) {
     );
 }
 
+/**
+ * Call 1 B: how jobs run stays on the Workflow. With nothing picked in the
+ * line, the right panel is How it runs (mark 57).
+ */
+function HowItRuns() {
+    const [standard, setStandard] = useState(true);
+    const [askStart, setAskStart] = useState(true);
+    const [askMerge, setAskMerge] = useState(true);
+    return (
+        <Changed n="57" block>
+            <div style={col({ gap: 12 })}>
+                <DetailHead kicker="The whole workflow" title="How it runs" />
+                <Card variant="outline" padding="px-4 pt-1 pb-2">
+                    <TriggerRow
+                        first
+                        label="Bots pass work in a standard format"
+                        on={standard}
+                        onFlip={setStandard}
+                    />
+                </Card>
+                <Field label="Stop and ask me before">
+                    <Card variant="outline" padding="px-4 pt-1 pb-2">
+                        <TriggerRow
+                            first
+                            label="Starting the work"
+                            on={askStart}
+                            onFlip={setAskStart}
+                        />
+                        <TriggerRow
+                            label="Merging"
+                            on={askMerge}
+                            onFlip={setAskMerge}
+                        />
+                    </Card>
+                </Field>
+            </div>
+        </Changed>
+    );
+}
+
 function EndDetail({ w, call3 }) {
     return (
         <>
@@ -815,20 +858,78 @@ function EndDetail({ w, call3 }) {
 
 // ---- Test (call 5): the setup checks and a test job, in one place --------------
 
-export function TestSheet({ w, go, dash }) {
-    const checks =
-        dash === "Code Factory"
-            ? [
-                  ["Connections: GitHub, Jira", true],
-                  ["Work folder · ~/Code/dash", true],
-                  ["Every step's bot has the tools it needs", true],
-                  ["The lead takes tasks", true],
-              ]
-            : [
-                  ["Connections: Gmail", true],
-                  ["Every step's bot has the tools it needs", true],
-                  ["The result has a widget to show in", true],
-              ];
+/**
+ * Call 5 A: no Team setup sheet. Test holds the setup checks (each failing
+ * one with Go to it), the repos' state and a test job, which waits until
+ * every check passes (marks 58–60). `failing` draws a team that can't take
+ * work yet: Triage reads Slack, which has no account, and package commands
+ * are off.
+ */
+export function TestSheet({ w, go, dash, failing = false }) {
+    const code = dash === "Code Factory";
+    const [commandsOn, setCommandsOn] = useState(!failing);
+    const [item, setItem] = useState("item");
+    const [other, setOther] = useState("");
+    const toConnections = (svc) =>
+        go({
+            test: false,
+            overlay: "dashSettings",
+            settingsPage: "connections",
+            connSvc: svc,
+        });
+    // [label, ok, fix label, fix]
+    const checks = code
+        ? [
+              [
+                  failing
+                      ? "Connections: Triage has no Slack account"
+                      : "Connections: GitHub, Jira",
+                  !failing,
+                  "Go to it",
+                  () => toConnections("Slack"),
+              ],
+              ["Work folder · ~/Code/dash", true],
+              ["Every step's bot has the tools it needs", true],
+              ["The lead takes tasks", true],
+              [
+                  commandsOn
+                      ? "Package commands are on"
+                      : "Package commands are off",
+                  commandsOn,
+                  "Review and turn on",
+                  () => setCommandsOn(true),
+              ],
+          ]
+        : [
+              ["Connections: Gmail", true],
+              ["Every step's bot has the tools it needs", true],
+              ["The result has a widget to show in", true],
+          ];
+    const repos = code
+        ? [
+              "dash-core: clean, on master",
+              "dash-electron: clean, on master",
+              "dash-react: clean, on master",
+          ]
+        : [];
+    const fails = checks.filter((c) => !c[1]).length;
+    const why = fails
+        ? `${fails} setup check${fails > 1 ? "s fail" : " fails"}. Fix ${fails > 1 ? "them" : "it"} above first.`
+        : null;
+    const checkRow = ([label, ok, fixLabel, fix]) => (
+        <ListRow
+            key={label}
+            leading={<StatusBadge compact state={ok ? "success" : "warning"} />}
+            title={label}
+            control={
+                !ok && fix ? (
+                    <Changed n="58">
+                        <Button3 size="sm" title={fixLabel} onClick={fix} />
+                    </Changed>
+                ) : null
+            }
+        />
+    );
     return (
         <aside
             aria-label="Test"
@@ -858,7 +959,13 @@ export function TestSheet({ w, go, dash }) {
                                 />
                             }
                         />
-                        <div style={col({ gap: 16, padding: 20 })}>
+                        <div
+                            style={col({
+                                gap: 16,
+                                padding: 20,
+                                overflow: "auto",
+                            })}
+                        >
                             <Card
                                 variant="outline"
                                 title="Setup"
@@ -866,51 +973,88 @@ export function TestSheet({ w, go, dash }) {
                                     <Button3 size="sm">Check again</Button3>
                                 }
                             >
-                                {checks.map(([label, ok]) => (
-                                    <ListRow
-                                        key={label}
-                                        leading={
-                                            <StatusBadge
-                                                compact
-                                                state={
-                                                    ok ? "success" : "warning"
-                                                }
-                                            />
-                                        }
-                                        title={label}
-                                    />
-                                ))}
+                                <Changed n="58" block>
+                                    <div>{checks.map(checkRow)}</div>
+                                </Changed>
+                                {repos.length ? (
+                                    <Changed n="58" block>
+                                        <div>
+                                            {repos.map((r) =>
+                                                checkRow([r, true])
+                                            )}
+                                        </div>
+                                    </Changed>
+                                ) : null}
                             </Card>
                             <Card variant="outline" title="Run a test job">
                                 <div style={col({ gap: 12 })}>
                                     <Field label="Item to run">
-                                        <SelectInput
-                                            size="sm"
-                                            ariaLabel="Item to run"
-                                            value="item"
-                                            options={[
-                                                {
-                                                    value: "item",
-                                                    label: w.item,
-                                                },
-                                            ]}
-                                        />
+                                        <Changed n="59" block>
+                                            <div style={col({ gap: 8 })}>
+                                                <SelectInput
+                                                    size="sm"
+                                                    ariaLabel="Item to run"
+                                                    value={item}
+                                                    onChange={setItem}
+                                                    options={[
+                                                        {
+                                                            value: "item",
+                                                            label: w.item,
+                                                        },
+                                                        {
+                                                            value: "other",
+                                                            label: code
+                                                                ? "Another ticket…"
+                                                                : "Another item…",
+                                                        },
+                                                    ]}
+                                                />
+                                                {item === "other" ? (
+                                                    <InputText
+                                                        ariaLabel={
+                                                            code
+                                                                ? "Ticket"
+                                                                : "Item"
+                                                        }
+                                                        placeholder={
+                                                            code
+                                                                ? "e.g. DASH-240"
+                                                                : "What to run it on"
+                                                        }
+                                                        value={other}
+                                                        onChange={setOther}
+                                                    />
+                                                ) : null}
+                                            </div>
+                                        </Changed>
                                     </Field>
                                     <Caption block>
                                         A self-test runs every step but takes no
                                         outward action: no PR, comment, merge or
                                         message.
                                     </Caption>
-                                    <div>
-                                        <Button
-                                            onClick={() =>
-                                                go({ test: false, jobs: true })
-                                            }
-                                        >
-                                            <Icon icon="flask" />
-                                            Run a test job
-                                        </Button>
-                                    </div>
+                                    <Changed n="60" block>
+                                        <div style={col({ gap: 4 })}>
+                                            <div>
+                                                <Button
+                                                    disabled={!!why}
+                                                    tooltip={why || undefined}
+                                                    onClick={() =>
+                                                        go({
+                                                            test: false,
+                                                            jobs: true,
+                                                        })
+                                                    }
+                                                >
+                                                    <Icon icon="flask" />
+                                                    Run a test job
+                                                </Button>
+                                            </div>
+                                            {why ? (
+                                                <Caption block>{why}</Caption>
+                                            ) : null}
+                                        </div>
+                                    </Changed>
                                 </div>
                             </Card>
                         </div>
@@ -941,6 +1085,9 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
     const patch = (p) => setW((x) => ({ ...x, ...p }));
     const sel = s.sel === undefined ? "start" : s.sel;
     const pick = (v) => set({ sel: v });
+    // Clicking the picked block again picks nothing: the panel shows How it
+    // runs (call 1 B).
+    const toggle = (v) => pick(sel === v ? null : v);
     const isNew = s.dash === "Inbox summary";
     const empty = !w.steps.some((x) => !x.pending);
     const end = w.steps.length;
@@ -1038,17 +1185,39 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                                 <Icon icon="play" />
                                 Run now
                             </Button>
-                            <ButtonIcon3
-                                icon={s.paused ? "play" : "pause"}
-                                variant="outline"
-                                disabled={empty}
-                                ariaLabel={
-                                    s.paused
-                                        ? "Resume the workflow"
-                                        : "Pause the workflow"
-                                }
-                                onClick={() => set({ paused: !s.paused })}
-                            />
+                            {s.paused ? (
+                                <Changed n="62">
+                                    <span style={row({ gap: 8 })}>
+                                        <Button2
+                                            disabled={empty || !!s.setupFails}
+                                            tooltip={
+                                                s.setupFails
+                                                    ? "Test must pass first"
+                                                    : disabledWhy
+                                            }
+                                            onClick={() =>
+                                                set({ paused: false })
+                                            }
+                                        >
+                                            <Icon icon="play" />
+                                            Resume
+                                        </Button2>
+                                        {s.setupFails ? (
+                                            <Caption>
+                                                Test must pass first
+                                            </Caption>
+                                        ) : null}
+                                    </span>
+                                </Changed>
+                            ) : (
+                                <ButtonIcon3
+                                    icon="pause"
+                                    variant="outline"
+                                    disabled={empty}
+                                    ariaLabel="Pause the workflow"
+                                    onClick={() => set({ paused: true })}
+                                />
+                            )}
                             <Button2 disabled={empty} tooltip={disabledWhy}>
                                 <Icon icon="stop" />
                                 Stop
@@ -1071,6 +1240,36 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                         </div>
                     </Changed>
                 </div>
+                {s.setupFails ? (
+                    <div style={{ padding: "12px 24px 0" }}>
+                        <Changed n="61" block>
+                            <AlertBanner
+                                variant="warning"
+                                quiet
+                                animate={false}
+                                title="This team can't take work yet"
+                            >
+                                <span style={row({ gap: 8 })}>
+                                    <span
+                                        className="text-xs"
+                                        style={{ flex: 1 }}
+                                    >
+                                        Triage has no Slack account, and package
+                                        commands are off. Test shows what to
+                                        fix.
+                                    </span>
+                                    <Button3
+                                        size="sm"
+                                        onClick={() => go({ test: true })}
+                                    >
+                                        <Icon icon="flask" />
+                                        Test
+                                    </Button3>
+                                </span>
+                            </AlertBanner>
+                        </Changed>
+                    </div>
+                ) : null}
                 <div
                     style={row({
                         alignItems: "stretch",
@@ -1091,7 +1290,7 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                         <Block dashed selected={sel === "start"}>
                             <ListRow
                                 className="rounded-none px-2 py-1"
-                                onClick={() => pick("start")}
+                                onClick={() => toggle("start")}
                                 ariaCurrent={sel === "start"}
                                 icon={
                                     <KindIcon
@@ -1113,7 +1312,7 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                                     step={st}
                                     n={i + 1}
                                     selected={sel === i}
-                                    onPick={() => pick(i)}
+                                    onPick={() => toggle(i)}
                                 />
                             </React.Fragment>
                         ))}
@@ -1130,7 +1329,7 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                         <Block dashed selected={sel === "end"}>
                             <ListRow
                                 className="rounded-none px-2 py-1"
-                                onClick={() => pick("end")}
+                                onClick={() => toggle("end")}
                                 ariaCurrent={sel === "end"}
                                 icon={
                                     <KindIcon
@@ -1165,6 +1364,7 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                                 defaultPadding="p-4"
                             >
                                 <div style={col({ gap: 12 })}>
+                                    {sel === null ? <HowItRuns /> : null}
                                     {sel === "start" ? (
                                         <StartsWhen
                                             w={w}
@@ -1180,7 +1380,15 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                                             idx={sel}
                                             footer={footer}
                                             team={s.dash}
-                                            onMake={() => go({ addBot: sel })}
+                                            onMake={() =>
+                                                go({
+                                                    create: {
+                                                        making: "bot",
+                                                        from: "step",
+                                                        step: sel,
+                                                    },
+                                                })
+                                            }
                                             onFind={() => setFinding(true)}
                                             onPick={pickBot}
                                         />
@@ -1224,7 +1432,14 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                         </div>
                     </aside>
                 </div>
-                {s.test ? <TestSheet w={w} go={go} dash={s.dash} /> : null}
+                {s.test ? (
+                    <TestSheet
+                        w={w}
+                        go={go}
+                        dash={s.dash}
+                        failing={!!s.setupFails}
+                    />
+                ) : null}
                 {finding && typeof sel === "number" ? (
                     <AddBotsWindow
                         team={s.dash}
@@ -1233,7 +1448,13 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                         onClose={() => setFinding(false)}
                         onMake={() => {
                             setFinding(false);
-                            go({ addBot: sel });
+                            go({
+                                create: {
+                                    making: "bot",
+                                    from: "step",
+                                    step: sel,
+                                },
+                            });
                         }}
                         onUse={(name) => {
                             pickBot(name);
