@@ -666,8 +666,8 @@ function NewBotStep({ idx, footer, team, onMake, onPick, onFind }) {
  * A check step. 86 (DASH-350, a change to the approved DASH-337 board):
  * Pick a check lists the library (Settings › Workflow checks) grouped by
  * source, and a new check step starts on it. Run a command and A bot's verdict are
- * as drawn. 87 (John, 2026-12-16): Make with AI in the panel's header opens
- * Create straight at Describe it; the check lands on this step.
+ * as drawn. 87 (John, 2026-12-16): + New check in the panel's header opens
+ * Create on the check's ways (89); whichever way, it lands on this step.
  */
 function CheckDetail({ step, idx, footer, onMake, landed = null }) {
     const [kind, setKind] = useState(step.kind || "lib");
@@ -682,8 +682,8 @@ function CheckDetail({ step, idx, footer, onMake, landed = null }) {
                 action={
                     <Changed n="87">
                         <Button2 size="sm" onClick={onMake}>
-                            <Icon icon="wand-magic-sparkles" />
-                            Make with AI
+                            <Icon icon="plus" />
+                            New check
                         </Button2>
                     </Changed>
                 }
@@ -1459,7 +1459,6 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                                                         making: "check",
                                                         from: "step",
                                                         step: sel,
-                                                        way: "describe",
                                                     },
                                                 })
                                             }

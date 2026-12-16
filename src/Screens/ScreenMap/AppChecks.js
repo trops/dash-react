@@ -48,10 +48,10 @@ import { Changed, Icon, col, openBlocked, row } from "./Frame";
  *      it was made for).
  *   86 Workflow › a check step › Pick a check lists the library, grouped by
  *      source (change to the approved DASH-337 board).
- *   87 The step panel's header has Make with AI, across from the step's
- *      title: Create opens straight at Describe it, For: the step, and the
- *      check lands on the step (John, 2026-12-16; it was a "+ Make a new
- *      check…" row at the end of the list).
+ *   87 The step panel's header has + New check, across from the step's
+ *      title, as Settings' (John, 2026-12-16): Create opens on the ways
+ *      (89), For: the step, and the check lands on the step whichever way
+ *      makes it.
  *   88 A workflow from the registry brings its checks: they show under Your
  *      checks or From packages with "came with <workflow>".
  *   89 Making a check has ways, like every Create kind (John, 2026-12-16:
@@ -1000,7 +1000,7 @@ export function useChecksPage({ s, go }) {
 
 /**
  * The library, grouped by source, in a step's panel. Picking one puts it
- * on the step. A new one is made with the panel header's Make with AI (87).
+ * on the step. A new one is made with the panel header's + New check (87).
  */
 export function CheckPicker({ picked, onPick, extra = null }) {
     const t = useDashTokens();

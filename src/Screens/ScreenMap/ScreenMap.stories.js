@@ -587,7 +587,7 @@ export const CreateCheckSaved = story(
 export const WorkflowNewCheck = story(
     { screen: "workflow", sel: 3, newCheckAt: 3 },
     {},
-    "Change to the approved DASH-337 board. 86 + › Check the work: a new check step starts on Pick a check, which lists the library grouped by source (Your checks · From packages · Built in) with a search; the picked check's inputs follow. 87 Make with AI in the panel's header, across from the step's title, opens Create at Describe it. Run a command and A bot's verdict are as drawn."
+    "Change to the approved DASH-337 board. 86 + › Check the work: a new check step starts on Pick a check, which lists the library grouped by source (Your checks · From packages · Built in) with a search; the picked check's inputs follow. 87 + New check in the panel's header, across from the step's title (as Settings' + New check), opens Create on the check's ways. Run a command and A bot's verdict are as drawn."
 );
 
 export const WorkflowNewCheckMake = story(
@@ -595,10 +595,10 @@ export const WorkflowNewCheckMake = story(
         screen: "workflow",
         sel: 3,
         newCheckAt: 3,
-        create: { making: "check", from: "step", step: 3, way: "describe" },
+        create: { making: "check", from: "step", step: 3 },
     },
     {},
-    "87 The step's Make with AI opens Create over the workflow straight at Describe it, For: Code Factory — Fix DASH bugs, step 4. Describe it, read it, Save check; it lands on the step. ← Back shows every other way to make it (89)."
+    "87 The step's + New check opens Create over the workflow on the check's ways (89), For: Code Factory — Fix DASH bugs, step 4: Describe it, Run a command, A bot's verdict, Write it yourself, the registry or a copy. Whichever way, Save check puts it on the step."
 );
 
 export const WorkflowNewCheckLanded = story(
@@ -609,7 +609,7 @@ export const WorkflowNewCheckLanded = story(
         checkLanded: "Plan lists files and their tests",
     },
     {},
-    "87 After Save check and Done: the new check is on step 4, picked in Pick a check under Your checks (Just made), with its inputs. It's in Settings › Workflow checks too."
+    "87 After Save check and Done (any way): the new check is on step 4, picked in Pick a check under Your checks (Just made), with its inputs. It's in Settings › Workflow checks too."
 );
 
 // ---- One bot on many teams (John, 2026-12-11) ------------------------------------
