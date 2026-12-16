@@ -9,7 +9,7 @@ import "../../tailwind.css";
  *   1. Dashboard: Edit layout, ⚙ Dashboard settings, Workflow, Jobs.
  *   2. Layout editor: the grid's gutters, Cancel and Save in the title row.
  *   3. Dashboard settings: one window, including the team.
- *   4. Workflow: Run now, Pause, Stop, Test, and the only "What starts a job".
+ *   4. Workflow: Run now, Pause, Stop, Setup, and the only "What starts a job".
  *   5. Jobs: this dashboard's work.
  * The team lead's icon sits in a thin right sidebar on every screen.
  *
@@ -177,7 +177,7 @@ export const DashboardSettingsWiring = story(
 export const Workflow = story(
     { screen: "workflow" },
     {},
-    "4 Run now, Pause, Stop, Test and Jobs in the header. 8 one workflow per dashboard: no switcher. 10 + at the end of the workflow. What starts a job is the only place a job's start is set."
+    "4 Run now, Pause, Stop, Setup and Jobs in the header. 81 Setup · Ready: every element each step's bot needs is set. 8 one workflow per dashboard: no switcher. 10 + at the end of the workflow. What starts a job is the only place a job's start is set."
 );
 
 export const WorkflowCall1B = story(
@@ -198,22 +198,47 @@ export const BotWindow = story(
     "The bot window, without When it runs (its trigger is the Workflow's What starts a job; its result is When it ends)."
 );
 
-export const TestCall5 = story(
-    { screen: "workflow", test: true },
-    {},
-    "Call 5 A: no Team setup sheet; Test holds its checks and the test job (the old Setup & test and Run a first job). 58 setup rows (Package commands), the repos' state. 59 Item to run: Another ticket… shows a field. 60 Run a test job waits while a check fails."
+// Proposed, awaiting approval (marks 81–85): Setup replaces Test. A team
+// downloaded from the registry has no test data, so nothing is run; every
+// element each step's bot needs is checked on its own instead.
+
+export const SetupJustDownloaded = story(
+    { screen: "workflow", setup: true, setupFails: true, paused: true },
+    { call1: "B" },
+    "Proposed (81–85). A: Code Factory just downloaded from the registry. 81 Setup · 4 to fix in the header. 82 Setup: each step's bot in workflow order (Triage, Planner, Coder, Reviewer; the lead isn't a step), one row per thing it needs, ✓ or ✗ with a plain reason; checked on its own, no test item, test job or Check again. 83 each ✗ row's button opens the app's own place, no forms in the panel: Connect → Settings › Providers & tools at that service's setup, Sign in → Settings › AI models, Set in Team → Dashboard settings › Team (Work folder and other required values). Fixing one fixes it for every bot. 84 the banner names the first problem, with Setup. 85 Resume: Fix setup first."
 );
 
-export const TestCall5Failing = story(
-    { screen: "workflow", test: true, setupFails: true, paused: true },
+export const SetupConnectJira = story(
+    {
+        screen: "workflow",
+        setup: true,
+        setupFails: true,
+        paused: true,
+        overlay: "appSettings",
+        appPage: "providers",
+        provFlow: "newEntry",
+        provEntry: "Atlassian (Jira + Confluence)",
+    },
     { call1: "B" },
-    "Call 5 A, failing: Triage has no Slack account (58 Go to it opens Connections at Slack) and package commands are off (58 Review and turn on). 60 Run a test job is disabled and says why."
+    "Proposed (83). Setup › Triage › Jira › Connect opens Settings › Providers & tools at Jira's setup (Dash's catalog server Atlassian (Jira + Confluence)), over the Workflow with Setup still open behind it. Saving it adds the provider; Setup checks again on its own."
+);
+
+export const DryRunWindow = story(
+    { screen: "workflow", dryRun: true },
+    {},
+    "86 (DASH-349, the owner's design). Dry run next to Setup in the header, always there (off only with no steps; a failing setup doesn't turn it off). It opens one centered window, Dry run · Fix DASH bugs: every step in order, each with a box, all on at first; an unchecked step is muted and says skipped, and a bot whose setup fails (other than an empty value) says Needs setup and can't be included. The first included bot step asks What should it work on? (Ticket, since Triage has a ticket source; Link; Text). Each included bot shows the values it reads (an empty one is a field, for this run only) and its options (Approve plans: Ask me / Auto-approve); a later one gets the bot before's handoff. N of M steps · your answers are kept for next time, Cancel, Start dry run (off until the first step has its input). Start opens the job on the Jobs screen."
+);
+
+export const SetupReady = story(
+    { screen: "workflow", setup: true, paused: true },
+    { call1: "B" },
+    "Proposed (81–85). B: everything set. 81 Setup · Ready. 82 every row ✓ and still listed (the same rows in every state). No banner; Resume is on."
 );
 
 export const WorkflowCantTakeWork = story(
     { screen: "workflow", setupFails: true, paused: true },
     { call1: "B" },
-    "61 This team can't take work yet, with Test. 62 Resume (it replaces Go live) is disabled: Test must pass first."
+    "61 This team can't take work yet (approved). Proposed: 84 its reason names the first problem (Triage: connect Jira) and its button is Setup. 85 Resume is disabled: Fix setup first."
 );
 
 export const WorkflowHowItRuns = story(
