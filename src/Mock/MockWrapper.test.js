@@ -37,9 +37,10 @@ describe("theme fixtures", () => {
     });
 
     it("give each theme the app's accent: the first colourful channel", () => {
-        // theme-1's primary is grey, so its accent comes from blue; hex's
-        // from emerald. The two themes must look different.
-        expect(theme1.cssVarsByMode.light["--accent"]).toBe("#3b82f6");
+        // theme-1 (Dash's Default 1: gray, indigo, blue) has a grey primary,
+        // so its accent comes from indigo; hex's from emerald. The two
+        // themes must look different.
+        expect(theme1.cssVarsByMode.light["--accent"]).toBe("#6366f1");
         expect(hex.cssVarsByMode.light["--accent"]).toBe("#10b981");
         expect(theme1.cssVarsByMode.dark["--bg"]).not.toEqual(
             hex.cssVarsByMode.dark["--bg"]
