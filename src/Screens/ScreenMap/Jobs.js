@@ -97,11 +97,96 @@ const FILES = {
     10: "src/utils/format.js",
 };
 
+/** A step's log lines (the conversation view's Build log, as the app draws it). */
+const LOGS = {
+    Setup: {
+        why: "Started by the job",
+        lines: [
+            ["11:38", "Setup was told: make the workspace for DASH-251", true],
+            ["11:38", "Cloned dash-core into ~/DashFactory/DASH-251"],
+            ["11:38", "Made branch fix/251"],
+        ],
+        said: "Setup said: the workspace is ready on fix/251.",
+    },
+    Triage: {
+        why: "Started by the ticket DASH-251",
+        lines: [
+            ["11:38", "Triage was told: size DASH-251 and label it", true],
+            ["11:38", "Read the ticket DASH-251"],
+            ["11:38", "Set size S and label bug"],
+        ],
+        said: "Triage said: picked up DASH-251 (bug, size S).",
+    },
+    Planner: {
+        why: "Started by Triage's handoff",
+        lines: [
+            [
+                "11:38",
+                "Planner was told: plan DASH-251 from Triage's handoff",
+                true,
+            ],
+            ["11:39", "Read src/utils/format.js"],
+            ["11:39", "Read test/format.test.js"],
+            ["11:40", "Wrote the plan: 3 steps"],
+        ],
+        said: "Planner said: the plan is ready. Format the absolute value, then put the sign back; add tests for -999, -1200 and -1,500,000; open a pull request.",
+    },
+};
+
+/**
+ * One step's log, opened from its row (John, 2026-12-16: "the logs in an
+ * accordion view for each bot"): what it was told, what it did, Copy log,
+ * What this bot was given, and its earlier runs. A step still to come says
+ * so.
+ */
+function StepLog({ bot }) {
+    const log = LOGS[bot];
+    if (!log) {
+        return <Caption block>{`${bot} hasn't started yet.`}</Caption>;
+    }
+    const link = (text) => (
+        <button type="button" className="underline">
+            {text}
+        </button>
+    );
+    return (
+        <div style={col({ gap: 8 })}>
+            <Caption block>{log.why}</Caption>
+            <div
+                className="font-mono text-xs"
+                style={col({
+                    gap: 4,
+                    borderLeft: "2px solid var(--hairline)",
+                    paddingLeft: 10,
+                })}
+            >
+                {log.lines.map(([at, text, told]) => (
+                    <span key={text}>
+                        {`${at} · ${text}`}
+                        {told ? <> · {link("see what it was told")}</> : null}
+                    </span>
+                ))}
+            </div>
+            <span style={row({ gap: 8 })}>
+                <Caption>Its activity</Caption>
+                {link("Copy log")}
+            </span>
+            <span className="text-sm">{log.said}</span>
+            <span className="text-xs">{link("What this bot was given")}</span>
+            <div>
+                <Button3 size="sm" title={`${bot}'s earlier runs`} />
+            </div>
+        </div>
+    );
+}
+
 /** One job: its steps, what needs you, its files, and Stop / Run again. */
 export function JobView({ s, set, onClose = null }) {
     const n = s.job || 12;
     const job = JOBS.find((j) => j.n === n) || JOBS[0];
     const planDone = !!s.planDone;
+    // Each step opens to its bot's log; the one that needs you is open.
+    const [opened, setOpened] = React.useState({ Planner: true });
     const ticket = (job.title.match(/DASH-\d+/) || ["DASH-251"])[0];
     const live = job.group === "running";
     const needsYou = n === 12 && !planDone;
@@ -169,24 +254,37 @@ export function JobView({ s, set, onClose = null }) {
                                 : job.title
                         }
                     />
-                    <div>
-                        {stepsFor(n, planDone).map(([title, st, w]) => (
-                            <ListRow
-                                key={title}
-                                title={title}
-                                leading={<StatusBadge compact state={st} />}
-                                control={
-                                    /\d (s|min)$/.test(w) ? (
-                                        <Caption>{w}</Caption>
-                                    ) : (
-                                        <StatusBadge dot={false} state={st}>
-                                            {w}
-                                        </StatusBadge>
-                                    )
-                                }
-                            />
-                        ))}
-                    </div>
+                    <Changed n="87" block>
+                        <div>
+                            {stepsFor(n, planDone).map(([title, st, w]) => (
+                                <ListRow
+                                    key={title}
+                                    title={title}
+                                    expanded={!!opened[title.split(" · ")[0]]}
+                                    onToggle={(v) =>
+                                        setOpened({
+                                            ...opened,
+                                            [title.split(" · ")[0]]: v,
+                                        })
+                                    }
+                                    expandLabel={`${title.split(" · ")[0]}'s log`}
+                                    details={
+                                        <StepLog bot={title.split(" · ")[0]} />
+                                    }
+                                    leading={<StatusBadge compact state={st} />}
+                                    control={
+                                        /\d (s|min)$/.test(w) ? (
+                                            <Caption>{w}</Caption>
+                                        ) : (
+                                            <StatusBadge dot={false} state={st}>
+                                                {w}
+                                            </StatusBadge>
+                                        )
+                                    }
+                                />
+                            ))}
+                        </div>
+                    </Changed>
                     {needsYou ? (
                         <Card
                             className="dr-chat-answer"
