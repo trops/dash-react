@@ -9,7 +9,7 @@ import "@testing-library/jest-dom";
 import { ThemeContext } from "@dash/Context";
 import { MockWrapper, MockFrameContext, mock } from "@dash/Mock";
 import preview, { withThemes } from "../../.storybook/preview";
-import { themes, theme1, hex } from "../../.storybook/themes";
+import { themes, theme1, hex, indigo } from "../../.storybook/themes";
 
 const Probe = ({ id = "probe" }) => {
     const { currentTheme, themeVariant, themeKey } = useContext(ThemeContext);
@@ -37,9 +37,10 @@ describe("theme fixtures", () => {
     });
 
     it("give each theme the app's accent: the first colourful channel", () => {
-        // theme-1's primary is grey, so its accent comes from blue; hex's
-        // from emerald. The two themes must look different.
-        expect(theme1.cssVarsByMode.light["--accent"]).toBe("#3b82f6");
+        // theme-1 (Dash's Default 1: gray, indigo, blue) has a grey primary,
+        // so its accent comes from indigo; hex's from emerald. The two
+        // themes must look different.
+        expect(theme1.cssVarsByMode.light["--accent"]).toBe("#6366f1");
         expect(hex.cssVarsByMode.light["--accent"]).toBe("#10b981");
         expect(theme1.cssVarsByMode.dark["--bg"]).not.toEqual(
             hex.cssVarsByMode.dark["--bg"]
@@ -138,7 +139,11 @@ describe("portalMode (DASH-279)", () => {
         const root = document.documentElement;
         expect(root).toHaveAttribute("data-design", "aurora");
         expect(root).toHaveAttribute("data-mode", "light");
-        expect(root.style.getPropertyValue("--accent")).toBe("#5b58e6");
+        // The boards' theme takes Dash's theme math (Default 1): indigo-500.
+        expect(root.style.getPropertyValue("--accent")).toBe(
+            indigo.cssVarsByMode.light["--accent"]
+        );
+        expect(indigo.cssVarsByMode.light["--accent"]).toBe("#6366f1");
         unmount();
         expect(root).not.toHaveAttribute("data-mode");
     });
