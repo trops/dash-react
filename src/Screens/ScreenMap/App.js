@@ -48,6 +48,8 @@ const START = {
     appPage: null,
     provSel: null,
     provFlow: null,
+    provConnEdit: false,
+    provExtra: null,
     connSvc: null,
     skillSel: null,
     skillMode: null,

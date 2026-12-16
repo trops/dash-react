@@ -436,6 +436,29 @@ export const SettingsProviderLlmConnector = story(
     "An LLM connector (38, was Claude connector): it signs in with the main LLM's account, its tools are grouped by what they do, and Remove from Dash leaves it in the Claude account."
 );
 
+export const SettingsProviderGithubEditConnection = story(
+    {
+        overlay: "appSettings",
+        appPage: "providers",
+        provSel: "trops",
+        provConnEdit: true,
+    },
+    {},
+    "How it connects at Edit… (41) on a stdio server: Transport, Runs and each env var with the sign-in field it takes (GITHUB_PERSONAL_ACCESS_TOKEN → token), + Add env var. Everything the old Edit connection form edited, in place; the page's Save applies it."
+);
+
+export const SettingsProviderRemoteEditConnection = story(
+    {
+        overlay: "appSettings",
+        appPage: "providers",
+        provSel: "Linear",
+        provExtra: "linear",
+        provConnEdit: true,
+    },
+    {},
+    "How it connects at Edit… (41) on a remote server that signs in with OAuth 2.0: Transport, Endpoint, Sign-in (None, API key (headers), OAuth 2.0 (browser sign-in)) with its scopes, client ID and client secret. API key (headers) shows each header's name and value template (Authorization → Bearer {{apiKey}}), as a WebSocket's headers do."
+);
+
 export const SettingsNewProvider = story(
     { overlay: "appSettings", appPage: "providers", provFlow: "new" },
     {},
