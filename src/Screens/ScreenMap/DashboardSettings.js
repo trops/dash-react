@@ -13,6 +13,7 @@ import { ButtonIcon3 } from "../../Common/ButtonIcon";
 import { SegmentedControl } from "../../Common/SegmentedControl";
 import { InputText } from "../../Common/Input/InputText";
 import { SelectInput } from "../../Common/Input/SelectInput";
+import { SearchInput } from "../../Common/Input/SearchInput";
 import { Checkbox } from "../../Common/Input/Checkbox";
 import { Switch } from "../../Common/Input/Switch";
 import { SubHeading } from "../../Common/Text/Heading";
@@ -429,15 +430,31 @@ function Connections({ dash, llmApiKey = false, initialService = null }) {
     );
 }
 
+// Wiring lists every event this dashboard can wire: its widgets' and its
+// team's bots' (each bot's completed and failed, and the tools it uses), as
+// the app does (John, 2026-12-16: "a widget might want to listen/subscribe
+// to a bot event"). Ten show, then "Show N more"; past ten a search box
+// finds an event or a sender. A team lead sends no events.
+const BOT_EVENTS = (names) =>
+    names.flatMap((name) => [
+        ["completed", `${name} (bot)`],
+        ["failed", `${name} (bot)`],
+    ]);
+const EVENTS_SHOWN = 10;
+
 function Wiring({ dash }) {
     const summary = dash === "Inbox summary";
+    const [query, setQuery] = useState("");
     const events = summary
-        ? [["Mail summarizer › Completed", "Bot"]]
+        ? BOT_EVENTS(["Mail summarizer"])
         : [
               ["ticketSelected", "Open tickets"],
               ["prSelected", "Pull requests"],
-              ["jobFinished", "Fix DASH bugs"],
+              ...BOT_EVENTS(["Triage", "Coder", "Reviewer", "Plan Reviewer"]),
           ];
+    // The rest: Tester's and Planner's completed and failed, and the
+    // events of the tools the bots use.
+    const more = summary ? 0 : 11;
     const listeners = summary
         ? [["Unread email summary", true]]
         : [
@@ -445,40 +462,62 @@ function Wiring({ dash }) {
               ["Fix DASH bugs (starts a job)", true],
               ["Runs this week", false],
           ];
+    const shown = events.slice(0, EVENTS_SHOWN);
     return (
-        <div
-            style={{
-                display: "grid",
-                gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)",
-                gap: 16,
-            }}
-        >
-            <Card variant="outline" title="When this happens" padding="p-2">
-                {events.map(([ev, from], i) => (
-                    <ListRow
-                        key={ev}
-                        title={ev}
-                        meta={`from ${from}`}
-                        chosen={i === 0}
-                        onClick={() => {}}
-                    />
-                ))}
-            </Card>
-            <Card variant="outline" title="Tell these" padding="p-2">
-                {listeners.map(([name, on]) => (
-                    <ListRow
-                        key={name}
-                        title={name}
-                        leading={
-                            <Checkbox
-                                checked={on}
-                                onChange={() => {}}
-                                ariaLabel={name}
+        <div style={col({ gap: 12 })}>
+            {events.length + more > EVENTS_SHOWN ? (
+                <SearchInput
+                    value={query}
+                    onChange={setQuery}
+                    placeholder="Find an event or a sender"
+                    ariaLabel="Find an event"
+                    inputClassName="h-9 py-0 text-sm"
+                />
+            ) : null}
+            <div
+                style={{
+                    display: "grid",
+                    gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)",
+                    gap: 16,
+                    alignItems: "start",
+                }}
+            >
+                <Card variant="outline" title="When this happens" padding="p-2">
+                    {shown.map(([ev, from], i) => (
+                        <ListRow
+                            key={`${ev}-${from}`}
+                            title={ev}
+                            meta={`from ${from}`}
+                            chosen={i === 0}
+                            onClick={() => {}}
+                        />
+                    ))}
+                    {more ? (
+                        <div className="px-2 py-1.5">
+                            <Button3
+                                title={`Show ${more} more`}
+                                size="sm"
+                                onClick={() => {}}
                             />
-                        }
-                    />
-                ))}
-            </Card>
+                        </div>
+                    ) : null}
+                </Card>
+                <Card variant="outline" title="Tell these" padding="p-2">
+                    {listeners.map(([name, on]) => (
+                        <ListRow
+                            key={name}
+                            title={name}
+                            leading={
+                                <Checkbox
+                                    checked={on}
+                                    onChange={() => {}}
+                                    ariaLabel={name}
+                                />
+                            }
+                        />
+                    ))}
+                </Card>
+            </div>
         </div>
     );
 }
@@ -728,6 +767,7 @@ export function DashboardSettingsScreen({
     call1 = "A",
     initialPage = "general",
 }) {
+    const t = useDashTokens();
     const [page, setPage] = useState(s.settingsPage || initialPage);
     const [addingBots, setAddingBots] = useState(!!s.teamAdding);
     const [added, setAdded] = useState([]);
@@ -801,15 +841,14 @@ export function DashboardSettingsScreen({
                             {body}
                         </div>
                     </SettingsModal.Body>
+                    {/* Save and Discard stay greyed until a change (John,
+                        2026-12-16: "Keep greyed until a change"). */}
                     <SettingsModal.Footer>
-                        <Button2
-                            title="Discard"
-                            onClick={() => go({ overlay: null })}
-                        />
-                        <Button
-                            title="Save"
-                            onClick={() => go({ overlay: null })}
-                        />
+                        <span className={`text-sm ${t.muted}`}>
+                            No unsaved changes
+                        </span>
+                        <Button2 title="Discard" disabled />
+                        <Button title="Save" disabled />
                     </SettingsModal.Footer>
                 </SettingsModal>
             </div>
