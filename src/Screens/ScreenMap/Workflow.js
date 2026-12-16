@@ -920,7 +920,9 @@ export const SETUP_NEEDS = {
                     fix: "connect",
                     svc: "Slack",
                     ok: "Connected · read",
-                    fail: "Not connected. Triage reads Slack.",
+                    // John 2026-12-16: nothing says what Triage does with
+                    // Slack, so it uses it.
+                    fail: "Not connected. Triage uses it.",
                 },
                 {
                     label: "Ticket source: Jira · DASH",
