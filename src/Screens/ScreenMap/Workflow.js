@@ -1111,101 +1111,94 @@ export function SetupSheet({ groups, open, go }) {
             }}
         >
             <Changed n="82" block inside>
+                {/* The header is the panel's own (a direct child, as in
+                    the app's SetupPanel), so it gets a panel header's size. */}
                 <Panel
                     padding={false}
                     spacing="p-0"
-                    className="dr-modal-surface"
+                    height=""
+                    className="dr-modal-surface flex flex-col"
                 >
-                    <div style={col({ height: H })}>
-                        <PanelHeader
-                            title="Setup"
-                            actions={
-                                <ButtonIcon3
-                                    icon="xmark"
-                                    ariaLabel="Close setup"
-                                    onClick={() => go({ setup: false })}
-                                />
-                            }
-                        />
-                        <div
-                            style={col({
-                                gap: 16,
-                                padding: 20,
-                                overflow: "auto",
-                            })}
-                        >
+                    <PanelHeader
+                        title="Setup"
+                        actions={
+                            <ButtonIcon3
+                                icon="xmark"
+                                ariaLabel="Close setup"
+                                onClick={() => go({ setup: false })}
+                            />
+                        }
+                    />
+                    <div
+                        style={col({
+                            gap: 16,
+                            padding: 20,
+                            overflow: "auto",
+                            height: H - 56,
+                        })}
+                    >
+                        <Caption block>
+                            {total
+                                ? `${total} to fix. Fixing one fixes it for every bot that needs it. `
+                                : "Every bot has what it needs for its step. "}
+                            Checked on its own when the workflow opens and
+                            whenever the team, its bots or their connections
+                            change.
+                        </Caption>
+                        {groups.length ? null : (
                             <Caption block>
-                                {total
-                                    ? `${total} to fix. Fixing one fixes it for every bot that needs it. `
-                                    : "Every bot has what it needs for its step. "}
-                                Checked on its own when the workflow opens and
-                                whenever the team, its bots or their connections
-                                change.
+                                Add a step: each step&apos;s bot shows here with
+                                what it needs.
                             </Caption>
-                            {groups.length ? null : (
-                                <Caption block>
-                                    Add a step: each step&apos;s bot shows here
-                                    with what it needs.
-                                </Caption>
-                            )}
-                            {groups.map((g) => {
-                                const n = setupProblems([g], open).length;
-                                return (
-                                    <Card
-                                        key={g.bot}
-                                        variant="outline"
-                                        padding="px-4 pt-3 pb-2"
-                                        title={g.bot}
-                                        actions={
-                                            <StatusBadge
-                                                dot={false}
-                                                state={
-                                                    n ? "warning" : "success"
-                                                }
-                                                label={
-                                                    n ? `${n} to fix` : "Ready"
-                                                }
-                                            />
-                                        }
-                                    >
-                                        {g.rows.map((r, i) => {
-                                            const ok =
-                                                !r.need ||
-                                                !open.includes(r.need);
-                                            return (
-                                                <div
-                                                    key={`${g.bot}-${i}`}
-                                                    style={{
-                                                        borderTop: i
-                                                            ? "1px solid var(--hairline)"
-                                                            : undefined,
-                                                    }}
-                                                >
-                                                    <ListRow
-                                                        flush
-                                                        className="rounded-none py-1"
-                                                        leading={
-                                                            <Mark ok={ok} />
-                                                        }
-                                                        title={r.label}
-                                                        meta={
-                                                            ok ? r.ok : r.fail
-                                                        }
-                                                        control={
-                                                            ok ? null : (
-                                                                <Changed n="83">
-                                                                    {fixFor(r)}
-                                                                </Changed>
-                                                            )
-                                                        }
-                                                    />
-                                                </div>
-                                            );
-                                        })}
-                                    </Card>
-                                );
-                            })}
-                        </div>
+                        )}
+                        {groups.map((g) => {
+                            const n = setupProblems([g], open).length;
+                            return (
+                                <Card
+                                    key={g.bot}
+                                    variant="outline"
+                                    padding="px-4 pt-3 pb-2"
+                                    title={g.bot}
+                                    actions={
+                                        <StatusBadge
+                                            dot={false}
+                                            state={n ? "warning" : "success"}
+                                            label={n ? `${n} to fix` : "Ready"}
+                                        />
+                                    }
+                                >
+                                    {g.rows.map((r, i) => {
+                                        const ok =
+                                            !r.need || !open.includes(r.need);
+                                        return (
+                                            <div
+                                                key={`${g.bot}-${i}`}
+                                                style={{
+                                                    borderTop: i
+                                                        ? "1px solid var(--hairline)"
+                                                        : undefined,
+                                                }}
+                                            >
+                                                <ListRow
+                                                    flush
+                                                    className="rounded-none py-1"
+                                                    leading={<Mark ok={ok} />}
+                                                    title={r.label}
+                                                    meta={ok ? r.ok : r.fail}
+                                                    control={
+                                                        ok ? null : (
+                                                            <Changed n="83">
+                                                                {fixFor(r)}
+                                                            </Changed>
+                                                        )
+                                                    }
+                                                />
+                                            </div>
+                                        );
+                                    })}
+                                </Card>
+                            );
+                        })}
                     </div>
                 </Panel>
             </Changed>
@@ -1412,143 +1405,152 @@ export function DryRunWindow({ w, groups, open, onClose, onStart }) {
         <Modal
             isOpen
             setIsOpen={(o) => !o && onClose()}
-            width="w-[min(720px,calc(100vw-32px))]"
+            width="w-auto"
             height="h-auto"
         >
-            <Changed n="86" block inside>
-                <Panel
-                    padding={false}
-                    spacing="p-0"
-                    className="dr-modal-surface flex flex-col min-h-0"
-                >
-                    <div
-                        style={{
-                            ...col({ gap: 0 }),
-                            maxHeight: "calc(100vh - 64px)",
-                        }}
+            {/* The app's width (DryRunModal: min(720px, 100vw - 32px)),
+                inline: Storybook's prebuilt CSS has no arbitrary class. */}
+            <div style={{ width: "min(720px, calc(100vw - 32px))" }}>
+                <Changed n="86" block inside>
+                    <Panel
+                        padding={false}
+                        spacing="p-0"
+                        className="dr-modal-surface flex flex-col min-h-0"
                     >
                         <div
                             style={{
-                                ...col({ gap: 4 }),
-                                padding: "20px 24px 16px",
-                            }}
-                        >
-                            <SubHeading
-                                padding={false}
-                                title={`Dry run · ${w.name}`}
-                            />
-                            <Caption block>
-                                Pick the steps to run and give each one what it
-                                needs. Nothing leaves this computer: comments,
-                                pushes, PRs and merges are skipped and shown in
-                                the job.
-                            </Caption>
-                        </div>
-                        <div
-                            style={{
-                                flex: 1,
-                                minHeight: 0,
-                                overflowY: "auto",
-                                padding: "0 24px 16px",
+                                ...col({ gap: 0 }),
+                                maxHeight: "calc(100vh - 64px)",
                             }}
                         >
                             <div
-                                role="list"
-                                aria-label="Steps"
                                 style={{
-                                    border: "1px solid var(--hairline)",
-                                    borderRadius: 6,
+                                    ...col({ gap: 4 }),
+                                    padding: "20px 24px 16px",
                                 }}
                             >
-                                {rows.map((r, i) => (
-                                    <div
-                                        key={r.id}
-                                        role="listitem"
-                                        style={{
-                                            ...col({ gap: 8 }),
-                                            padding: "12px 16px",
-                                            borderTop: i
-                                                ? "1px solid var(--hairline)"
-                                                : undefined,
-                                        }}
-                                    >
+                                <SubHeading
+                                    padding={false}
+                                    title={`Dry run · ${w.name}`}
+                                />
+                                <Caption block>
+                                    Pick the steps to run and give each one what
+                                    it needs. Nothing leaves this computer:
+                                    comments, pushes, PRs and merges are skipped
+                                    and shown in the job.
+                                </Caption>
+                            </div>
+                            <div
+                                style={{
+                                    flex: 1,
+                                    minHeight: 0,
+                                    overflowY: "auto",
+                                    padding: "0 24px 16px",
+                                }}
+                            >
+                                <div
+                                    role="list"
+                                    aria-label="Steps"
+                                    style={{
+                                        border: "1px solid var(--hairline)",
+                                        borderRadius: 6,
+                                    }}
+                                >
+                                    {rows.map((r, i) => (
                                         <div
+                                            key={r.id}
+                                            role="listitem"
                                             style={{
-                                                ...row({ gap: 10 }),
-                                                opacity: r.included ? 1 : 0.55,
+                                                ...col({ gap: 8 }),
+                                                padding: "12px 16px",
+                                                borderTop: i
+                                                    ? "1px solid var(--hairline)"
+                                                    : undefined,
                                             }}
                                         >
-                                            <Checkbox
-                                                ariaLabel={`Run step ${r.n}: ${r.st.name}`}
-                                                checked={r.included}
-                                                disabled={r.locked}
-                                                onChange={(on) =>
-                                                    toggle(r.id, !!on)
-                                                }
-                                            />
-                                            <span
-                                                className="text-sm font-semibold"
+                                            <div
                                                 style={{
-                                                    flex: 1,
-                                                    minWidth: 0,
-                                                    overflow: "hidden",
-                                                    textOverflow: "ellipsis",
-                                                    whiteSpace: "nowrap",
+                                                    ...row({ gap: 10 }),
+                                                    opacity: r.included
+                                                        ? 1
+                                                        : 0.55,
                                                 }}
                                             >
-                                                {r.n}. {r.st.name}
-                                            </span>
-                                            <Caption>
-                                                {DRY_KIND[r.st.k]}
-                                            </Caption>
-                                            {r.needsSetup ? (
-                                                <StatusBadge
-                                                    dot={false}
-                                                    state="warning"
-                                                    label="Needs setup"
+                                                <Checkbox
+                                                    ariaLabel={`Run step ${r.n}: ${r.st.name}`}
+                                                    checked={r.included}
+                                                    disabled={r.locked}
+                                                    onChange={(on) =>
+                                                        toggle(r.id, !!on)
+                                                    }
                                                 />
-                                            ) : !r.included ? (
-                                                <Caption>skipped</Caption>
-                                            ) : null}
+                                                <span
+                                                    className="text-sm font-semibold"
+                                                    style={{
+                                                        flex: 1,
+                                                        minWidth: 0,
+                                                        overflow: "hidden",
+                                                        textOverflow:
+                                                            "ellipsis",
+                                                        whiteSpace: "nowrap",
+                                                    }}
+                                                >
+                                                    {r.n}. {r.st.name}
+                                                </span>
+                                                <Caption>
+                                                    {DRY_KIND[r.st.k]}
+                                                </Caption>
+                                                {r.needsSetup ? (
+                                                    <StatusBadge
+                                                        dot={false}
+                                                        state="warning"
+                                                        label="Needs setup"
+                                                    />
+                                                ) : !r.included ? (
+                                                    <Caption>skipped</Caption>
+                                                ) : null}
+                                            </div>
+                                            {r.st.k === "bot" && r.included
+                                                ? needs(r)
+                                                : null}
                                         </div>
-                                        {r.st.k === "bot" && r.included
-                                            ? needs(r)
-                                            : null}
-                                    </div>
-                                ))}
+                                    ))}
+                                </div>
                             </div>
-                        </div>
-                        <div
-                            style={{
-                                ...row({ gap: 12, flexWrap: "wrap" }),
-                                padding: "12px 24px",
-                                borderTop: "1px solid var(--hairline)",
-                            }}
-                        >
                             <div
                                 style={{
-                                    ...col({ gap: 0 }),
-                                    flex: 1,
-                                    minWidth: 0,
+                                    ...row({ gap: 12, flexWrap: "wrap" }),
+                                    padding: "12px 24px",
+                                    borderTop: "1px solid var(--hairline)",
                                 }}
                             >
-                                <Caption block>
-                                    {count} of {rows.length} steps · your
-                                    answers are kept for next time
-                                </Caption>
-                                {why ? <Caption block>{why}.</Caption> : null}
+                                <div
+                                    style={{
+                                        ...col({ gap: 0 }),
+                                        flex: 1,
+                                        minWidth: 0,
+                                    }}
+                                >
+                                    <Caption block>
+                                        {count} of {rows.length} steps · your
+                                        answers are kept for next time
+                                    </Caption>
+                                    {why ? (
+                                        <Caption block>{why}.</Caption>
+                                    ) : null}
+                                </div>
+                                <Button2 title="Cancel" onClick={onClose} />
+                                <Button
+                                    title="Start dry run"
+                                    disabled={!!why}
+                                    tooltip={why || undefined}
+                                    onClick={onStart}
+                                />
                             </div>
-                            <Button2 title="Cancel" onClick={onClose} />
-                            <Button
-                                title="Start dry run"
-                                disabled={!!why}
-                                tooltip={why || undefined}
-                                onClick={onStart}
-                            />
                         </div>
-                    </div>
-                </Panel>
-            </Changed>
+                    </Panel>
+                </Changed>
+            </div>
         </Modal>
     );
 }
@@ -1649,25 +1651,27 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                         <Changed n="8">
                             <SubHeading padding={false} title={w.name} />
                         </Changed>
-                        <StatusBadge
-                            dot={false}
-                            state={
-                                empty || !w.on
-                                    ? "neutral"
-                                    : s.paused
-                                      ? "warning"
-                                      : "success"
-                            }
-                            label={
-                                empty
-                                    ? "No steps yet"
-                                    : !w.on
-                                      ? "Off"
-                                      : s.paused
-                                        ? "Paused"
-                                        : "On"
-                            }
-                        />
+                        <span style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
+                            <StatusBadge
+                                dot={false}
+                                state={
+                                    empty || !w.on
+                                        ? "neutral"
+                                        : s.paused
+                                          ? "warning"
+                                          : "success"
+                                }
+                                label={
+                                    empty
+                                        ? "No steps yet"
+                                        : !w.on
+                                          ? "Off"
+                                          : s.paused
+                                            ? "Paused"
+                                            : "On"
+                                }
+                            />
+                        </span>
                     </div>
                     <Changed n="4">
                         <div style={row({ gap: 12 })}>
@@ -1843,7 +1847,11 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                                         ink="var(--text)"
                                     />
                                 }
-                                title={`Tell me how it went · show the result in the ${w.result}`}
+                                title={
+                                    empty
+                                        ? "Tell me how it went"
+                                        : `Tell me how it went · show the result in the ${w.result}`
+                                }
                             />
                         </Block>
                     </section>

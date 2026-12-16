@@ -251,7 +251,7 @@ export const WorkflowHowItRuns = story(
 
 export const EmptyWorkflow = story(
     { ...NEW, screen: "workflow" },
-    {},
+    { call1: "B" },
     "9 A new dashboard's workflow: What starts a job, a + for the first step, When it ends. Run controls wait for a step."
 );
 
@@ -262,9 +262,15 @@ export const NewBotStep = story(
 );
 
 export const NewBot = story(
-    { ...NEW, screen: "workflow", pending: true, sel: 0, addBot: 0 },
+    {
+        ...NEW,
+        screen: "workflow",
+        pending: true,
+        sel: 0,
+        create: { making: "bot", from: "step", step: 1, way: "blank" },
+    },
     {},
-    "The new bot's window. 70 Let <lead> walk me through it is gone from the footer (Ask AI is a way in Create). 63 today's Test / Test again and Show results on the dashboard stay."
+    "66 The new step's + Make a new bot opens Create on Making: a bot; A blank bot is the New bot form, in the Create window. 70 Let <lead> walk me through it is gone from the footer (Ask AI is a way in Create). 63 today's Test / Test again and Show results on the dashboard stay."
 );
 
 export const SimpleTaskDone = story(
