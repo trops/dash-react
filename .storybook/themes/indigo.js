@@ -1,42 +1,21 @@
 import { generateMockTheme } from "@dash/Mock";
 import { cssVarsFor } from "./aurora";
 
-// The mockups' theme (DASH-279): slate surfaces with the indigo accent the
-// Bot settings mockup uses (#5b58e6, the open menu item #22264a), so a story
-// can be compared with the mockup side by side.
-const base = cssVarsFor({
-    primary: "slate",
+// The screen-map boards' theme: the hermetic app's Default 1 (gray, indigo,
+// blue), with every token from Dash's own theme math (auroraTokens, as
+// dash-core's ThemeModel writes them), so a board and the app it's compared
+// with get the same colours (John, 2026-12-16: "Boards use Dash's theme
+// math"). It was hand-set hex values (#5b58e6, #22264a…) no Dash theme
+// could produce. The key stays "indigo": the stories name it.
+const CHANNELS = {
+    primary: "gray",
     secondary: "indigo",
-    tertiary: "violet",
-});
-const ACCENT = "#5b58e6";
+    tertiary: "blue",
+};
 
 export const indigo = {
     key: "indigo",
-    name: "Indigo (mockups)",
-    ...generateMockTheme({
-        primary: "slate",
-        secondary: "indigo",
-        tertiary: "violet",
-    }),
-    cssVarsByMode: {
-        dark: {
-            ...base.dark,
-            "--accent": "#8f8cff",
-            "--accent-text": "#a9a7ff",
-            "--focus-ring": "#a9a7ff",
-            "--accent-soft": "#22264a",
-            "--accent-grad": `linear-gradient(135deg, ${ACCENT}, ${ACCENT})`,
-            "--accent-fill": ACCENT,
-        },
-        light: {
-            ...base.light,
-            "--accent": ACCENT,
-            "--accent-text": "#4b48c9",
-            "--focus-ring": ACCENT,
-            "--accent-soft": "#e7e6fc",
-            "--accent-grad": `linear-gradient(135deg, ${ACCENT}, ${ACCENT})`,
-            "--accent-fill": ACCENT,
-        },
-    },
+    name: "Default 1 (Dash theme math)",
+    ...generateMockTheme(CHANNELS),
+    cssVarsByMode: cssVarsFor(CHANNELS),
 };

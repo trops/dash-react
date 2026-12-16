@@ -9,7 +9,7 @@ import "@testing-library/jest-dom";
 import { ThemeContext } from "@dash/Context";
 import { MockWrapper, MockFrameContext, mock } from "@dash/Mock";
 import preview, { withThemes } from "../../.storybook/preview";
-import { themes, theme1, hex } from "../../.storybook/themes";
+import { themes, theme1, hex, indigo } from "../../.storybook/themes";
 
 const Probe = ({ id = "probe" }) => {
     const { currentTheme, themeVariant, themeKey } = useContext(ThemeContext);
@@ -138,7 +138,11 @@ describe("portalMode (DASH-279)", () => {
         const root = document.documentElement;
         expect(root).toHaveAttribute("data-design", "aurora");
         expect(root).toHaveAttribute("data-mode", "light");
-        expect(root.style.getPropertyValue("--accent")).toBe("#5b58e6");
+        // The boards' theme takes Dash's theme math (Default 1): indigo-500.
+        expect(root.style.getPropertyValue("--accent")).toBe(
+            indigo.cssVarsByMode.light["--accent"]
+        );
+        expect(indigo.cssVarsByMode.light["--accent"]).toBe("#6366f1");
         unmount();
         expect(root).not.toHaveAttribute("data-mode");
     });
