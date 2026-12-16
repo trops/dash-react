@@ -381,7 +381,9 @@ function StepLog({ n, bot }) {
                                     block
                                 >{`Judged by ${c.who} · ${c.reason}`}</Caption>
                                 {c.output ? (
-                                    <Code>{c.output}</Code>
+                                    <Code className="block whitespace-pre-wrap">
+                                        {c.output}
+                                    </Code>
                                 ) : c.waiting ? null : (
                                     <span>{link("Show its output")}</span>
                                 )}
