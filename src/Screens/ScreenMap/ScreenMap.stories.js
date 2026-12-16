@@ -513,7 +513,7 @@ export const SettingsWorkflowCheckPackage = story(
         checkSel: "Changelog has an entry",
     },
     {},
-    "A check from a downloaded package (@registry/release-checks): read only, so Edit and Delete are there but disabled, saying why. 88 It came with the Release notes workflow. Its package: version, where from, Up to date (disabled), Uninstall package… and the checks in it."
+    "A check from a downloaded package (@registry/changelog-has-an-entry): read only, so Edit and Delete are there but disabled, saying why. 88 It came with the Release notes workflow. Its package: version, where from, Up to date (disabled), Uninstall package… and the checks in it."
 );
 
 export const SettingsWorkflowChecksFromRegistry = story(
