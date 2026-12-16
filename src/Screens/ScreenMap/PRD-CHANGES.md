@@ -448,7 +448,7 @@ Gaps the map leaves:
         - [ ] AC-W6 Settings › Widgets lists every widget in Dash once, sorted by name, each with its package id under its name; the same six filters as the Add panel narrow it, with "N of M widgets" and Clear.
         - [ ] AC-W7 Settings › Widgets has no control that acts on one dashboard (no Add to <dashboard>, no Just built banner).
 
-## Added 2026-12-16: workflow checks as a library (DASH-350; screen map marks 81–88)
+## Added 2026-12-16: workflow checks as a library (DASH-350; screen map marks 81–89)
 
 John (2026-12-16): "we also had a check with ai I thought, and this may be an additional item in the create modal where a user can create a new workflow check and the create modal would open and create it for the user. This should also be in settings "Workflow Checks" so the user may create checks and they are stored in this settings even though they are not on a existing workflow yet. They should be accessible like bots, or widgets, or themes"
 
@@ -460,7 +460,7 @@ PRDs read (dash-core CLAUDE.md PRD gate): Read PRD: bot-checks.md (CHK-001–005
 
 > As a user, I want my checks kept in one place, like bots, widgets and themes, so I can make a check before any workflow uses it and pick it on any workflow.
 
-- **The names the user sees:** **Workflow checks** (the Settings page), **Your checks**, **From packages**, **Built in** (its groups), **Check** (the Create kind; the window's title is "Making a check"), **+ New check**, **Pick a check**, **+ Make a new check…**, **Here's what it will run**, **Save check**, **came with <workflow>**. A check's kinds keep the engine's labels: **Rules**, **Script**, **Tool call**, **Command** (written once, run without AI) and **A bot's verdict** (a bot judges each time).
+- **The names the user sees:** **Workflow checks** (the Settings page), **Your checks**, **From packages**, **Built in** (its groups), **Check** (the Create kind; the window's title is "Making a check"), **+ New check**, **Pick a check**, **Make with AI** (the step's header), the ways **Describe it**, **Run a command**, **A bot's verdict**, **Write it yourself**, **A check from the registry**, **Copy one you have**, **Here's what it will run**, **Save check**, **came with <workflow>**. A check's kinds keep the engine's labels: **Rules**, **Script**, **Tool call**, **Command** (written once, run without AI) and **A bot's verdict** (a bot judges each time).
 - A check in the library is `{ id, name, what, kind, the kind's settings (as a check step's `check` today), inputs: [{ key, label, default }], source: "yours" | "package" | "builtin", package?: { id, version }, came?: { workflow, from: "registry" } }`. A workflow step points at a library check by id and keeps its own input values. A check package's checks and the built-ins (BUILT_IN_CHOICES, FACTORY_HELPERS) are listed, never copied.
 - Acceptance:
     - [ ] AC1 (81): Settings' **What you build** group lists **Workflow checks** after Themes.
@@ -469,21 +469,22 @@ PRDs read (dash-core CLAUDE.md PRD gate): Read PRD: bot-checks.md (CHK-001–005
     - [ ] AC4 (82): **Edit ▾** has **Change with AI…** (opens Create at Making a check with "For: changing <name>") and **Edit it yourself** (the name, What it checks and what it runs, edited in place; one Save / Discard in the Settings footer; leaving with unsaved changes asks first). A package's or a built-in check shows Edit and the trash disabled, each saying why; nothing on the page appears or vanishes with the check picked.
     - [ ] AC5 (82): Delete asks first and names the workflow steps that use it ("Those steps will have no check until you pick another."). Uninstall package… does the same for every check in the package. Ships-with-Dash packages can't be uninstalled; their Update reads "Updates with Dash", disabled.
     - [ ] AC6 (82, empty state): With no checks of yours, Your checks says "None yet. + New check makes one from your words." and the detail says what a check is, with **+ New check**. From packages and Built in stay listed.
-    - [ ] AC7 (83): **+ New check** opens the Create window at Making a check. There's no form on the page.
+    - [ ] AC7 (83): **+ New check** opens the Create window at Making a check, on its ways screen (AC10). There's no form on the page.
     - [ ] AC8: A check saved in the library exists without any workflow, and survives its last workflow step being removed.
 
 ### lead-workspace.md: Create gets a sixth kind (3.3 "Make it in Create" doors)
 
 - [ ] AC9 (84): Create's first screen has a sixth card, **Check**: "Makes sure a step's work is right before the job goes on".
-- [ ] AC10 (85): Making a check has no ways screen. It opens on **What should the check make sure of?**: the user says it in their own words (examples offered; a picked example is sent). The Dash Lead writes it **once** as one of the engine's kinds: Rules, Script, Tool call (read-only tools only) or Command, or **A bot's verdict** when the user asks for a bot to judge. It never makes a kind the engine doesn't have.
+- [ ] AC10 (89; John, 2026-12-16: "that wouldnt be good for the user to limit then to just AI created checks"): Making a check has a **ways** screen like every other kind: **Describe it** (Easiest) first, then **Run a command** (Name, Command, Runs in, Time limit, Passes when: exit code 0 / output contains / output matches), **A bot's verdict** (Name, Which bot judges — never the bot whose work it checks —, What it judges, its AI cost), **Write it yourself** (Name, What it checks, and its kind: Rules, Script or Tool call, each as the checks editor `CheckKindEditor` draws it), **A check from the registry** (check packages, Install) and **Copy one you have** (Copy; the copy is its own check). Each way's screen has ← Back (the ways) and "Rather describe it? Describe it instead", and ends in **Save check**.
+- [ ] AC10a (85): **Describe it** opens on **What should the check make sure of?**: the user says it in their own words (examples offered; a picked example is sent). The Dash Lead writes it **once** as one of the engine's kinds: Rules, Script, Tool call (read-only tools only) or Command, or **A bot's verdict** when the user asks for a bot to judge. It never makes a kind the engine doesn't have. ← Back goes to the ways.
 - [ ] AC11 (85): **Here's what it will run** shows, before anything is saved: the name (editable), the kind and what a run costs, What it checks, what it runs (the rules, the command or the code, in full), its inputs with defaults, and how it fails ("It says why, e.g. …"). A reply has it rewritten; ← Back goes back to the description, keeping it.
-- [ ] AC12 (85): **Save check** saves it to Your checks (runs nothing). The saved screen says where it is ("It's in Settings › Workflow checks…"); Done closes Create.
+- [ ] AC12 (85, 89): **Save check**, on every way, saves it to Your checks (runs nothing); a registry install puts its package's checks under From packages. The saved screen says where it is ("It's in Settings › Workflow checks…"); Done closes Create.
 
 ### bot-teams.md: TEAM-018 AC5, a check step (change to the approved DASH-337 board)
 
 - Replace "**Check the work** (the checks window for the bot above, adding at that spot)" with: "**Check the work** (a check step at that spot; it starts on **Pick a check**)".
 - [ ] AC11 (86): A check step's **Pick a check** lists the library with a search, grouped **Your checks · From packages · Built in** (each with a count; an empty group says "None yet."). Picking one puts it on the step and shows what it checks, its kind and cost, and its inputs, filled in for this step. **Run a command** and **A bot's verdict** stay as drawn; **If it fails** is unchanged.
-- [ ] AC12 (87): The list's last row, **+ Make a new check…**, opens Create over the workflow at Making a check, "For: <dashboard> — <workflow>, step N". After Save check and Done, the new check is on that step (picked, listed under Your checks as "Just made") and in Settings › Workflow checks.
+- [ ] AC12 (87; John, 2026-12-16): the step panel's header has **Make with AI**, right-aligned across from "Step N / <title>"; the list has no make row. It opens Create over the workflow straight at **Describe it**, "For: <dashboard> — <workflow>, step N" (← Back reaches every other way). After Save check and Done, the new check is on that step (picked, listed under Your checks as "Just made") and in Settings › Workflow checks.
 
 ### Registry: checks travel with a workflow (bot-teams.md team manifest, :343; dashboard-marketplace.md)
 

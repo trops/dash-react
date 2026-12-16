@@ -497,7 +497,7 @@ export const SettingsWidgetRegistry = story(
 export const SettingsWorkflowChecks = story(
     { overlay: "appSettings", appPage: "checks" },
     {},
-    "81 Settings › What you build › Workflow checks, after Themes. 82 A grouped list (Your checks · From packages · Built in, each with its count; a row says its kind or package and where it's used) beside one check's flat detail: What it checks, How it runs (its kind, what a run costs, what it runs), Inputs, Used in (Open). Edit ▾ (Change with AI… opens Create; Edit it yourself edits in place, saved by the window's Save) and Delete. 83 + New check opens Create at Making a check."
+    "81 Settings › What you build › Workflow checks, after Themes. 82 A grouped list (Your checks · From packages · Built in, each with its count; a row says its kind or package and where it's used) beside one check's flat detail: What it checks, How it runs (its kind, what a run costs, what it runs), Inputs, Used in (Open). Edit ▾ (Change with AI… opens Create; Edit it yourself edits in place, saved by the window's Save) and Delete. 83 + New check opens Create at Making a check, on its ways (89)."
 );
 
 export const SettingsWorkflowChecksEmpty = story(
@@ -527,9 +527,33 @@ export const SettingsWorkflowChecksFromRegistry = story(
 );
 
 export const CreateCheck = story(
-    { create: { making: "check", from: "rail" } },
+    { create: { making: "check", from: "settings" } },
     {},
-    "84 Create › Check. 85 Making a check starts on describe it: in your words, with examples; AI writes it once as Rules, a Script, a Tool call or a Command (no AI when it runs), or a bot's verdict if you ask for a bot to judge."
+    "84 Create › Check, or 83 Settings › Workflow checks › + New check. 89 Making a check has ways, like every kind (John, 2026-12-16: never only AI): Describe it (Easiest: AI writes it once), Run a command, A bot's verdict, Write it yourself (Rules, Script, Tool call), a check from the registry, Copy one you have. Each ends in Save check, into Your checks."
+);
+
+export const CreateCheckDescribe = story(
+    { create: { making: "check", from: "settings", way: "describe" } },
+    {},
+    "85 Describe it: in your words, with examples; AI writes it once as Rules, a Script, a Tool call or a Command (no AI when it runs), or a bot's verdict if you ask for a bot to judge. ← Back goes to the ways."
+);
+
+export const CreateCheckCommand = story(
+    { create: { making: "check", from: "settings", way: "command" } },
+    {},
+    "89 Run a command: Name, Command, Runs in, Time limit, Passes when (exit code 0 / output contains / output matches) and how the command reads its input, as the checks editor has them. Save check; or Describe it instead."
+);
+
+export const CreateCheckWrite = story(
+    { create: { making: "check", from: "settings", way: "write" } },
+    {},
+    "89 Write it yourself: Name, What it checks, then its kind (Rules, Script, Tool call) in the checks editor's look: rules to tick and + Add a rule; a script; a provider's read-only tool, what it's asked with and Passes when. Save check."
+);
+
+export const CreateCheckBot = story(
+    { create: { making: "check", from: "settings", way: "bot" } },
+    {},
+    "89 A bot's verdict: Name, Which bot judges (never the bot whose work it checks; a step can pick another), What it judges, and its cost (AI on every job). Save check."
 );
 
 export const CreateCheckReview = story(
@@ -563,7 +587,7 @@ export const CreateCheckSaved = story(
 export const WorkflowNewCheck = story(
     { screen: "workflow", sel: 3, newCheckAt: 3 },
     {},
-    "Change to the approved DASH-337 board. 86 + › Check the work: a new check step starts on Pick a check, which lists the library grouped by source (Your checks · From packages · Built in) with a search; the picked check's inputs follow. 87 The last row, + Make a new check…, opens Create. Run a command and A bot's verdict are as drawn."
+    "Change to the approved DASH-337 board. 86 + › Check the work: a new check step starts on Pick a check, which lists the library grouped by source (Your checks · From packages · Built in) with a search; the picked check's inputs follow. 87 Make with AI in the panel's header, across from the step's title, opens Create at Describe it. Run a command and A bot's verdict are as drawn."
 );
 
 export const WorkflowNewCheckMake = story(
@@ -571,10 +595,10 @@ export const WorkflowNewCheckMake = story(
         screen: "workflow",
         sel: 3,
         newCheckAt: 3,
-        create: { making: "check", from: "step", step: 3 },
+        create: { making: "check", from: "step", step: 3, way: "describe" },
     },
     {},
-    "87 + Make a new check… opens Create over the workflow at Making a check, For: Code Factory — Fix DASH bugs, step 4. Describe it, read it, Save check."
+    "87 The step's Make with AI opens Create over the workflow straight at Describe it, For: Code Factory — Fix DASH bugs, step 4. Describe it, read it, Save check; it lands on the step. ← Back shows every other way to make it (89)."
 );
 
 export const WorkflowNewCheckLanded = story(

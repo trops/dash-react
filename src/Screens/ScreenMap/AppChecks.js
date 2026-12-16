@@ -11,6 +11,20 @@ import { ButtonIcon3 } from "../../Common/ButtonIcon";
 import { InputText } from "../../Common/Input/InputText";
 import { TextArea } from "../../Common/Input/TextArea";
 import { SearchInput } from "../../Common/Input/SearchInput";
+import { SelectInput } from "../../Common/Input/SelectInput";
+import { RadioGroup } from "../../Common/Input/RadioGroup";
+import { Checkbox } from "../../Common/Input/Checkbox";
+import { SegmentedControl } from "../../Common/SegmentedControl";
+import { SelectableCard } from "../../Common/Composites/SelectableCard";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import {
+    faCloudArrowDown,
+    faCopy,
+    faPenToSquare,
+    faRobot,
+    faTerminal,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { SectionLabel } from "../../Common/Text/SectionLabel";
 import { SubHeading, SubHeading3 } from "../../Common/Text/Heading";
 import { Caption } from "../../Common/Text/Caption";
@@ -26,23 +40,32 @@ import { Changed, Icon, col, openBlocked, row } from "./Frame";
  *      beside one check's flat detail (What it checks, How it runs, Inputs,
  *      Used in; Edit ▾ and Delete). Every group and section is always
  *      there; an empty one says so.
- *   83 + New check opens the Create window at Making a check.
+ *   83 + New check opens the Create window at Making a check, on its
+ *      ways (89).
  *   84 Create › Check, the sixth kind.
- *   85 Making a check: describe it, read what AI wrote ("Here's what it will
- *      run"), Save check. It lands in the library (and on the step it was
- *      made for).
+ *   85 Describe it (one way): describe it, read what AI wrote ("Here's what
+ *      it will run"), Save check. It lands in the library (and on the step
+ *      it was made for).
  *   86 Workflow › a check step › Pick a check lists the library, grouped by
  *      source (change to the approved DASH-337 board).
- *   87 + Make a new check… (the list's last row) opens Create at Making a
- *      check; the check lands on the step.
+ *   87 The step panel's header has Make with AI, across from the step's
+ *      title: Create opens straight at Describe it, For: the step, and the
+ *      check lands on the step (John, 2026-12-16; it was a "+ Make a new
+ *      check…" row at the end of the list).
  *   88 A workflow from the registry brings its checks: they show under Your
  *      checks or From packages with "came with <workflow>".
+ *   89 Making a check has ways, like every Create kind (John, 2026-12-16:
+ *      never only AI): Describe it, Run a command, A bot's verdict, Write it
+ *      yourself (Rules, Script, Tool call), a check from the registry, Copy
+ *      one you have. Each ends in Save check.
  *
  * The kinds are the engine's (dash-core Flows/CheckKindEditor.js KINDS):
  * Rules, Script, Tool call and Command run without AI; A bot's verdict is a
  * bot judging each time. Package checks are @trops/dash-check's (they ship
  * with Dash) or a registry package's.
  */
+
+library.add(faCloudArrowDown, faCopy, faPenToSquare, faRobot, faTerminal);
 
 export const CHECK_KIND = {
     rules: "Rules",
@@ -681,6 +704,7 @@ export function useChecksPage({ s, go }) {
                                                     making: "check",
                                                     from: "settings",
                                                     change: x.name,
+                                                    way: "describe",
                                                 },
                                             })
                                         ),
@@ -976,9 +1000,9 @@ export function useChecksPage({ s, go }) {
 
 /**
  * The library, grouped by source, in a step's panel. Picking one puts it
- * on the step; the last row makes a new one in the Create window.
+ * on the step. A new one is made with the panel header's Make with AI (87).
  */
-export function CheckPicker({ picked, onPick, onMake, extra = null }) {
+export function CheckPicker({ picked, onPick, extra = null }) {
     const t = useDashTokens();
     const [query, setQuery] = useState("");
     const lib = extra ? [extra, ...CHECKS] : CHECKS;
@@ -1047,20 +1071,6 @@ export function CheckPicker({ picked, onPick, onMake, extra = null }) {
                                     </div>
                                 );
                             })}
-                        </div>
-                        <div
-                            className={`border-t ${t.hairline}`}
-                            style={{ paddingTop: 4, marginTop: 4 }}
-                        >
-                            <Changed n="87" block inside>
-                                <ListRow
-                                    size="sm"
-                                    leading={<Icon icon="plus" />}
-                                    title="Make a new check…"
-                                    meta="Describe it; AI writes it in Create"
-                                    onClick={onMake}
-                                />
-                            </Changed>
                         </div>
                     </Card>
                 </div>
@@ -1132,16 +1142,7 @@ const forText = (s, c) =>
  * Making a check, in Create's middle: describe → review → saved. `ui`
  * carries Create's layout parts (BODY, EDGE, COLUMN) so it looks the same.
  */
-export function CheckMaking({
-    s,
-    c,
-    set,
-    draft,
-    setDraft,
-    ui,
-    onBack,
-    finish,
-}) {
+function CheckDescribe({ s, c, set, draft, setDraft, ui, onBack, finish }) {
     const t = useDashTokens();
     const { BODY, EDGE, COLUMN } = ui;
     const where = forText(s, c);
@@ -1194,7 +1195,7 @@ export function CheckMaking({
                                 <Button3
                                     size="sm"
                                     title="← Back"
-                                    onClick={() => set({ way: null })}
+                                    onClick={() => set({ way: "describe" })}
                                 />
                             </div>
                             {where ? <ForPill text={where} /> : null}
@@ -1360,5 +1361,658 @@ export function CheckMaking({
                 </div>
             </div>
         </>
+    );
+}
+
+/* ---- Create › Making a check › its ways (mark 89, John 2026-12-16) ---------- */
+
+// Every way to make a check: AI is one of them, never the only one (John:
+// "that wouldnt be good for the user to limit then to just AI created
+// checks"). Lines follow the engine's KIND_INTRO.
+const CHECK_WAYS = [
+    {
+        way: "command",
+        title: "Run a command",
+        sub: "One you already have, like npm test. Its output is kept as proof",
+        icon: "terminal",
+    },
+    {
+        way: "bot",
+        title: "A bot's verdict",
+        sub: "A bot reads the work each time and says pass or fail. Costs AI on every job",
+        icon: "robot",
+    },
+    {
+        way: "write",
+        title: "Write it yourself",
+        sub: "Rules, a script or a read-only tool call, in the checks editor",
+        icon: "pen-to-square",
+    },
+    {
+        way: "registry",
+        title: "A check from the registry",
+        sub: "Install a check package, then use its checks on any step",
+        icon: "cloud-arrow-down",
+    },
+    {
+        way: "copy",
+        title: "Copy one you have",
+        sub: "Start from one of your checks. The copy is its own check",
+        icon: "copy",
+    },
+];
+
+/** A labelled field, as the checks editor's PanelSection. */
+function Field({ label, help = null, children }) {
+    const t = useDashTokens();
+    return (
+        <div style={col({ gap: 6 })}>
+            <span className={`text-sm font-medium ${t.text}`}>{label}</span>
+            {children}
+            {help ? <Caption>{help}</Caption> : null}
+        </div>
+    );
+}
+
+/** One way's screen: ← Back, title, Describe it instead, Save check. */
+function CheckWayScreen({
+    ui,
+    title,
+    intro,
+    where,
+    onBack,
+    onDescribe,
+    footer,
+    children,
+}) {
+    const t = useDashTokens();
+    const { BODY, EDGE, COLUMN } = ui;
+    return (
+        <>
+            <div style={BODY}>
+                <Changed n="89" block>
+                    <div style={col({ gap: 16, ...COLUMN })}>
+                        <div>
+                            <Button3
+                                size="sm"
+                                title="← Back"
+                                onClick={onBack}
+                            />
+                        </div>
+                        <span className={`text-2xl font-semibold ${t.text}`}>
+                            {title}
+                        </span>
+                        {where ? <ForPill text={where} /> : null}
+                        <span className={`text-sm ${t.muted}`}>{intro}</span>
+                        {children}
+                    </div>
+                </Changed>
+            </div>
+            <div
+                style={{
+                    ...EDGE,
+                    padding: "12px 24px",
+                    borderTop: "1px solid var(--hairline)",
+                }}
+            >
+                <div style={row({ gap: 12, ...COLUMN })}>
+                    <span className={`text-sm ${t.muted}`}>
+                        Rather describe it?
+                    </span>
+                    <Button3
+                        size="sm"
+                        title="Describe it instead"
+                        onClick={onDescribe}
+                    />
+                    <span style={{ flex: 1 }} />
+                    {footer}
+                </div>
+            </div>
+        </>
+    );
+}
+
+const NAME_HELP = 'What the step shows, e.g. "Tests pass".';
+
+function CommandWay({ ui, where, back, describe, save }) {
+    const [name, setName] = useState("Tests pass");
+    const [cmd, setCmd] = useState("npm test");
+    const [limit, setLimit] = useState("600");
+    const [pass, setPass] = useState("exit0");
+    const [text, setText] = useState("");
+    const t = useDashTokens();
+    return (
+        <CheckWayScreen
+            ui={ui}
+            title="Run a command"
+            intro="Run a command you already have. Its output is kept as proof; force push and publish stay blocked. It runs without AI."
+            where={where}
+            onBack={back}
+            onDescribe={describe}
+            footer={
+                <Button
+                    size="sm"
+                    title="Save check"
+                    disabled={!name.trim() || !cmd.trim()}
+                    onClick={() => save(name.trim())}
+                />
+            }
+        >
+            <Field label="Name" help={NAME_HELP}>
+                <InputText ariaLabel="Name" value={name} onChange={setName} />
+            </Field>
+            <Field label="Command">
+                <InputText
+                    ariaLabel="Command"
+                    value={cmd}
+                    onChange={setCmd}
+                    inputClassName="font-mono"
+                />
+            </Field>
+            <div style={row({ gap: 12, alignItems: "flex-start" })}>
+                <div style={{ flex: 1 }}>
+                    <Field label="Runs in">
+                        <SelectInput
+                            ariaLabel="Runs in"
+                            value="here"
+                            options={[
+                                {
+                                    value: "here",
+                                    label: "The job's workspace (the bot's first folder)",
+                                },
+                            ]}
+                            onChange={() => {}}
+                        />
+                    </Field>
+                </div>
+                <div style={{ width: 160 }}>
+                    <Field label="Time limit">
+                        <SelectInput
+                            ariaLabel="Time limit"
+                            value={limit}
+                            onChange={setLimit}
+                            options={[
+                                { value: "120", label: "2 min" },
+                                { value: "600", label: "10 min" },
+                                { value: "1800", label: "30 min" },
+                                { value: "3600", label: "1 hour" },
+                            ]}
+                        />
+                    </Field>
+                </div>
+            </div>
+            <Field label="Passes when">
+                <RadioGroup
+                    value={pass}
+                    onChange={setPass}
+                    options={[
+                        {
+                            value: "exit0",
+                            label: "It finishes without an error (exit code 0)",
+                        },
+                        { value: "contains", label: "Its output contains…" },
+                        { value: "matches", label: "Its output matches…" },
+                    ]}
+                />
+                {pass !== "exit0" ? (
+                    <InputText
+                        ariaLabel="What its output has"
+                        value={text}
+                        onChange={setText}
+                        placeholder={
+                            pass === "contains" ? "All tests passed" : "^ok"
+                        }
+                    />
+                ) : null}
+            </Field>
+            <Field label="Reading it in your command">
+                <pre
+                    className={`border ${t.hairline} text-xs font-mono ${t.muted}`}
+                    style={{
+                        margin: 0,
+                        padding: 12,
+                        borderRadius: 8,
+                        whiteSpace: "pre-wrap",
+                    }}
+                >
+                    {`const input = JSON.parse(fs.readFileSync(\n  process.env.DASH_INPUT, "utf8"));\n// Print {"reason", "details"} as JSON to\n// add them to the proof.`}
+                </pre>
+            </Field>
+        </CheckWayScreen>
+    );
+}
+
+const RULES = [
+    ["required", "Has a value", "handoff.size is filled in", true],
+    ["equals", "Matches", "handoff.size equals one of S, M, L", true],
+    ["words", "Length", "Between 0 and 200 words", false],
+];
+
+function WriteWay({ ui, where, back, describe, save }) {
+    const t = useDashTokens();
+    const [kind, setKind] = useState("rules");
+    const [name, setName] = useState("Ticket has a size");
+    const [what, setWhat] = useState(
+        "The ticket Triage hands on has a size: S, M or L."
+    );
+    const [rules, setRules] = useState(RULES.map((r) => r[3]));
+    const [script, setScript] = useState(
+        [
+            "export default function check({ input }) {",
+            "  const size = input.answer?.size;",
+            '  return ["S", "M", "L"].includes(size)',
+            "    ? pass(`Size ${size}`)",
+            '    : fail("The ticket has no size");',
+            "}",
+        ].join("\n")
+    );
+    return (
+        <CheckWayScreen
+            ui={ui}
+            title="Write it yourself"
+            intro="Pick its kind and fill it in. Each runs without AI: rules pass or fail on their own, a script is a short function, and a tool call asks a provider a read-only question."
+            where={where}
+            onBack={back}
+            onDescribe={describe}
+            footer={
+                <Button
+                    size="sm"
+                    title="Save check"
+                    disabled={!name.trim()}
+                    onClick={() => save(name.trim())}
+                />
+            }
+        >
+            <Field label="Name" help={NAME_HELP}>
+                <InputText ariaLabel="Name" value={name} onChange={setName} />
+            </Field>
+            <Field
+                label="What it checks"
+                help="In plain words; Settings and the step show it."
+            >
+                <TextArea
+                    ariaLabel="What it checks"
+                    rows={2}
+                    value={what}
+                    onChange={setWhat}
+                />
+            </Field>
+            <Field label="Kind">
+                <SegmentedControl
+                    ariaLabel="Kind"
+                    size="sm"
+                    value={kind}
+                    onChange={setKind}
+                    options={[
+                        { value: "rules", label: "Rules" },
+                        { value: "script", label: "Script" },
+                        { value: "tool", label: "Tool call" },
+                    ]}
+                />
+            </Field>
+            {kind === "rules" ? (
+                <Field label="Passes when">
+                    <div style={col({ gap: 8 })}>
+                        {RULES.map(([key, label, help], i) => (
+                            <div
+                                key={key}
+                                className={`border ${t.hairline}`}
+                                style={{
+                                    ...row({
+                                        gap: 8,
+                                        alignItems: "flex-start",
+                                    }),
+                                    borderRadius: 8,
+                                    padding: 12,
+                                }}
+                            >
+                                <Checkbox
+                                    ariaLabel={label}
+                                    checked={rules[i]}
+                                    onChange={(on) =>
+                                        setRules(
+                                            rules.map((x, n) =>
+                                                n === i ? on : x
+                                            )
+                                        )
+                                    }
+                                />
+                                <span style={col({ gap: 2 })}>
+                                    <span
+                                        className={`text-sm font-semibold ${t.text}`}
+                                    >
+                                        {label}
+                                    </span>
+                                    <Caption>{help}</Caption>
+                                </span>
+                            </div>
+                        ))}
+                        <SelectInput
+                            ariaLabel="Add a rule"
+                            placeholder="+ Add a rule"
+                            value=""
+                            onChange={() => {}}
+                            options={[
+                                "Has a value",
+                                "Length",
+                                "Short enough",
+                                "No banned words",
+                                "All links work",
+                                "Every item is used",
+                                "Matches",
+                                "Totals add up",
+                                "Nothing used twice",
+                            ].map((x) => ({ value: x, label: x }))}
+                        />
+                    </div>
+                </Field>
+            ) : null}
+            {kind === "script" ? (
+                <Field
+                    label="Script"
+                    help="It gets the work as input.answer. No internet, no files, no AI when it runs."
+                >
+                    <TextArea
+                        ariaLabel="Script"
+                        rows={8}
+                        value={script}
+                        onChange={setScript}
+                        className="font-mono"
+                    />
+                </Field>
+            ) : null}
+            {kind === "tool" ? (
+                <>
+                    <div style={row({ gap: 12 })}>
+                        <div style={{ flex: 1 }}>
+                            <Field label="Provider">
+                                <SelectInput
+                                    ariaLabel="Provider"
+                                    value="jira"
+                                    onChange={() => {}}
+                                    options={[
+                                        { value: "jira", label: "Jira" },
+                                        { value: "github", label: "GitHub" },
+                                    ]}
+                                />
+                            </Field>
+                        </div>
+                        <div style={{ flex: 1 }}>
+                            <Field label="Tool · read-only">
+                                <SelectInput
+                                    ariaLabel="Tool"
+                                    value="getIssue"
+                                    onChange={() => {}}
+                                    options={[
+                                        {
+                                            value: "getIssue",
+                                            label: "getIssue",
+                                        },
+                                        { value: "search", label: "search" },
+                                    ]}
+                                />
+                            </Field>
+                        </div>
+                    </div>
+                    <Field label="Asked with">
+                        <div style={row({ gap: 8 })}>
+                            <span
+                                className={`text-xs font-mono ${t.muted}`}
+                                style={{ width: 112 }}
+                            >
+                                issueKey
+                            </span>
+                            <div style={{ flex: 1 }}>
+                                <InputText
+                                    ariaLabel="issueKey"
+                                    value="input.ticket"
+                                    onChange={() => {}}
+                                    inputClassName="font-mono"
+                                />
+                            </div>
+                        </div>
+                    </Field>
+                    <Field label="Passes when">
+                        <div style={row({ gap: 8 })}>
+                            <div style={{ flex: 1 }}>
+                                <InputText
+                                    ariaLabel="Answer field"
+                                    value="fields.size"
+                                    onChange={() => {}}
+                                    inputClassName="font-mono"
+                                />
+                            </div>
+                            <Caption>equals</Caption>
+                            <div style={{ flex: 1 }}>
+                                <InputText
+                                    ariaLabel="Value"
+                                    value="input.size"
+                                    onChange={() => {}}
+                                    inputClassName="font-mono"
+                                />
+                            </div>
+                        </div>
+                    </Field>
+                </>
+            ) : null}
+        </CheckWayScreen>
+    );
+}
+
+function BotWay({ ui, where, back, describe, save }) {
+    const [name, setName] = useState("Reply sounds polite");
+    const [bot, setBot] = useState("Reviewer");
+    const [judge, setJudge] = useState(
+        "Does the reply sound polite and answer the customer's question? Fail it if it's curt or misses the question."
+    );
+    return (
+        <CheckWayScreen
+            ui={ui}
+            title="A bot's verdict"
+            intro="A bot reads the work every time and says pass or fail, with what to fix. When it isn't sure, it asks you. It costs AI on every job."
+            where={where}
+            onBack={back}
+            onDescribe={describe}
+            footer={
+                <Button
+                    size="sm"
+                    title="Save check"
+                    disabled={!name.trim() || !judge.trim()}
+                    onClick={() => save(name.trim())}
+                />
+            }
+        >
+            <Field label="Name" help={NAME_HELP}>
+                <InputText ariaLabel="Name" value={name} onChange={setName} />
+            </Field>
+            <Field
+                label="Which bot judges"
+                help="Any of your bots, never the bot whose work it checks. A step can pick another."
+            >
+                <SelectInput
+                    ariaLabel="Which bot judges"
+                    value={bot}
+                    onChange={setBot}
+                    options={["Reviewer", "Plan Reviewer", "Tester"].map(
+                        (b) => ({
+                            value: b,
+                            label: b,
+                        })
+                    )}
+                />
+            </Field>
+            <Field label="What it judges" help="Told to the bot with the work.">
+                <TextArea
+                    ariaLabel="What it judges"
+                    rows={4}
+                    value={judge}
+                    onChange={setJudge}
+                />
+            </Field>
+            <KindLine check={{ kind: "bot", cost: "AI · ~$0.05 a run" }} />
+        </CheckWayScreen>
+    );
+}
+
+const REG_PACKAGES = [
+    [
+        "@registry/release-checks",
+        "Changelog has an entry, Version was bumped",
+        "v1.2.0 · by trops",
+    ],
+    [
+        "@registry/jira-checks",
+        "Ticket is open, Ticket has an assignee, Sprint is set",
+        "v0.9.1 · by trops",
+    ],
+    [
+        "@registry/docs-checks",
+        "Links work, Every page has a title",
+        "v2.0.0 · by dash",
+    ],
+];
+
+function ListWay({ ui, where, back, describe, save, way }) {
+    const rows =
+        way === "registry"
+            ? REG_PACKAGES
+            : CHECKS.filter((x) => x.source === "yours").map((x) => [
+                  x.name,
+                  x.what,
+                  CHECK_KIND[x.kind],
+              ]);
+    return (
+        <CheckWayScreen
+            ui={ui}
+            title={
+                way === "registry"
+                    ? "A check from the registry"
+                    : "Copy one you have"
+            }
+            intro={
+                way === "registry"
+                    ? "A package brings ready-made checks that run without AI. They show under From packages; fill in their inputs on each step."
+                    : "The copy is its own check under Your checks: changing one never changes the other."
+            }
+            where={where}
+            onBack={back}
+            onDescribe={describe}
+            footer={null}
+        >
+            <SearchInput
+                placeholder={
+                    way === "registry"
+                        ? "Search check packages"
+                        : "Search your checks"
+                }
+                ariaLabel="Search"
+            />
+            <Card variant="outline" padding="p-2">
+                {rows.map(([n, meta, tag]) => (
+                    <ListRow
+                        key={n}
+                        title={
+                            way === "registry" ? (
+                                <span className="font-mono">{n}</span>
+                            ) : (
+                                n
+                            )
+                        }
+                        meta={`${meta} · ${tag}`}
+                        control={
+                            <Button2
+                                size="sm"
+                                title={way === "registry" ? "Install" : "Copy"}
+                                ariaLabel={`${way === "registry" ? "Install" : "Copy"} ${n}`}
+                                onClick={() =>
+                                    save(way === "registry" ? n : `${n} (copy)`)
+                                }
+                            />
+                        }
+                    />
+                ))}
+            </Card>
+        </CheckWayScreen>
+    );
+}
+
+/**
+ * Making a check, in Create's middle (marks 85, 89): its ways first, then
+ * the way's screen; each ends in Save check and the saved screen.
+ */
+export function CheckMaking(props) {
+    const { s, c, set, ui, onBack } = props;
+    const t = useDashTokens();
+    const where = forText(s, c);
+    const toWays = () => set({ way: null });
+    const describe = () => set({ way: "describe" });
+    const save = (made) => set({ way: "done", made });
+    if (c.way === "describe" || c.way === "review" || c.way === "done")
+        return <CheckDescribe {...props} onBack={toWays} />;
+    const common = { ui, where, back: toWays, describe, save };
+    if (c.way === "command") return <CommandWay {...common} />;
+    if (c.way === "write") return <WriteWay {...common} />;
+    if (c.way === "bot") return <BotWay {...common} />;
+    if (c.way === "registry" || c.way === "copy")
+        return <ListWay {...common} way={c.way} />;
+    // The ways (as MakeWays.WaysChooser).
+    const { BODY, COLUMN } = ui;
+    return (
+        <div style={BODY}>
+            <Changed n="89" block>
+                <div style={col({ gap: 16, ...COLUMN })}>
+                    <div>
+                        <Button3 size="sm" title="← Back" onClick={onBack} />
+                    </div>
+                    <span className={`text-2xl font-semibold ${t.text}`}>
+                        How do you want to make the check?
+                    </span>
+                    {where ? <ForPill text={where} /> : null}
+                    <SelectableCard
+                        align="start"
+                        icon={
+                            <FontAwesomeIcon
+                                icon="wand-magic-sparkles"
+                                className="h-5 w-5"
+                            />
+                        }
+                        label={
+                            <span style={row({ gap: 8 })}>
+                                Describe it
+                                <StatusBadge state="info" label="Easiest" />
+                            </span>
+                        }
+                        description="Say it in your own words. AI writes it once as rules, a script, a tool call or a command, and you read it before it's saved. It runs without AI."
+                        onSelect={describe}
+                    />
+                    <span className={`text-xs ${t.muted}`}>Or make it</span>
+                    <div
+                        style={{
+                            display: "grid",
+                            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                            gridAutoRows: "1fr",
+                            gap: 12,
+                        }}
+                    >
+                        {CHECK_WAYS.map((w) => (
+                            <SelectableCard
+                                key={w.way}
+                                align="start"
+                                className="h-full"
+                                icon={
+                                    <FontAwesomeIcon
+                                        icon={w.icon}
+                                        className="h-4 w-4"
+                                    />
+                                }
+                                label={w.title}
+                                description={w.sub}
+                                onSelect={() => set({ way: w.way })}
+                            />
+                        ))}
+                    </div>
+                </div>
+            </Changed>
+        </div>
     );
 }

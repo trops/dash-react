@@ -665,9 +665,9 @@ function NewBotStep({ idx, footer, team, onMake, onPick, onFind }) {
 /**
  * A check step. 86 (DASH-350, a change to the approved DASH-337 board):
  * Pick a check lists the library (Settings › Workflow checks) grouped by
- * source, and a new check step starts on it; 87 its last row makes a new
- * check in Create, which lands here. Run a command and A bot's verdict are
- * as drawn.
+ * source, and a new check step starts on it. Run a command and A bot's verdict are
+ * as drawn. 87 (John, 2026-12-16): Make with AI in the panel's header opens
+ * Create straight at Describe it; the check lands on this step.
  */
 function CheckDetail({ step, idx, footer, onMake, landed = null }) {
     const [kind, setKind] = useState(step.kind || "lib");
@@ -679,6 +679,14 @@ function CheckDetail({ step, idx, footer, onMake, landed = null }) {
             <DetailHead
                 kicker={`Step ${idx + 1}`}
                 title={kind === "lib" && picked ? picked : step.name}
+                action={
+                    <Changed n="87">
+                        <Button2 size="sm" onClick={onMake}>
+                            <Icon icon="wand-magic-sparkles" />
+                            Make with AI
+                        </Button2>
+                    </Changed>
+                }
             />
             <SegmentedControl
                 ariaLabel="Kind of check"
@@ -703,7 +711,6 @@ function CheckDetail({ step, idx, footer, onMake, landed = null }) {
                 <CheckPicker
                     picked={picked}
                     onPick={setPicked}
-                    onMake={onMake}
                     extra={landed ? { ...MADE_CHECK, name: landed } : null}
                 />
             ) : null}
@@ -1452,6 +1459,7 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                                                         making: "check",
                                                         from: "step",
                                                         step: sel,
+                                                        way: "describe",
                                                     },
                                                 })
                                             }
