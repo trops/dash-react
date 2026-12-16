@@ -445,23 +445,27 @@ const EVENTS_SHOWN = 10;
 function Wiring({ dash }) {
     const summary = dash === "Inbox summary";
     const [query, setQuery] = useState("");
+    // [event, sender, how many widgets listen to it]
     const events = summary
-        ? BOT_EVENTS(["Mail summarizer"])
+        ? BOT_EVENTS(["Mail summarizer"]).map((e, i) => [...e, i ? 0 : 1])
         : [
-              ["ticketSelected", "Open tickets"],
+              ["ticketSelected", "Open tickets", 1],
               ["prSelected", "Pull requests"],
               ...BOT_EVENTS(["Triage", "Coder", "Reviewer", "Plan Reviewer"]),
           ];
     // The rest: Tester's and Planner's completed and failed, and the
     // events of the tools the bots use.
     const more = summary ? 0 : 11;
+    // [widget, ticked, its handler]; the workflow's row has no handler.
+    // The app lists what's wired first, then the workflow, then the rest.
     const listeners = summary
-        ? [["Unread email summary", true]]
+        ? [["Unread email summary", true, "showResult"]]
         : [
-              ["Pull requests", true],
-              ["Fix DASH bugs (starts a job)", true],
-              ["Runs this week", false],
+              ["Pull requests", true, "showTicket"],
+              ["Fix DASH bugs", true, null],
+              ["Runs this week", false, "showTicket"],
           ];
+    const picked = events[0][0];
     const shown = events.slice(0, EVENTS_SHOWN);
     return (
         <div style={col({ gap: 12 })}>
@@ -483,13 +487,14 @@ function Wiring({ dash }) {
                 }}
             >
                 <Card variant="outline" title="When this happens" padding="p-2">
-                    {shown.map(([ev, from], i) => (
+                    {shown.map(([ev, from, count], i) => (
                         <ListRow
                             key={`${ev}-${from}`}
                             title={ev}
                             meta={`from ${from}`}
                             chosen={i === 0}
                             onClick={() => {}}
+                            control={<Caption>{count || ""}</Caption>}
                         />
                     ))}
                     {more ? (
@@ -503,16 +508,27 @@ function Wiring({ dash }) {
                     ) : null}
                 </Card>
                 <Card variant="outline" title="Tell these" padding="p-2">
-                    {listeners.map(([name, on]) => (
+                    {listeners.map(([name, on, handler]) => (
                         <ListRow
                             key={name}
-                            title={name}
+                            title={handler ? name : `${name} (starts a job)`}
                             leading={
                                 <Checkbox
                                     checked={on}
                                     onChange={() => {}}
-                                    ariaLabel={name}
+                                    ariaLabel={
+                                        handler
+                                            ? `${name} ${handler} listens to ${picked}`
+                                            : `${name} starts on ${picked}`
+                                    }
                                 />
+                            }
+                            control={
+                                handler ? (
+                                    <Caption className="font-mono">
+                                        {handler}
+                                    </Caption>
+                                ) : null
                             }
                         />
                     ))}
