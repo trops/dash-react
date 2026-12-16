@@ -61,7 +61,7 @@ const builtIn = (o) => ({
     kind: "builtin",
     inputs: [],
     used: [],
-    cost: "Free · no AI",
+    cost: "Free · instant",
     ...o,
 });
 
@@ -172,7 +172,7 @@ export const CHECKS = [
         pkg: DASH_CHECK,
         what: "The change touches only the files the plan named.",
         runs: ["git.changesMatchPlan()"],
-        cost: "Free · no AI",
+        cost: "Free · instant",
         used: [["Code Factory", "Fix DASH bugs", "step 5, after Coder"]],
     }),
     fromPkg({
@@ -181,7 +181,7 @@ export const CHECKS = [
         pkg: DASH_CHECK,
         what: "Every source file the change touches has a test that changed with it.",
         runs: ["git.sourceHasTests({ ignore })"],
-        cost: "Free · no AI",
+        cost: "Free · instant",
         inputs: [["ignore", "Files that need no test", "docs/**, *.md"]],
     }),
     fromPkg({
@@ -190,7 +190,7 @@ export const CHECKS = [
         pkg: DASH_CHECK,
         what: "The pull request is up to date with its base branch, for repos that require it before merging.",
         runs: ["github.upToDate()"],
-        cost: "Free · no AI",
+        cost: "Free · instant",
     }),
     fromPkg({
         name: "Changelog has an entry",
@@ -198,7 +198,7 @@ export const CHECKS = [
         pkg: RELEASE_CHECKS,
         what: "CHANGELOG.md has a section for the version being released.",
         runs: ["release.changelogHas({ version })"],
-        cost: "Free · no AI",
+        cost: "Free · instant",
         inputs: [["version", "Which version", "the handoff's version"]],
         used: [[RELEASE_NOTES, "Weekly release notes", "step 4, after Writer"]],
         came: RELEASE_NOTES,
@@ -209,7 +209,7 @@ export const CHECKS = [
         pkg: RELEASE_CHECKS,
         what: "package.json's version is higher than the last release's tag.",
         runs: ["release.versionBumped()"],
-        cost: "Free · no AI",
+        cost: "Free · instant",
         came: RELEASE_NOTES,
     }),
     builtIn({
@@ -513,11 +513,15 @@ export function useChecksPage({ s, go }) {
                                     leading={<CheckIcon />}
                                     title={x.name}
                                     meta={
-                                        x.came
-                                            ? `came with ${x.came}`
-                                            : x.source === "package"
-                                              ? x.pkg.id
-                                              : CHECK_KIND[x.kind]
+                                        x.came ? (
+                                            <Changed n="88">
+                                                {`came with ${x.came}`}
+                                            </Changed>
+                                        ) : x.source === "package" ? (
+                                            x.pkg.id
+                                        ) : (
+                                            CHECK_KIND[x.kind]
+                                        )
                                     }
                                     ariaLabel={x.name}
                                     selected={
@@ -533,13 +537,7 @@ export function useChecksPage({ s, go }) {
                                     }
                                 />
                             );
-                            return x.came ? (
-                                <Changed key={x.name} n="88" block inside>
-                                    {row1}
-                                </Changed>
-                            ) : (
-                                row1
-                            );
+                            return row1;
                         })}
                         {!items.length ? (
                             <div style={{ padding: "4px 8px 8px" }}>
