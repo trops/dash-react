@@ -52,6 +52,12 @@ const START = {
     skillSel: null,
     skillMode: null,
     widgetsView: null,
+    // DASH-350: Settings › Workflow checks' pick, and its empty state.
+    checkSel: null,
+    checksEmpty: false,
+    // A workflow's new check step (its index), and the check made for it.
+    newCheckAt: null,
+    checkLanded: null,
     // The lead workspace's full view, opened straight from a "new" button
     // (marks 64–68): { making, from, step, way }.
     create: null,
@@ -94,7 +100,7 @@ export function ScreenMapApp({
     else if (s.screen === "workflow")
         place = (
             <WorkflowScreen
-                key={`${s.dash}-${s.summaryBot}-${s.pending}`}
+                key={`${s.dash}-${s.summaryBot}-${s.pending}-${s.checkLanded}`}
                 {...props}
                 call1={call1}
                 call3={call3}
