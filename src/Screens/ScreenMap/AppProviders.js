@@ -740,8 +740,11 @@ export function useProvidersPage({ s, go }) {
         setUi({ ...ui, result: { variant, message } });
 
     /* ---- the list ---- */
+    // Its kind's order, then A to Z, as the app lists them (DASH-342).
     const sorted = [...list].sort(
-        (a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind)
+        (a, b) =>
+            ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) ||
+            a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
     );
     const listBody = (
         <div style={col({ gap: 16 })}>
