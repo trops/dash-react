@@ -244,7 +244,7 @@ export const WorkflowCantTakeWork = story(
 export const WorkflowHowItRuns = story(
     { screen: "workflow", sel: null },
     { call1: "B" },
-    "Call 1 B with nothing picked in the line (click the picked block again): 57 How it runs. Bots pass work in a standard format; Stop and ask me before Starting the work and Merging."
+    "Call 1 B with nothing picked in the line (click the picked block again): 57 How it runs. Stop and ask me before Starting the work and Merging, then Budget… (the workflow's budget). No standard format row: always on (John 2026-12-16)."
 );
 
 // ---- The simple task: a new dashboard's first workflow ---------------------------

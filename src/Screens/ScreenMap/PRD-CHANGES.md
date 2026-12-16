@@ -107,7 +107,7 @@ Now: "Providers, Listeners, Notifications, Widgets, Permissions, Bots, Dependenc
 Proposed: new AC17 and AC18. The rest of AC9 (staging, one Save, event-centric Wiring) stays.
 
 - [ ] AC17 (screen map, 2026-12-11): **Dashboard settings is one window for everything about this dashboard and its team.** Its pages, in order: **General** (name, folder, theme), **Widgets**, **Connections** (was Providers), **Wiring** (was Listeners), **Notifications**, **Permissions**, **Dependencies**, **Team** (was Bots). Search, page dots and the footer "N unsaved changes · Discard · Save" stay. Name and folder are edited only here: the layout editor has no Dashboard tab.
-- [ ] AC18: **Team** lists the team's bots, the lead first; a row opens that bot's window. Then **Shared values** (the values its bots share, such as the work folder and repos; was Work), **Team skills**, **How jobs run** (One job at a time; Bots pass work in a standard format), **Budget**, and **Export team** and **Publish team**. It has no Add bot, no run controls and no "Bots view" link. (Also see calls 1 and 5.)
+- [ ] AC18: **Team** lists the team's bots, the lead first; a row opens that bot's window. Then **Shared values** (the values its bots share, such as the work folder and repos; was Work), **Team skills**, **How jobs run** (One job at a time; the standard handoff has no row: always on, John 2026-12-16), **Budget**, and **Export team** and **Publish team**. It has no Add bot, no run controls and no "Bots view" link. (Also see calls 1 and 5.)
 
 ### 2.3 Settings › Bots becomes Bots & teams, a directory: NAV-016 AC11 (:201)
 

@@ -773,24 +773,17 @@ function StopDetail({ step, idx, footer }) {
 
 /**
  * Call 1 B: how jobs run stays on the Workflow. With nothing picked in the
- * line, the right panel is How it runs (mark 57).
+ * line, the right panel is How it runs (mark 57). No standard format row:
+ * every team's bots always use the standard handoff; Budget… is the
+ * workflow's own budget (both John 2026-12-16).
  */
 function HowItRuns() {
-    const [standard, setStandard] = useState(true);
     const [askStart, setAskStart] = useState(true);
     const [askMerge, setAskMerge] = useState(true);
     return (
         <Changed n="57" block>
             <div style={col({ gap: 12 })}>
                 <DetailHead kicker="The whole workflow" title="How it runs" />
-                <Card variant="outline" padding="px-4 pt-1 pb-2">
-                    <TriggerRow
-                        first
-                        label="Bots pass work in a standard format"
-                        on={standard}
-                        onFlip={setStandard}
-                    />
-                </Card>
                 <Field label="Stop and ask me before">
                     <Card variant="outline" padding="px-4 pt-1 pb-2">
                         <TriggerRow
@@ -806,6 +799,11 @@ function HowItRuns() {
                         />
                     </Card>
                 </Field>
+                {/* The budget is the workflow's (John 2026-12-16): one per
+                    workflow, set here. */}
+                <div>
+                    <Button2 title="Budget…" size="sm" />
+                </div>
             </div>
         </Changed>
     );
