@@ -309,12 +309,17 @@ function StepLog({ n, bot }) {
         <div style={col({ gap: 14 })}>
             <Caption block>{`Started ${log.started} · ${log.why}`}</Caption>
             <Part label="What it was told">
-                <span className="text-sm">
-                    {log.lines[0].text.replace(`${bot} was told: `, "")}
-                </span>
-                <span style={row({ gap: 12 })}>
+                <span className="font-mono text-xs">
+                    {`${log.lines[0].at} · ${log.lines[0].text} · `}
                     {link("see what it was told")}
-                    {link("What this bot was given")}
+                </span>
+                <span>
+                    <button
+                        type="button"
+                        className="self-start text-xs underline"
+                    >
+                        What this bot was given
+                    </button>
                 </span>
                 <Caption block>{`It was given ${log.given}.`}</Caption>
             </Part>
@@ -327,9 +332,13 @@ function StepLog({ n, bot }) {
                         paddingLeft: 10,
                     })}
                 >
-                    {log.lines.map((l) => (
-                        <span key={l.at + l.text}>{`${l.at} · ${l.text}`}</span>
-                    ))}
+                    {log.lines
+                        .filter((l) => !l.told)
+                        .map((l) => (
+                            <span
+                                key={l.at + l.text}
+                            >{`${l.at} · ${l.text}`}</span>
+                        ))}
                 </div>
                 <span style={row({ gap: 12 })}>{link("Copy log")}</span>
             </Part>
@@ -349,7 +358,9 @@ function StepLog({ n, bot }) {
                                     {`Try ${e.try}: ${e.name} · ${e.reason}`}
                                 </span>
                                 <Caption block>{e.then}</Caption>
-                                <span>{link("Show its output")}</span>
+                                <span style={{ paddingLeft: 24 }}>
+                                    {link("Show its output")}
+                                </span>
                             </div>
                         ))}
                         {log.checks.rows.map((c) => (
@@ -397,7 +408,9 @@ function StepLog({ n, bot }) {
                                         <span>{link("Copy")}</span>
                                     </div>
                                 ) : c.waiting ? null : (
-                                    <span>{link("Show its output")}</span>
+                                    <span style={{ paddingLeft: 24 }}>
+                                        {link("Show its output")}
+                                    </span>
                                 )}
                             </div>
                         ))}
