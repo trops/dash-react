@@ -14,6 +14,7 @@ import { InputText } from "../../Common/Input/InputText";
 import { SubHeading, SubHeading2 } from "../../Common/Text/Heading";
 import { Caption } from "../../Common/Text/Caption";
 import { SectionLabel } from "../../Common/Text/SectionLabel";
+import { useDashTokens } from "../../Hooks/useDashTokens";
 import { Code } from "../../Common/Code";
 import {
     BackTo,
@@ -259,11 +260,19 @@ const Part = ({ label, children }) => (
     </div>
 );
 
-const link = (text) => (
-    <button type="button" className="underline text-xs">
-        {text}
-    </button>
-);
+/** The app's TextLink: accent, semibold, small. */
+function Link({ text }) {
+    const t = useDashTokens();
+    return (
+        <button
+            type="button"
+            className={`inline text-left text-xs font-semibold hover:underline ${t.accent}`}
+        >
+            {text}
+        </button>
+    );
+}
+const link = (text) => <Link text={text} />;
 
 /** label / value rows (the handoff card's look). */
 const Rows = ({ rows }) => (
@@ -381,9 +390,12 @@ function StepLog({ n, bot }) {
                                     block
                                 >{`Judged by ${c.who} · ${c.reason}`}</Caption>
                                 {c.output ? (
-                                    <Code className="block whitespace-pre-wrap">
-                                        {c.output}
-                                    </Code>
+                                    <div style={col({ gap: 4 })}>
+                                        <Code className="block whitespace-pre-wrap">
+                                            {c.output}
+                                        </Code>
+                                        <span>{link("Copy")}</span>
+                                    </div>
                                 ) : c.waiting ? null : (
                                     <span>{link("Show its output")}</span>
                                 )}
