@@ -54,6 +54,8 @@ const START = {
     provFlow: null,
     // With provFlow "newEntry": the catalog server whose setup is open.
     provEntry: null,
+    provConnEdit: false,
+    provExtra: null,
     connSvc: null,
     skillSel: null,
     skillMode: null,
