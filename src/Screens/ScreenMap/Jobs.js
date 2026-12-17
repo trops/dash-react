@@ -290,7 +290,14 @@ const Rows = ({ rows }) => (
         {rows.map(([k, v]) => (
             <React.Fragment key={k}>
                 <Caption>{k}</Caption>
-                <span>{v}</span>
+                <span>
+                    {/^DASH-\d+$/.test(v) ? (
+                        // The app's work item: a link to the ticket.
+                        <Link text={v} />
+                    ) : (
+                        v
+                    )}
+                </span>
             </React.Fragment>
         ))}
     </div>
