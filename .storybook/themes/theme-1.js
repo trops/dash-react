@@ -12,9 +12,33 @@ export const DEFAULT_1 = {
     tertiary: "blue",
 };
 
+/**
+ * A theme's classes as dash-core's ThemeModel makes them (DASH-339): the
+ * mock's primary, secondary and tertiary, plus the neutral channel the app
+ * always has (ThemeModel takes every colorType, neutral included, and gives
+ * a channel it isn't told "gray"). Text shades are the background shade
+ * inverted (900 − shade), as ThemeModel's invert(): in dark mode
+ * text-neutral-medium is gray-200, not the gray-400 components fall back to
+ * when the key is missing. Every board's neutral text (muted captions, a
+ * row's chevron, the ⋯ menu) follows.
+ */
+export function dashClasses(channels) {
+    const neutral = channels.neutral || "gray";
+    const theme = generateMockTheme(channels);
+    const asNeutral = generateMockTheme({ ...channels, primary: neutral });
+    for (const mode of ["light", "dark"]) {
+        for (const [key, value] of Object.entries(asNeutral[mode])) {
+            if (/-primary-/.test(key))
+                theme[mode][key.replace("-primary-", "-neutral-")] = value;
+        }
+    }
+    theme.neutral = neutral;
+    return theme;
+}
+
 export const theme1 = {
     key: "theme-1",
     name: "Theme 1",
-    ...generateMockTheme(DEFAULT_1),
+    ...dashClasses(DEFAULT_1),
     cssVarsByMode: cssVarsFor(DEFAULT_1),
 };

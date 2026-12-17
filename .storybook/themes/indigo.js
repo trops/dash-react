@@ -1,6 +1,5 @@
-import { generateMockTheme } from "@dash/Mock";
 import { cssVarsFor } from "./aurora";
-import { DEFAULT_1 } from "./theme-1";
+import { DEFAULT_1, dashClasses } from "./theme-1";
 
 // The screen-map boards' theme: the hermetic app's Default 1 (gray, indigo,
 // blue), with every token from Dash's own theme math (auroraTokens, as
@@ -13,6 +12,6 @@ const CHANNELS = DEFAULT_1;
 export const indigo = {
     key: "indigo",
     name: "Default 1 (Dash theme math)",
-    ...generateMockTheme(CHANNELS),
+    ...dashClasses(CHANNELS),
     cssVarsByMode: cssVarsFor(CHANNELS),
 };
