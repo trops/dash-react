@@ -26,7 +26,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { SectionLabel } from "../../Common/Text/SectionLabel";
-import { SubHeading, SubHeading3 } from "../../Common/Text/Heading";
+import { SubHeading3 } from "../../Common/Text/Heading";
 import { Caption } from "../../Common/Text/Caption";
 import { useDashTokens } from "../../Hooks/useDashTokens";
 import { MenuButton } from "./AppSkills";
@@ -743,17 +743,22 @@ export function useChecksPage({ s, go }) {
             x.what.toLowerCase().includes(q)
     );
     const list = (
-        <div style={col({ gap: 8 })}>
-            <SearchInput
-                placeholder="Search checks"
-                ariaLabel="Search checks"
-                value={query}
-                onChange={setQuery}
-            />
+        <div style={col({ gap: 0 })}>
+            <div style={{ padding: "4px 14px 10px" }}>
+                <SearchInput
+                    placeholder="Search checks"
+                    ariaLabel="Search checks"
+                    value={query}
+                    onChange={setQuery}
+                />
+            </div>
             {GROUPS.map(([key, label]) => {
                 const items = shown.filter((x) => x.source === key);
                 return (
-                    <div key={key} style={col({ gap: 0 })}>
+                    <div
+                        key={key}
+                        style={{ ...col({ gap: 0 }), padding: "0 8px" }}
+                    >
                         <div
                             style={{
                                 ...row({ justifyContent: "space-between" }),
@@ -768,7 +773,7 @@ export function useChecksPage({ s, go }) {
                                 <ListRow
                                     key={x.name}
                                     size="sm"
-                                    leading={<CheckIcon />}
+                                    icon={<CheckIcon />}
                                     title={x.name}
                                     meta={
                                         x.came ? (
@@ -1145,15 +1150,21 @@ export function useChecksPage({ s, go }) {
         );
     }
 
+    // Laid out as the app's Settings pages (dash-core ManageLayout columns,
+    // as the other Settings boards): the heading row (20px), then a 272px
+    // list column (its search, then the groups) beside the flat detail.
     const body = (
         <Changed n="91" block>
-            <div style={col({ gap: 16 })}>
-                <div style={row({ justifyContent: "space-between" })}>
-                    <SubHeading
-                        as="h1"
-                        title="Workflow checks"
-                        padding={false}
-                    />
+            <div style={{ ...col({ gap: 0 }), margin: "-20px -24px" }}>
+                <div
+                    style={{
+                        ...row({ justifyContent: "space-between" }),
+                        padding: "20px 28px 14px",
+                    }}
+                >
+                    <h2 className={`text-xl font-semibold ${t.text}`}>
+                        Workflow checks
+                    </h2>
                     <Changed n="92">
                         <Button size="sm" onClick={newCheck}>
                             <Icon icon="plus" />
@@ -1161,17 +1172,19 @@ export function useChecksPage({ s, go }) {
                         </Button>
                     </Changed>
                 </div>
-                <div
-                    style={{
-                        display: "grid",
-                        gridTemplateColumns: "272px minmax(0,1fr)",
-                        gap: 24,
-                    }}
-                >
-                    {list}
+                <div style={row({ alignItems: "stretch", gap: 0 })}>
                     <div
-                        className={`border-l ${t.hairline}`}
-                        style={{ paddingLeft: 24 }}
+                        className={`border-r ${t.hairline}`}
+                        style={{ width: 272, flexShrink: 0 }}
+                    >
+                        {list}
+                    </div>
+                    <div
+                        style={{
+                            flex: 1,
+                            minWidth: 0,
+                            padding: "20px 28px 8px",
+                        }}
                     >
                         {detail}
                     </div>
