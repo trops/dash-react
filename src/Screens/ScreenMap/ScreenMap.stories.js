@@ -9,7 +9,7 @@ import "../../tailwind.css";
  *   1. Dashboard: Edit layout, ⚙ Dashboard settings, Workflow, Jobs.
  *   2. Layout editor: the grid's gutters, Cancel and Save in the title row.
  *   3. Dashboard settings: one window, including the team.
- *   4. Workflow: Run now, Pause, Stop, Test, and the only "What starts a job".
+ *   4. Workflow: Run now, Pause, Stop, Setup, and the only "What starts a job".
  *   5. Jobs: this dashboard's work.
  * The team lead's icon sits in a thin right sidebar on every screen.
  *
@@ -177,7 +177,7 @@ export const DashboardSettingsWiring = story(
 export const Workflow = story(
     { screen: "workflow" },
     {},
-    "4 Run now, Pause, Stop, Test and Jobs in the header. 8 one workflow per dashboard: no switcher. 10 + at the end of the workflow. What starts a job is the only place a job's start is set."
+    "4 Run now, Pause, Stop, Setup and Jobs in the header. 81 Setup · Ready: every element each step's bot needs is set. 8 one workflow per dashboard: no switcher. 10 + at the end of the workflow. What starts a job is the only place a job's start is set."
 );
 
 export const WorkflowCall1B = story(
@@ -198,35 +198,60 @@ export const BotWindow = story(
     "The bot window, without When it runs (its trigger is the Workflow's What starts a job; its result is When it ends)."
 );
 
-export const TestCall5 = story(
-    { screen: "workflow", test: true },
-    {},
-    "Call 5 A: no Team setup sheet; Test holds its checks and the test job (the old Setup & test and Run a first job). 58 setup rows (Package commands), the repos' state. 59 Item to run: Another ticket… shows a field. 60 Run a test job waits while a check fails."
+// Proposed, awaiting approval (marks 81–85): Setup replaces Test. A team
+// downloaded from the registry has no test data, so nothing is run; every
+// element each step's bot needs is checked on its own instead.
+
+export const SetupJustDownloaded = story(
+    { screen: "workflow", setup: true, setupFails: true, paused: true },
+    { call1: "B" },
+    "Proposed (81–85). A: Code Factory just downloaded from the registry. 81 Setup · 4 to fix in the header. 82 Setup: each step's bot in workflow order (Triage, Planner, Coder, Reviewer; the lead isn't a step), one row per thing it needs, ✓ or ✗ with a plain reason; checked on its own, no test item, test job or Check again. 83 each ✗ row's button opens the app's own place, no forms in the panel: Connect → Settings › Providers & tools at that service's setup, Sign in → Settings › AI models, Set in Team → Dashboard settings › Team (Work folder and other required values). Fixing one fixes it for every bot. 84 the banner names the first problem, with Setup. 85 Resume: Fix setup first."
 );
 
-export const TestCall5Failing = story(
-    { screen: "workflow", test: true, setupFails: true, paused: true },
+export const SetupConnectJira = story(
+    {
+        screen: "workflow",
+        setup: true,
+        setupFails: true,
+        paused: true,
+        overlay: "appSettings",
+        appPage: "providers",
+        provFlow: "newEntry",
+        provEntry: "Atlassian (Jira + Confluence)",
+    },
     { call1: "B" },
-    "Call 5 A, failing: Triage has no Slack account (58 Go to it opens Connections at Slack) and package commands are off (58 Review and turn on). 60 Run a test job is disabled and says why."
+    "Proposed (83). Setup › Triage › Jira › Connect opens Settings › Providers & tools at Jira's setup (Dash's catalog server Atlassian (Jira + Confluence)), over the Workflow with Setup still open behind it. Saving it adds the provider; Setup checks again on its own."
+);
+
+export const DryRunWindow = story(
+    { screen: "workflow", dryRun: true },
+    {},
+    "86 (DASH-349, the owner's design). Dry run next to Setup in the header, always there (off only with no steps; a failing setup doesn't turn it off). It opens one centered window, Dry run · Fix DASH bugs: every step in order, each with a box, all on at first; an unchecked step is muted and says skipped, and a bot whose setup fails (other than an empty value) says Needs setup and can't be included. The first included bot step asks What should it work on? (Ticket, since Triage has a ticket source; Link; Text). Each included bot shows the values it reads (an empty one is a field, for this run only) and its options (Approve plans: Ask me / Auto-approve); a later one gets the bot before's handoff. N of M steps · your answers are kept for next time, Cancel, Start dry run (off until the first step has its input). Start opens the job on the Jobs screen."
+);
+
+export const SetupReady = story(
+    { screen: "workflow", setup: true, paused: true },
+    { call1: "B" },
+    "Proposed (81–85). B: everything set. 81 Setup · Ready. 82 every row ✓ and still listed (the same rows in every state). No banner; Resume is on."
 );
 
 export const WorkflowCantTakeWork = story(
     { screen: "workflow", setupFails: true, paused: true },
     { call1: "B" },
-    "61 This team can't take work yet, with Test. 62 Resume (it replaces Go live) is disabled: Test must pass first."
+    "61 This team can't take work yet (approved). Proposed: 84 its reason names the first problem (Triage: connect Jira) and its button is Setup. 85 Resume is disabled: Fix setup first."
 );
 
 export const WorkflowHowItRuns = story(
     { screen: "workflow", sel: null },
     { call1: "B" },
-    "Call 1 B with nothing picked in the line (click the picked block again): 57 How it runs. Bots pass work in a standard format; Stop and ask me before Starting the work and Merging."
+    "Call 1 B with nothing picked in the line (click the picked block again): 57 How it runs. Stop and ask me before Starting the work and Merging, then Budget… (the workflow's budget). No standard format row: always on (John 2026-12-16)."
 );
 
 // ---- The simple task: a new dashboard's first workflow ---------------------------
 
 export const EmptyWorkflow = story(
     { ...NEW, screen: "workflow" },
-    {},
+    { call1: "B" },
     "9 A new dashboard's workflow: What starts a job, a + for the first step, When it ends. Run controls wait for a step."
 );
 
@@ -237,9 +262,15 @@ export const NewBotStep = story(
 );
 
 export const NewBot = story(
-    { ...NEW, screen: "workflow", pending: true, sel: 0, addBot: 0 },
+    {
+        ...NEW,
+        screen: "workflow",
+        pending: true,
+        sel: 0,
+        create: { making: "bot", from: "step", step: 1, way: "blank" },
+    },
     {},
-    "The new bot's window. 70 Let <lead> walk me through it is gone from the footer (Ask AI is a way in Create). 63 today's Test / Test again and Show results on the dashboard stay."
+    "66 The new step's + Make a new bot opens Create on Making: a bot; A blank bot is the New bot form, in the Create window. 70 Let <lead> walk me through it is gone from the footer (Ask AI is a way in Create). 63 today's Test / Test again and Show results on the dashboard stay."
 );
 
 export const SimpleTaskDone = story(
@@ -259,7 +290,7 @@ export const SimpleTaskDone = story(
 export const Create = story(
     { create: { making: null, from: "rail" } },
     {},
-    "64 The left rail's + opens Create, its own window: a title and ✕, no lead tabs, lead picker or Recents. Step 1: the heading, Describe it in your own words and the Reply / Ask box as today, with equal cards (Dashboard, Bot, Widget, Theme, Skill, and 84 Check: icon, name, one line). Today's examples, the caption under them, Or start from and A change are gone from it. Picking one opens its ways (step 2)."
+    "64 The left rail's + opens Create, its own window: a title and ✕, no lead tabs, lead picker or Recents. Step 1: the heading, Describe it in your own words and the Reply / Ask box as today, with equal cards (Dashboard, Bot, Widget, Theme, Skill, and 93 Check: icon, name, one line). Today's examples, the caption under them, Or start from and A change are gone from it. Picking one opens its ways (step 2)."
 );
 
 export const CreateDashboard = story(
@@ -492,18 +523,18 @@ export const SettingsWidgetRegistry = story(
     "Browse registry: search, Show all packages, and a package's page with Install Package. One back, named for where it goes (44)."
 );
 
-// ---- Workflow checks as a library (DASH-350, marks 81–88) --------------------------
+// ---- Workflow checks as a library (DASH-350, marks 90–98) --------------------------
 
 export const SettingsWorkflowChecks = story(
     { overlay: "appSettings", appPage: "checks" },
     {},
-    "81 Settings › What you build › Workflow checks, after Themes. 82 A grouped list (Your checks · From packages · Built in, each with its count; a row says its kind or package and where it's used) beside one check's flat detail: What it checks, How it runs (its kind, what a run costs, what it runs), Inputs, Used in (Open). Edit ▾ (Change with AI… opens Create; Edit it yourself edits in place, saved by the window's Save) and Delete. 83 + New check opens Create at Making a check, on its ways (89)."
+    "90 Settings › What you build › Workflow checks, after Themes. 91 A grouped list (Your checks · From packages · Built in, each with its count; a row says its kind or package and where it's used) beside one check's flat detail: What it checks, How it runs (its kind, what a run costs, what it runs), Inputs, Used in (Open). Edit ▾ (Change with AI… opens Create; Edit it yourself edits in place, saved by the window's Save) and Delete. 92 + New check opens Create at Making a check, on its ways (98)."
 );
 
 export const SettingsWorkflowChecksEmpty = story(
     { overlay: "appSettings", appPage: "checks", checksEmpty: true },
     {},
-    "82 The page with no checks of yours: Your checks says None yet, the detail says what a check is and offers 83 + New check. Packages' and built-in checks are listed and ready; every group stays."
+    "91 The page with no checks of yours: Your checks says None yet, the detail says what a check is and offers 92 + New check. Packages' and built-in checks are listed and ready; every group stays."
 );
 
 export const SettingsWorkflowCheckPackage = story(
@@ -513,7 +544,7 @@ export const SettingsWorkflowCheckPackage = story(
         checkSel: "Changelog has an entry",
     },
     {},
-    "A check from a downloaded package (@registry/changelog-has-an-entry): read only, so Edit and Delete are there but disabled, saying why. 88 It came with the Release notes workflow. Its package: version, where from, Up to date (disabled), Uninstall package… and the checks in it."
+    "A check from a downloaded package (@registry/changelog-has-an-entry): read only, so Edit and Delete are there but disabled, saying why. 97 It came with the Release notes workflow. Its package: version, where from, Up to date (disabled), Uninstall package… and the checks in it."
 );
 
 export const SettingsWorkflowChecksFromRegistry = story(
@@ -523,37 +554,37 @@ export const SettingsWorkflowChecksFromRegistry = story(
         checkSel: "Release notes mention every PR",
     },
     {},
-    "88 The registry downloader: the Release notes workflow brought its checks. One it wrote itself is under Your checks (theirs to change now); its package's are under From packages. Each says came with Release notes, and the detail says in plain words where it came from and what changing it does."
+    "97 The registry downloader: the Release notes workflow brought its checks. One it wrote itself is under Your checks (theirs to change now); its package's are under From packages. Each says came with Release notes, and the detail says in plain words where it came from and what changing it does."
 );
 
 export const CreateCheck = story(
     { create: { making: "check", from: "settings" } },
     {},
-    "84 Create › Check, or 83 Settings › Workflow checks › + New check. 89 Making a check has ways, like every kind (John, 2026-12-16: never only AI): Describe it (Easiest: AI writes it once), Run a command, A bot's verdict, Write it yourself (Rules, Script, Tool call), a check from the registry, Copy one you have. Each ends in Save check, into Your checks."
+    "93 Create › Check, or 92 Settings › Workflow checks › + New check. 98 Making a check has ways, like every kind (John, 2026-12-16: never only AI): Describe it (Easiest: AI writes it once), Run a command, A bot's verdict, Write it yourself (Rules, Script, Tool call), a check from the registry, Copy one you have. Each ends in Save check, into Your checks."
 );
 
 export const CreateCheckDescribe = story(
     { create: { making: "check", from: "settings", way: "describe" } },
     {},
-    "85 Describe it: in your words, with examples; AI writes it once as Rules, a Script, a Tool call or a Command (no AI when it runs), or a bot's verdict if you ask for a bot to judge. ← Back goes to the ways."
+    "94 Describe it: in your words, with examples; AI writes it once as Rules, a Script, a Tool call or a Command (no AI when it runs), or a bot's verdict if you ask for a bot to judge. ← Back goes to the ways."
 );
 
 export const CreateCheckCommand = story(
     { create: { making: "check", from: "settings", way: "command" } },
     {},
-    "89 Run a command: Name, Command, Runs in, Time limit, Passes when (exit code 0 / output contains / output matches) and how the command reads its input, as the checks editor has them. Save check; or Describe it instead."
+    "98 Run a command: Name, Command, Runs in, Time limit, Passes when (exit code 0 / output contains / output matches) and how the command reads its input, as the checks editor has them. Save check; or Describe it instead."
 );
 
 export const CreateCheckWrite = story(
     { create: { making: "check", from: "settings", way: "write" } },
     {},
-    "89 Write it yourself: Name, What it checks, then its kind (Rules, Script, Tool call) in the checks editor's look: rules to tick and + Add a rule; a script; a provider's read-only tool, what it's asked with and Passes when. Save check."
+    "98 Write it yourself: Name, What it checks, then its kind (Rules, Script, Tool call) in the checks editor's look: rules to tick and + Add a rule; a script; a provider's read-only tool, what it's asked with and Passes when. Save check."
 );
 
 export const CreateCheckBot = story(
     { create: { making: "check", from: "settings", way: "bot" } },
     {},
-    "89 A bot's verdict: Name, Which bot judges (never the bot whose work it checks; a step can pick another), What it judges, and its cost (AI on every job). Save check."
+    "98 A bot's verdict: Name, Which bot judges (never the bot whose work it checks; a step can pick another), What it judges, and its cost (AI on every job). Save check."
 );
 
 export const CreateCheckReview = story(
@@ -568,7 +599,7 @@ export const CreateCheckReview = story(
         },
     },
     {},
-    "85 Here's what it will run: the name (editable), its kind and cost, what it checks, the script itself, its inputs and how it fails. Reply to have it rewritten; Save check puts it in Settings › Workflow checks."
+    "94 Here's what it will run: the name (editable), its kind and cost, what it checks, the script itself, its inputs and how it fails. Reply to have it rewritten; Save check puts it in Settings › Workflow checks."
 );
 
 export const CreateCheckSaved = story(
@@ -581,13 +612,13 @@ export const CreateCheckSaved = story(
         },
     },
     {},
-    "85 Saved: it's in Settings › Workflow checks, ready for any workflow's check step. Done closes Create."
+    "94 Saved: it's in Settings › Workflow checks, ready for any workflow's check step. Done closes Create."
 );
 
 export const WorkflowNewCheck = story(
     { screen: "workflow", sel: 3, newCheckAt: 3 },
     {},
-    "Change to the approved DASH-337 board. 86 + › Check the work: a new check step starts on Pick a check, which lists the library grouped by source (Your checks · From packages · Built in) with a search; the picked check's inputs follow. 87 + New check in the panel's header, across from the step's title (as Settings' + New check), opens Create on the check's ways. Run a command and A bot's verdict are as drawn."
+    "Change to the approved DASH-337 board. 95 + › Check the work: a new check step starts on Pick a check, which lists the library grouped by source (Your checks · From packages · Built in) with a search; the picked check's inputs follow. 96 + New check in the panel's header, across from the step's title (as Settings' + New check), opens Create on the check's ways. Run a command and A bot's verdict are as drawn."
 );
 
 export const WorkflowNewCheckMake = story(
@@ -598,7 +629,7 @@ export const WorkflowNewCheckMake = story(
         create: { making: "check", from: "step", step: 3 },
     },
     {},
-    "87 The step's + New check opens Create over the workflow on the check's ways (89), For: Code Factory — Fix DASH bugs, step 4: Describe it, Run a command, A bot's verdict, Write it yourself, the registry or a copy. Whichever way, Save check puts it on the step."
+    "96 The step's + New check opens Create over the workflow on the check's ways (98), For: Code Factory — Fix DASH bugs, step 4: Describe it, Run a command, A bot's verdict, Write it yourself, the registry or a copy. Whichever way, Save check puts it on the step."
 );
 
 export const WorkflowNewCheckLanded = story(
@@ -609,7 +640,7 @@ export const WorkflowNewCheckLanded = story(
         checkLanded: "Plan lists files and their tests",
     },
     {},
-    "87 After Save check and Done (any way): the new check is on step 4, picked in Pick a check under Your checks (Just made), with its inputs. It's in Settings › Workflow checks too."
+    "96 After Save check and Done (any way): the new check is on step 4, picked in Pick a check under Your checks (Just made), with its inputs. It's in Settings › Workflow checks too."
 );
 
 // ---- One bot on many teams (John, 2026-12-11) ------------------------------------

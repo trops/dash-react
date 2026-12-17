@@ -35,26 +35,26 @@ import { Changed, Icon, col, openBlocked, row } from "./Frame";
 /**
  * DASH-350 (John, 2026-12-16): workflow checks are a library, like bots,
  * widgets and themes. Marks:
- *   81 Settings › What you build › Workflow checks, after Themes.
- *   82 The page: a grouped list (Your checks · From packages · Built in)
+ *   90 Settings › What you build › Workflow checks, after Themes.
+ *   91 The page: a grouped list (Your checks · From packages · Built in)
  *      beside one check's flat detail (What it checks, How it runs, Inputs,
  *      Used in; Edit ▾ and Delete). Every group and section is always
  *      there; an empty one says so.
- *   83 + New check opens the Create window at Making a check, on its
- *      ways (89).
- *   84 Create › Check, the sixth kind.
- *   85 Describe it (one way): describe it, read what AI wrote ("Here's what
+ *   92 + New check opens the Create window at Making a check, on its
+ *      ways (98).
+ *   93 Create › Check, the sixth kind.
+ *   94 Describe it (one way): describe it, read what AI wrote ("Here's what
  *      it will run"), Save check. It lands in the library (and on the step
  *      it was made for).
- *   86 Workflow › a check step › Pick a check lists the library, grouped by
+ *   95 Workflow › a check step › Pick a check lists the library, grouped by
  *      source (change to the approved DASH-337 board).
- *   87 The step panel's header has + New check, across from the step's
+ *   96 The step panel's header has + New check, across from the step's
  *      title, as Settings' (John, 2026-12-16): Create opens on the ways
- *      (89), For: the step, and the check lands on the step whichever way
+ *      (98), For: the step, and the check lands on the step whichever way
  *      makes it.
- *   88 A workflow from the registry brings its checks: they show under Your
+ *   97 A workflow from the registry brings its checks: they show under Your
  *      checks or From packages with "came with <workflow>".
- *   89 Making a check has ways, like every Create kind (John, 2026-12-16:
+ *   98 Making a check has ways, like every Create kind (John, 2026-12-16:
  *      never only AI): Describe it, Run a command, A bot's verdict, Write it
  *      yourself (Rules, Script, Tool call), a check from the registry, Copy
  *      one you have. Each ends in Save check.
@@ -498,7 +498,7 @@ export const CHECKS = [
     }),
 ];
 
-/** What AI writes for the map's example description (marks 85, 87). */
+/** What AI writes for the map's example description (marks 94, 96). */
 export const MADE_CHECK = yours({
     name: "Plan lists files and their tests",
     kind: "script",
@@ -683,7 +683,7 @@ const kickerOf = (x) =>
           ? `From a package · ${x.pkg.id}`
           : "Built in · ships with Dash";
 
-/** Settings › Workflow checks (marks 81–83, 88). */
+/** Settings › Workflow checks (marks 90–92, 97). */
 export function useChecksPage({ s, go }) {
     const t = useDashTokens();
     const start = s && s.checksEmpty ? [] : CHECKS;
@@ -772,7 +772,7 @@ export function useChecksPage({ s, go }) {
                                     title={x.name}
                                     meta={
                                         x.came ? (
-                                            <Changed n="88">
+                                            <Changed n="97">
                                                 {`came with ${x.came}`}
                                             </Changed>
                                         ) : x.source === "package" ? (
@@ -842,7 +842,7 @@ export function useChecksPage({ s, go }) {
                     packages and the built-in ones on the left are ready to use
                     now.
                 </Caption>
-                <Changed n="83">
+                <Changed n="92">
                     <Button size="sm" onClick={newCheck}>
                         <Icon icon="plus" />
                         New check
@@ -981,7 +981,7 @@ export function useChecksPage({ s, go }) {
                     />
                 </div>
                 {x.came ? (
-                    <Changed n="88" block>
+                    <Changed n="97" block>
                         <AlertBanner
                             variant="info"
                             quiet
@@ -1146,7 +1146,7 @@ export function useChecksPage({ s, go }) {
     }
 
     const body = (
-        <Changed n="82" block>
+        <Changed n="91" block>
             <div style={col({ gap: 16 })}>
                 <div style={row({ justifyContent: "space-between" })}>
                     <SubHeading
@@ -1154,7 +1154,7 @@ export function useChecksPage({ s, go }) {
                         title="Workflow checks"
                         padding={false}
                     />
-                    <Changed n="83">
+                    <Changed n="92">
                         <Button size="sm" onClick={newCheck}>
                             <Icon icon="plus" />
                             New check
@@ -1231,11 +1231,11 @@ export function useChecksPage({ s, go }) {
     };
 }
 
-/* ---- Workflow › a check step › Pick a check (marks 86, 87) ------------------ */
+/* ---- Workflow › a check step › Pick a check (marks 95, 96) ------------------ */
 
 /**
  * The library, grouped by source, in a step's panel. Picking one puts it
- * on the step. A new one is made with the panel header's + New check (87).
+ * on the step. A new one is made with the panel header's + New check (96).
  */
 export function CheckPicker({ picked, onPick, extra = null }) {
     const t = useDashTokens();
@@ -1246,7 +1246,7 @@ export function CheckPicker({ picked, onPick, extra = null }) {
     const cur = lib.find((x) => x.name === picked) || null;
     return (
         <div style={col({ gap: 12 })}>
-            <Changed n="86" block>
+            <Changed n="95" block>
                 <div style={col({ gap: 8 })}>
                     <SearchInput
                         placeholder="Find a check"
@@ -1337,7 +1337,7 @@ export function CheckPicker({ picked, onPick, extra = null }) {
     );
 }
 
-/* ---- Create › Making a check (marks 84, 85) ----------------------------------- */
+/* ---- Create › Making a check (marks 93, 94) ----------------------------------- */
 
 const STARTERS = [
     "The plan lists the files it will change, each with a test",
@@ -1388,7 +1388,7 @@ function CheckDescribe({ s, c, set, draft, setDraft, ui, onBack, finish }) {
         return (
             <>
                 <div style={BODY}>
-                    <Changed n="85" block>
+                    <Changed n="94" block>
                         <div style={col({ gap: 16, ...COLUMN })}>
                             <span
                                 className={`text-2xl font-semibold ${t.text}`}
@@ -1424,7 +1424,7 @@ function CheckDescribe({ s, c, set, draft, setDraft, ui, onBack, finish }) {
         return (
             <>
                 <div style={BODY}>
-                    <Changed n="85" block>
+                    <Changed n="94" block>
                         <div style={col({ gap: 16, ...COLUMN })}>
                             <div>
                                 <Button3
@@ -1543,7 +1543,7 @@ function CheckDescribe({ s, c, set, draft, setDraft, ui, onBack, finish }) {
     return (
         <>
             <div style={BODY}>
-                <Changed n="85" block>
+                <Changed n="94" block>
                     <div style={col({ gap: 16, ...COLUMN })}>
                         <div>
                             <Button3
@@ -1599,7 +1599,7 @@ function CheckDescribe({ s, c, set, draft, setDraft, ui, onBack, finish }) {
     );
 }
 
-/* ---- Create › Making a check › its ways (mark 89, John 2026-12-16) ---------- */
+/* ---- Create › Making a check › its ways (mark 98, John 2026-12-16) ---------- */
 
 // Every way to make a check: AI is one of them, never the only one (John:
 // "that wouldnt be good for the user to limit then to just AI created
@@ -1665,7 +1665,7 @@ function CheckWayScreen({
     return (
         <>
             <div style={BODY}>
-                <Changed n="89" block>
+                <Changed n="98" block>
                     <div style={col({ gap: 16, ...COLUMN })}>
                         <div>
                             <Button3
@@ -2172,7 +2172,7 @@ function ListWay({ ui, where, back, describe, save, way }) {
 }
 
 /**
- * Making a check, in Create's middle (marks 85, 89): its ways first, then
+ * Making a check, in Create's middle (marks 94, 98): its ways first, then
  * the way's screen; each ends in Save check and the saved screen.
  */
 export function CheckMaking(props) {
@@ -2194,7 +2194,7 @@ export function CheckMaking(props) {
     const { BODY, COLUMN } = ui;
     return (
         <div style={BODY}>
-            <Changed n="89" block>
+            <Changed n="98" block>
                 <div style={col({ gap: 16, ...COLUMN })}>
                     <div>
                         <Button3 size="sm" title="← Back" onClick={onBack} />

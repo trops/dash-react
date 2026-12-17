@@ -60,7 +60,7 @@ const GROUPS = [
             ["activity", "Activity log", "sub"],
             ["widgets", "Widgets"],
             ["themes", "Themes"],
-            // 81 (DASH-350): checks are kept like bots, widgets and themes.
+            // 90 (DASH-350): checks are kept like bots, widgets and themes.
             ["checks", "Workflow checks"],
         ],
     ],
@@ -337,7 +337,7 @@ export function AppSettingsScreen({ s, go, call4 = "A" }) {
                                             }
                                         >
                                             {key === "checks" ? (
-                                                <Changed n="81">{name}</Changed>
+                                                <Changed n="90">{name}</Changed>
                                             ) : (
                                                 name
                                             )}

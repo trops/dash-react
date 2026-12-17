@@ -73,7 +73,7 @@ library.add(
  */
 
 // Step 1: what to make (John, 2026-12-14): equal cards, nothing else. A
-// check is the sixth (84, DASH-350).
+// check is the sixth (93, DASH-350).
 // Lines from workspaceStart.MAKE_KINDS; today's sixth, "A change", is left
 // out pending John.
 const KINDS = [
@@ -107,7 +107,7 @@ const KINDS = [
         hint: "Know-how your bots load only when they need it",
         icon: "wand-magic-sparkles",
     },
-    // 84 (DASH-350): a check, kept in Settings › Workflow checks.
+    // 93 (DASH-350): a check, kept in Settings › Workflow checks.
     {
         kind: "check",
         title: "Check",
@@ -984,7 +984,7 @@ function Middle({ s, c, set, go, contact, draft, setDraft }) {
         return go({ create: null });
     };
     const kindName = c.making;
-    // 85 (DASH-350): a check is described, read, then saved; no ways.
+    // 94 (DASH-350): a check is described, read, then saved; no ways.
     if (c.making === "check")
         return (
             <CheckMaking
@@ -1617,7 +1617,7 @@ function Middle({ s, c, set, go, contact, draft, setDraft }) {
                                         />
                                     );
                                     return k.kind === "check" ? (
-                                        <Changed key={k.kind} n="84" block>
+                                        <Changed key={k.kind} n="93" block>
                                             {card}
                                         </Changed>
                                     ) : (
