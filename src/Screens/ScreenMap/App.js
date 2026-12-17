@@ -29,9 +29,13 @@ const START = {
     widgetTab: null,
     bot: null,
     addBot: null,
-    test: false,
-    // The team can't take work yet: a setup check fails (call 5 A).
+    // The Workflow's Setup panel (marks 81–83).
+    setup: false,
+    // Just downloaded from the registry: the team can't take work yet
+    // (Jira, Slack and GitHub not connected, no Work folder).
     setupFails: false,
+    // The Workflow's Dry run window (mark 86, DASH-349).
+    dryRun: false,
     sel: "start",
     planDone: false,
     paused: false,
@@ -48,6 +52,8 @@ const START = {
     appPage: null,
     provSel: null,
     provFlow: null,
+    // With provFlow "newEntry": the catalog server whose setup is open.
+    provEntry: null,
     connSvc: null,
     skillSel: null,
     skillMode: null,
@@ -76,7 +82,7 @@ export function ScreenMapApp({
             // Moving to another place closes what was open over the old one.
             if (p.screen && p.screen !== x.screen) {
                 next.sel = p.sel !== undefined ? p.sel : "start";
-                next.test = false;
+                next.setup = false;
                 next.jobs = p.jobs || false;
             }
             if (p.dash && p.dash !== x.dash) {
