@@ -273,6 +273,18 @@ function Link({ text }) {
     );
 }
 const link = (text) => <Link text={text} />;
+/** The app's work item link (its handoff's Item): underlined, accent. */
+function ItemLink({ text }) {
+    const t = useDashTokens();
+    return (
+        <button
+            type="button"
+            className={`underline hover:underline ${t.accent}`}
+        >
+            {text}
+        </button>
+    );
+}
 
 /** label / value rows (the handoff card's look). */
 const Rows = ({ rows }) => (
@@ -293,7 +305,7 @@ const Rows = ({ rows }) => (
                 <span>
                     {/^DASH-\d+$/.test(v) ? (
                         // The app's work item: a link to the ticket.
-                        <Link text={v} />
+                        <ItemLink text={v} />
                     ) : (
                         v
                     )}
@@ -355,7 +367,9 @@ function StepLog({ n, bot }) {
                 <span style={row({ gap: 12 })}>{link("Copy log")}</span>
             </Part>
             <Part label={`What ${bot} said`}>
-                <span className="text-sm">{log.said}</span>
+                <div className="prose prose-sm max-w-none leading-relaxed">
+                    <p>{log.said}</p>
+                </div>
             </Part>
             <Part label={log.checks ? log.checks.title : "Checks"}>
                 {log.checks ? (
@@ -379,7 +393,12 @@ function StepLog({ n, bot }) {
                             // As the app's CheckList row: mark, name · why,
                             // and its state on the right.
                             <div key={c.name} style={col({ gap: 4 })}>
-                                <span
+                                <div
+                                    // As the app's check line: a passed
+                                    // check's whole line opens its output.
+                                    role={c.pass ? "button" : undefined}
+                                    tabIndex={c.pass ? 0 : undefined}
+                                    aria-expanded={c.pass ? false : undefined}
                                     className="text-xs"
                                     style={row({
                                         gap: 8,
@@ -409,7 +428,7 @@ function StepLog({ n, bot }) {
                                               ? "passed"
                                               : "failed"}
                                     </span>
-                                </span>
+                                </div>
                                 {c.output ? (
                                     <div
                                         style={col({ gap: 4, paddingLeft: 24 })}
