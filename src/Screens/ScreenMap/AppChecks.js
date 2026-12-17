@@ -182,7 +182,7 @@ export const CHECKS = [
             "}",
         ],
         cost: "Free · ~2 s · read-only",
-        used: [[RELEASE_NOTES, "Weekly release notes", "step 3, after Writer"]],
+        // Not on a step in Dash Test (the app's list is the truth).
         came: RELEASE_NOTES,
     }),
     yours({
@@ -477,7 +477,6 @@ export const CHECKS = [
         inputs: [
             ["keys", "Keys it must have", "none yet: the step lists them"],
         ],
-        used: [["Code Factory", "Fix DASH bugs", "step 4, after Planner"]],
     }),
     builtIn({
         name: "The workspace is on its branch",
@@ -856,8 +855,10 @@ export function useChecksPage({ s, go }) {
             <div
                 style={{
                     ...col({ gap: 12, alignItems: "flex-start" }),
-                    paddingTop: 24,
-                    maxWidth: 520,
+                    // The detail's own 20px top is already above it (the
+                    // app's empty state sits 24px down the pane).
+                    paddingTop: 4,
+                    maxWidth: 560,
                 }}
             >
                 <CheckIcon large />
