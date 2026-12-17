@@ -399,7 +399,6 @@ function StepLog({ n, bot }) {
                                     role={c.pass ? "button" : undefined}
                                     tabIndex={c.pass ? 0 : undefined}
                                     aria-expanded={c.pass ? false : undefined}
-                                    className="text-xs"
                                     style={row({
                                         gap: 8,
                                         alignItems: "flex-start",
@@ -415,13 +414,16 @@ function StepLog({ n, bot }) {
                                                   : "error"
                                         }
                                     />
-                                    <span style={{ flex: 1, minWidth: 0 }}>
+                                    <span
+                                        className="text-xs"
+                                        style={{ flex: 1, minWidth: 0 }}
+                                    >
                                         <span className="font-semibold">
                                             {c.name}
                                         </span>
                                         {c.pass ? "" : ` · ${c.reason}`}
                                     </span>
-                                    <span className="font-mono">
+                                    <span className="text-xs font-mono">
                                         {c.waiting
                                             ? "waits for your look"
                                             : c.pass
