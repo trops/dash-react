@@ -344,6 +344,15 @@ const CATALOG = [
         [["Connection String", "secret"]],
     ],
     ["Linear", "Issues, projects and teams.", [["API Key", "secret"]]],
+    // As Dash's catalog (knownExternalMcpServers.json, id "atlassian").
+    [
+        "Atlassian (Jira + Confluence)",
+        "Read Jira issues + Confluence pages.",
+        [["Site URL"], ["Email / Username"], ["API Token", "secret"]],
+        null,
+        null,
+        "Jira",
+    ],
     ["Memory", "Memory bots keep, as a knowledge graph.", []],
     ["Google Drive", "Search, read and write Drive files.", [], null, "Google"],
     [
@@ -381,12 +390,13 @@ const CATALOG = [
         ],
     ],
     ["Web Fetch", "Images and pages from HTTPS sites.", [["Allowed sites"]]],
-].map(([name, about, fields, note = null, browser = null]) => ({
+].map(([name, about, fields, note = null, browser = null, service]) => ({
     name,
     about,
     fields,
     note,
     browser,
+    service: service || name,
 }));
 
 /** The connectors in the main LLM's account (Claude's today). */
@@ -881,7 +891,7 @@ export function useProvidersPage({ s, go }) {
         (s.provSel && start.find((p) => p.name === s.provSel)) || null;
     const [view, setView] = useState(
         s.provFlow
-            ? { mode: s.provFlow }
+            ? { mode: s.provFlow, entry: s.provEntry || undefined }
             : first
               ? { mode: "detail", name: first.name }
               : { mode: "list" }
@@ -1649,7 +1659,7 @@ export function useProvidersPage({ s, go }) {
                 onSave={(name, vals, allowed) =>
                     add({
                         name,
-                        service: c.name,
+                        service: c.service,
                         kind: "mcp",
                         status: "Connected",
                         fields: c.fields.map(([label, type]) => ({
@@ -1659,14 +1669,15 @@ export function useProvidersPage({ s, go }) {
                             value: vals[label] || "",
                             saved: vals[label] || "",
                         })),
-                        tools: toolsFor(c.name),
+                        tools: toolsFor(c.service),
                         allowed,
                         isDefault: !list.some(
                             (p) =>
-                                p.service === c.name && p.kind !== "connector"
+                                p.service === c.service &&
+                                p.kind !== "connector"
                         ),
                         usedBy: [],
-                        connects: RUNS[c.name] || [["Transport", "stdio"]],
+                        connects: RUNS[c.service] || [["Transport", "stdio"]],
                     })
                 }
             />
