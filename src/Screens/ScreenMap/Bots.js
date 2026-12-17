@@ -544,7 +544,7 @@ function Results() {
         <>
             <Field
                 label="Results it reports"
-                hint="Lists it reports to its dashboard. Widgets can show them (Dashboard settings › Wiring), and other bots can run when one arrives."
+                hint="Lists it reports to its dashboard. Widgets show them (Wiring), and other bots can run when one arrives."
             >
                 <Card
                     variant="outline"
@@ -566,6 +566,10 @@ function Results() {
                             <span className={`font-mono text-sm ${t.muted}`}>
                                 {n}
                             </span>
+                            <ButtonIcon3
+                                icon="xmark"
+                                ariaLabel={`Remove result ${l}`}
+                            />
                         </div>
                     ))}
                 </Card>
