@@ -328,7 +328,6 @@ function StepLog({ n, bot }) {
                         What this bot was given
                     </button>
                 </span>
-                <Caption block>{`It was given ${log.given}.`}</Caption>
             </Part>
             <Part label="Its activity">
                 <div
@@ -345,7 +344,10 @@ function StepLog({ n, bot }) {
                             <span key={`${i}${l.text}`}>
                                 {`${l.at} · ${l.text}`}
                                 {/^Edited /.test(l.text) ? (
-                                    <> · {link("show change")}</>
+                                    <>
+                                        {" +1 −1 · "}
+                                        {link("show change")}
+                                    </>
                                 ) : null}
                             </span>
                         ))}
@@ -374,10 +376,15 @@ function StepLog({ n, bot }) {
                             </div>
                         ))}
                         {log.checks.rows.map((c) => (
+                            // As the app's CheckList row: mark, name · why,
+                            // and its state on the right.
                             <div key={c.name} style={col({ gap: 4 })}>
                                 <span
-                                    className="text-sm"
-                                    style={row({ gap: 8 })}
+                                    className="text-xs"
+                                    style={row({
+                                        gap: 8,
+                                        alignItems: "flex-start",
+                                    })}
                                 >
                                     <StatusBadge
                                         compact
@@ -389,29 +396,24 @@ function StepLog({ n, bot }) {
                                                   : "error"
                                         }
                                     />
-                                    <span style={{ flex: 1 }}>{c.name}</span>
-                                    <StatusBadge
-                                        dot={false}
-                                        state={
-                                            c.waiting
-                                                ? "warning"
-                                                : c.pass
-                                                  ? "success"
-                                                  : "error"
-                                        }
-                                    >
+                                    <span style={{ flex: 1, minWidth: 0 }}>
+                                        <span className="font-semibold">
+                                            {c.name}
+                                        </span>
+                                        {c.pass ? "" : ` · ${c.reason}`}
+                                    </span>
+                                    <span className="font-mono">
                                         {c.waiting
-                                            ? "Waiting on you"
+                                            ? "waits for your look"
                                             : c.pass
-                                              ? "Passed"
-                                              : "Failed"}
-                                    </StatusBadge>
+                                              ? "passed"
+                                              : "failed"}
+                                    </span>
                                 </span>
-                                <Caption
-                                    block
-                                >{`Judged by ${c.who} · ${c.reason}`}</Caption>
                                 {c.output ? (
-                                    <div style={col({ gap: 4 })}>
+                                    <div
+                                        style={col({ gap: 4, paddingLeft: 24 })}
+                                    >
                                         <Code className="block whitespace-pre-wrap">
                                             {c.output}
                                         </Code>
