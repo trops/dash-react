@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { SettingsModal } from "../../Common/Composites/SettingsModal";
 import { ListRow } from "../../Common/Composites/ListRow";
 import { StatusBadge } from "../../Common/Composites/StatusBadge";
@@ -735,6 +735,16 @@ export function useChecksPage({ s, go }) {
         guard(() => go({ create: { making: "check", from: "settings" } }));
 
     /* ---- the list ---- */
+    // The picked check stays in view in the list (as the app's list does).
+    const listRef = useRef(null);
+    useEffect(() => {
+        const box = listRef.current;
+        const el = box && box.querySelector('[data-picked="true"]');
+        if (!box || !el) return;
+        const top = el.offsetTop - box.offsetTop;
+        if (top + el.offsetHeight > box.scrollTop + box.clientHeight)
+            box.scrollTop = top + el.offsetHeight - box.clientHeight;
+    }, [sel]);
     const q = query.trim().toLowerCase();
     const shown = all.filter(
         (x) =>
@@ -752,8 +762,9 @@ export function useChecksPage({ s, go }) {
                     onChange={setQuery}
                 />
             </div>
-            {/* The list scrolls in its column, as the app's does. */}
-            <div style={{ height: 584, overflowY: "auto" }}>
+            {/* The list scrolls in its column, as the app's does, and keeps
+                the picked check in view. */}
+            <div ref={listRef} style={{ height: 584, overflowY: "auto" }}>
                 {GROUPS.map(([key, label]) => {
                     const items = shown.filter((x) => x.source === key);
                     return (
@@ -771,6 +782,8 @@ export function useChecksPage({ s, go }) {
                                 <Caption>{items.length}</Caption>
                             </div>
                             {items.map((x) => {
+                                const picked =
+                                    !!current && x.name === current.name;
                                 const row1 = (
                                     <ListRow
                                         key={x.name}
@@ -789,9 +802,7 @@ export function useChecksPage({ s, go }) {
                                             )
                                         }
                                         ariaLabel={x.name}
-                                        selected={
-                                            !!current && x.name === current.name
-                                        }
+                                        selected={picked}
                                         onClick={() => pick(x.name)}
                                         control={
                                             <Caption>
@@ -802,7 +813,16 @@ export function useChecksPage({ s, go }) {
                                         }
                                     />
                                 );
-                                return row1;
+                                return (
+                                    <div
+                                        key={x.name}
+                                        data-picked={
+                                            picked ? "true" : undefined
+                                        }
+                                    >
+                                        {row1}
+                                    </div>
+                                );
                             })}
                             {!items.length ? (
                                 <div style={{ padding: "4px 8px 8px" }}>
