@@ -348,7 +348,15 @@ const CATALOG = [
     [
         "Atlassian (Jira + Confluence)",
         "Read Jira issues + Confluence pages.",
-        [["Site URL"], ["Email / Username"], ["API Token", "secret"]],
+        [
+            ["Site URL", null, "e.g. https://your-org.atlassian.net"],
+            ["Email / Username", null, "Your Atlassian login email."],
+            [
+                "API Token",
+                "secret",
+                "Create at id.atlassian.com/manage-profile/security/api-tokens.",
+            ],
+        ],
         null,
         null,
         "Jira",
@@ -426,6 +434,21 @@ const LLM_ACCOUNT = [
     { name: "Slack", status: "Sign in on claude.ai", tools: [] },
     { name: "Atlassian", status: "Connected", tools: ATLASSIAN_CONNECTOR },
 ];
+
+// What a catalog server runs, as Configure's MCP SERVER CONNECTION box
+// shows it (Dash's catalog).
+const CONNECTION = {
+    "Atlassian (Jira + Confluence)": {
+        transport: "stdio",
+        command: "uvx mcp-atlassian",
+        env: ["JIRA_URL", "JIRA_USERNAME", "JIRA_API_TOKEN"],
+    },
+    GitHub: {
+        transport: "stdio",
+        command: "npx -y @modelcontextprotocol/server-github",
+        env: ["GITHUB_PERSONAL_ACCESS_TOKEN"],
+    },
+};
 
 const RUNS = {
     GitHub: GITHUB_RUNS,
@@ -1648,39 +1671,52 @@ export function useProvidersPage({ s, go }) {
     } else if (view.mode === "newEntry") {
         const c = CATALOG.find((x) => x.name === view.entry);
         newBody = (
-            <ServerSetup
-                key={c.name}
-                service={c.name}
-                fields={c.fields}
-                note={c.note}
-                browser={c.browser}
-                nameHint={uniqueName(list, c.name)}
-                onCancel={() => flow("newMcp")}
-                onSave={(name, vals, allowed) =>
-                    add({
-                        name,
-                        service: c.service,
-                        kind: "mcp",
-                        status: "Connected",
-                        fields: c.fields.map(([label, type]) => ({
-                            label,
-                            secret: type === "secret",
-                            file: type === "file",
-                            value: vals[label] || "",
-                            saved: vals[label] || "",
-                        })),
-                        tools: toolsFor(c.service),
-                        allowed,
-                        isDefault: !list.some(
-                            (p) =>
-                                p.service === c.service &&
-                                p.kind !== "connector"
-                        ),
-                        usedBy: [],
-                        connects: RUNS[c.service] || [["Transport", "stdio"]],
-                    })
-                }
-            />
+            <div style={col({ gap: 16 })}>
+                <div>
+                    <Button3
+                        size="sm"
+                        title="← Providers & tools"
+                        onClick={toList}
+                    />
+                </div>
+                <ServerSetup
+                    key={c.name}
+                    service={c.name}
+                    description={c.about}
+                    connection={CONNECTION[c.name] || null}
+                    fields={c.fields}
+                    note={c.note}
+                    browser={c.browser}
+                    nameHint={uniqueName(list, c.name)}
+                    onCancel={() => flow("newMcp")}
+                    onSave={(name, vals, allowed) =>
+                        add({
+                            name,
+                            service: c.service,
+                            kind: "mcp",
+                            status: "Connected",
+                            fields: c.fields.map(([label, type]) => ({
+                                label,
+                                secret: type === "secret",
+                                file: type === "file",
+                                value: vals[label] || "",
+                                saved: vals[label] || "",
+                            })),
+                            tools: toolsFor(c.service),
+                            allowed,
+                            isDefault: !list.some(
+                                (p) =>
+                                    p.service === c.service &&
+                                    p.kind !== "connector"
+                            ),
+                            usedBy: [],
+                            connects: RUNS[c.service] || [
+                                ["Transport", "stdio"],
+                            ],
+                        })
+                    }
+                />
+            </div>
         );
     } else if (view.mode === "newCustom") {
         newBody = (
