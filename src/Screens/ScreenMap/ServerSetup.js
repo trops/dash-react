@@ -8,7 +8,9 @@ import { Checkbox } from "../../Common/Input/Checkbox";
 import { SectionLabel } from "../../Common/Text/SectionLabel";
 import { SubHeading3 } from "../../Common/Text/Heading";
 import { Caption } from "../../Common/Text/Caption";
-import { col, row } from "./Frame";
+import { Tag } from "../../Common/Tag";
+import { useDashTokens } from "../../Hooks/useDashTokens";
+import { Icon, col, row } from "./Frame";
 
 /**
  * An MCP server's setup, as today's (McpCatalogDetail): Configure (name and
@@ -17,6 +19,13 @@ import { col, row } from "./Frame";
  * all widgets and bots may use. Save MCP Server saves it. Settings ›
  * Providers & tools › New provider and a dashboard's Connections › + Connect
  * both open it.
+ *
+ * Configure as the app draws it (John 2026-12-17, "Keep everything",
+ * DASH-342): the ← back beside the title and the server's description; the
+ * MCP SERVER CONNECTION box (transport, command, env vars); Advanced
+ * Configuration (closed; its env var and header mappings are for servers
+ * set up with OAuth or custom settings); Provider Name; the Authentication
+ * fields, each with its hint.
  */
 
 export const GITHUB_TOOLS = [
@@ -112,7 +121,13 @@ export function ServerSetup({
     title = null,
     configureNote = "Name & credentials",
     extra = null,
+    // The server's one-line description, under the title.
+    description = null,
+    // What it runs: { transport, command, env: [names] } (the box).
+    connection = null,
 }) {
+    const t = useDashTokens();
+    const [advanced, setAdvanced] = useState(false);
     const tools = toolsFor(service);
     const steps = browser
         ? ["configure", "authorize", "tools"]
@@ -133,10 +148,24 @@ export function ServerSetup({
         );
     return (
         <div style={col({ gap: 16 })}>
-            <SubHeading3
-                title={title || `Configure ${service}`}
-                padding={false}
-            />
+            <div style={row({ gap: 12, alignItems: "flex-start" })}>
+                <button
+                    type="button"
+                    aria-label="Back"
+                    onClick={onCancel}
+                    className={t.muted}
+                    style={{ paddingTop: 2 }}
+                >
+                    <Icon icon="arrow-left" />
+                </button>
+                <div style={col({ gap: 4 })}>
+                    <SubHeading3
+                        title={title || `Configure ${service}`}
+                        padding={false}
+                    />
+                    {description ? <Caption>{description}</Caption> : null}
+                </div>
+            </div>
             <Stepper
                 activeStep={step}
                 onStepChange={setStep}
@@ -144,6 +173,59 @@ export function ServerSetup({
             >
                 <Stepper.Step label="Configure" description={configureNote}>
                     <div style={col({ gap: 12 })}>
+                        <div
+                            className={`rounded-lg border ${t.hairline}`}
+                            style={{ ...col({ gap: 8 }), padding: 16 }}
+                        >
+                            <SectionLabel text="MCP Server Connection" />
+                            <div style={row({ gap: 8 })}>
+                                <Caption>Transport:</Caption>
+                                <Tag
+                                    text={
+                                        (connection && connection.transport) ||
+                                        "stdio"
+                                    }
+                                />
+                            </div>
+                            {connection && connection.command ? (
+                                <div style={row({ gap: 8 })}>
+                                    <Caption>Command:</Caption>
+                                    <code className="text-xs">
+                                        {connection.command}
+                                    </code>
+                                </div>
+                            ) : null}
+                            {connection &&
+                            connection.env &&
+                            connection.env.length ? (
+                                <div style={row({ gap: 8 })}>
+                                    <Caption>Env Vars:</Caption>
+                                    <Caption>
+                                        {connection.env.join(", ")}
+                                    </Caption>
+                                </div>
+                            ) : null}
+                        </div>
+                        <button
+                            type="button"
+                            aria-expanded={advanced}
+                            onClick={() => setAdvanced(!advanced)}
+                            className={`rounded-lg border text-left text-sm font-medium ${t.hairline}`}
+                            style={{ ...row({ gap: 8 }), padding: "10px 16px" }}
+                        >
+                            <Icon
+                                icon={
+                                    advanced ? "chevron-down" : "chevron-right"
+                                }
+                            />
+                            Advanced Configuration
+                        </button>
+                        {advanced ? (
+                            <Caption>
+                                Env var and header mappings, for servers set up
+                                with OAuth or custom settings.
+                            </Caption>
+                        ) : null}
                         <Field label="Provider Name">
                             <InputText
                                 ariaLabel="Provider Name"
@@ -152,8 +234,17 @@ export function ServerSetup({
                                 onChange={setName}
                             />
                         </Field>
-                        {fields.map(([label, type]) => (
+                        {fields.length ? (
+                            <div
+                                className={`border-t ${t.hairline}`}
+                                style={{ paddingTop: 12 }}
+                            >
+                                <SectionLabel text="Authentication" />
+                            </div>
+                        ) : null}
+                        {fields.map(([label, type, hint]) => (
                             <Field key={label} label={label}>
+                                {hint ? <Caption>{hint}</Caption> : null}
                                 <div style={row({ gap: 8 })}>
                                     <InputText
                                         className="flex-1"
