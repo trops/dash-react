@@ -301,7 +301,7 @@ function Grid({ rows, framed }) {
                 display: "grid",
                 gridTemplateColumns: "auto minmax(0, 1fr)",
                 gap: "6px 12px",
-                ...(framed ? {} : { paddingTop: 6 }),
+                ...(framed ? {} : { paddingTop: 4 }),
             }}
         >
             {rows.map(([k, v, after]) => (
@@ -355,7 +355,10 @@ const Rows = ({ rows }) => {
                     }}
                 >
                     <Caption block>{rows[cut][1]}</Caption>
-                    <Grid rows={job} />
+                    {/* Each of the job's rows on its own, as the app's. */}
+                    {job.map((r) => (
+                        <Grid key={r[0]} rows={[r]} />
+                    ))}
                 </div>
             )}
         </div>
