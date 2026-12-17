@@ -18,11 +18,13 @@ import { useProvidersPage } from "./AppProviders";
 import { useAiModelsPage } from "./AppAiModels";
 import { useSkillsPage } from "./AppSkills";
 import { useWidgetsPage } from "./AppWidgets";
+import { useChecksPage } from "./AppChecks";
 
 /**
  * App Settings: only what isn't about one dashboard. Drawn pages: Providers
  * & tools (AppProviders.js), AI models (AppAiModels.js), Skills
- * (AppSkills.js), Widgets (AppWidgets.js) and Bots & teams (here). Bots & teams lists
+ * (AppSkills.js), Widgets (AppWidgets.js), Workflow checks (AppChecks.js,
+ * DASH-350) and Bots & teams (here). Bots & teams lists
  * every bot once (John, 2026-12-11: a bot on a team is a member, like a
  * person in several group chats, never a copy). Each row says which teams
  * it's on; picking a team narrows the list to that team's bots. A bot's
@@ -58,6 +60,8 @@ const GROUPS = [
             ["activity", "Activity log", "sub"],
             ["widgets", "Widgets"],
             ["themes", "Themes"],
+            // 90 (DASH-350): checks are kept like bots, widgets and themes.
+            ["checks", "Workflow checks"],
         ],
     ],
     [
@@ -78,7 +82,7 @@ const GROUPS = [
         ],
     ],
 ];
-const DRAWN_PAGES = ["providers", "ai", "skills", "bots", "widgets"];
+const DRAWN_PAGES = ["providers", "ai", "skills", "bots", "widgets", "checks"];
 
 const TEAM_FILTER = [
     { value: "all", label: "All teams" },
@@ -231,7 +235,8 @@ export function AppSettingsScreen({ s, go, call4 = "A" }) {
             prov.setUp(service);
         },
     });
-    const drawn = { providers: prov, ai, skills, widgets };
+    const checks = useChecksPage({ s, go });
+    const drawn = { providers: prov, ai, skills, widgets, checks };
     // Leaving a page with unsaved changes asks first.
     const guard = (fn) => (drawn[page] ? drawn[page].guard(fn) : fn());
     const [team, setTeam] = useState("all");
@@ -331,7 +336,11 @@ export function AppSettingsScreen({ s, go, call4 = "A" }) {
                                                 ) : null
                                             }
                                         >
-                                            {name}
+                                            {key === "checks" ? (
+                                                <Changed n="90">{name}</Changed>
+                                            ) : (
+                                                name
+                                            )}
                                         </Sidebar.Item>
                                     ))}
                                 </Sidebar.Group>
@@ -446,6 +455,7 @@ export function AppSettingsScreen({ s, go, call4 = "A" }) {
             {ai.modals}
             {skills.modals}
             {widgets.modals}
+            {checks.modals}
         </Overlay>
     );
 }

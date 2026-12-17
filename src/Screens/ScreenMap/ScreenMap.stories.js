@@ -290,7 +290,7 @@ export const SimpleTaskDone = story(
 export const Create = story(
     { create: { making: null, from: "rail" } },
     {},
-    "64 The left rail's + opens Create, its own window: a title and ✕, no lead tabs, lead picker or Recents. Step 1: the heading, Describe it in your own words and the Reply / Ask box as today, with five equal cards (Dashboard, Bot, Widget, Theme, Skill: icon, name, one line). Today's examples, the caption under them, Or start from and A change are gone from it. Picking one opens its ways (step 2)."
+    "64 The left rail's + opens Create, its own window: a title and ✕, no lead tabs, lead picker or Recents. Step 1: the heading, Describe it in your own words and the Reply / Ask box as today, with equal cards (Dashboard, Bot, Widget, Theme, Skill, and 93 Check: icon, name, one line). Today's examples, the caption under them, Or start from and A change are gone from it. Picking one opens its ways (step 2)."
 );
 
 export const CreateDashboard = story(
@@ -412,7 +412,13 @@ export const CreateCellAskAi = story(
 export const Jobs = story(
     { jobs: true, job: 12 },
     {},
-    "2 Jobs is the dashboard's own screen (John's call 2, 2026-12-11): the list on the left, the picked job on the right, ← Code Factory to go back."
+    "2 Jobs is the dashboard's own screen (John's call 2, 2026-12-11): the list on the left, the picked job on the right, ← Code Factory to go back. 87 each step opens to its bot's log (told, activity, what it said, checks, handoff, files, earlier runs); Planner is open."
+);
+
+export const JobsCheckFailed = story(
+    { jobs: true, job: 10 },
+    {},
+    "87 A failed job: Coder's step opens to its log, with Lint passes failed on try 3 of 3 (why, its output, the earlier tries and their send-backs), its handoff and the file it changed."
 );
 
 // ---- App Settings ---------------------------------------------------------------------
@@ -544,6 +550,126 @@ export const SettingsWidgetRegistry = story(
     },
     {},
     "Browse registry: search, Show all packages, and a package's page with Install Package. One back, named for where it goes (44)."
+);
+
+// ---- Workflow checks as a library (DASH-350, marks 90–98) --------------------------
+
+export const SettingsWorkflowChecks = story(
+    { overlay: "appSettings", appPage: "checks" },
+    {},
+    "90 Settings › What you build › Workflow checks, after Themes. 91 A grouped list (Your checks · From packages · Built in, each with its count; a row says its kind or package and where it's used) beside one check's flat detail: What it checks, How it runs (its kind, what a run costs, what it runs), Inputs, Used in (Open). Edit ▾ (Change with AI… opens Create; Edit it yourself edits in place, saved by the window's Save) and Delete. 92 + New check opens Create at Making a check, on its ways (98)."
+);
+
+export const SettingsWorkflowChecksEmpty = story(
+    { overlay: "appSettings", appPage: "checks", checksEmpty: true },
+    {},
+    "91 The page with no checks of yours: Your checks says None yet, the detail says what a check is and offers 92 + New check. Packages' and built-in checks are listed and ready; every group stays."
+);
+
+export const SettingsWorkflowCheckPackage = story(
+    {
+        overlay: "appSettings",
+        appPage: "checks",
+        checkSel: "Changelog has an entry",
+    },
+    {},
+    "A check from a downloaded package (@registry/changelog-has-an-entry): read only, so Edit and Delete are there but disabled, saying why. 97 It came with the Release notes workflow. Its package: version, where from, Up to date (disabled), Uninstall package… and the checks in it."
+);
+
+export const SettingsWorkflowChecksFromRegistry = story(
+    {
+        overlay: "appSettings",
+        appPage: "checks",
+        checkSel: "Release notes mention every PR",
+    },
+    {},
+    "97 The registry downloader: the Release notes workflow brought its checks. One it wrote itself is under Your checks (theirs to change now); its package's are under From packages. Each says came with Release notes, and the detail says in plain words where it came from and what changing it does."
+);
+
+export const CreateCheck = story(
+    { create: { making: "check", from: "settings" } },
+    {},
+    "93 Create › Check, or 92 Settings › Workflow checks › + New check. 98 Making a check has ways, like every kind (John, 2026-12-16: never only AI): Describe it (Easiest: AI writes it once), Run a command, A bot's verdict, Write it yourself (Rules, Script, Tool call), a check from the registry, Copy one you have. Each ends in Save check, into Your checks."
+);
+
+export const CreateCheckDescribe = story(
+    { create: { making: "check", from: "settings", way: "describe" } },
+    {},
+    "94 Describe it: in your words, with examples; AI writes it once as Rules, a Script, a Tool call or a Command (no AI when it runs), or a bot's verdict if you ask for a bot to judge. ← Back goes to the ways."
+);
+
+export const CreateCheckCommand = story(
+    { create: { making: "check", from: "settings", way: "command" } },
+    {},
+    "98 Run a command: Name, Command, Runs in, Time limit, Passes when (exit code 0 / output contains / output matches) and how the command reads its input, as the checks editor has them. Save check; or Describe it instead."
+);
+
+export const CreateCheckWrite = story(
+    { create: { making: "check", from: "settings", way: "write" } },
+    {},
+    "98 Write it yourself: Name, What it checks, then its kind (Rules, Script, Tool call) in the checks editor's look: rules to tick and + Add a rule; a script; a provider's read-only tool, what it's asked with and Passes when. Save check."
+);
+
+export const CreateCheckBot = story(
+    { create: { making: "check", from: "settings", way: "bot" } },
+    {},
+    "98 A bot's verdict: Name, Which bot judges (never the bot whose work it checks; a step can pick another), What it judges, and its cost (AI on every job). Save check."
+);
+
+export const CreateCheckReview = story(
+    {
+        create: {
+            making: "check",
+            from: "settings",
+            way: "review",
+            asked: [
+                "Make sure the plan lists the files it will change, with a test for each",
+            ],
+        },
+    },
+    {},
+    "94 Here's what it will run: the name (editable), its kind and cost, what it checks, the script itself, its inputs and how it fails. Reply to have it rewritten; Save check puts it in Settings › Workflow checks."
+);
+
+export const CreateCheckSaved = story(
+    {
+        create: {
+            making: "check",
+            from: "settings",
+            way: "done",
+            made: "Plan lists files and their tests",
+        },
+    },
+    {},
+    "94 Saved: it's in Settings › Workflow checks, ready for any workflow's check step. Done closes Create."
+);
+
+export const WorkflowNewCheck = story(
+    { screen: "workflow", sel: 3, newCheckAt: 3 },
+    { call1: "B" },
+    "Change to the approved DASH-337 board. 95 + › Check the work: a new check step starts on Pick a check, which lists the library grouped by source (Your checks · From packages · Built in) with a search; the picked check's inputs follow. 96 + New check in the panel's header, across from the step's title (as Settings' + New check), opens Create on the check's ways. Run a command and A bot's verdict are as drawn."
+);
+
+export const WorkflowNewCheckMake = story(
+    {
+        screen: "workflow",
+        sel: 3,
+        newCheckAt: 3,
+        create: { making: "check", from: "step", step: 3 },
+    },
+    {},
+    "96 The step's + New check opens Create over the workflow on the check's ways (98), For: Code Factory — Fix DASH bugs, step 4: Describe it, Run a command, A bot's verdict, Write it yourself, the registry or a copy. Whichever way, Save check puts it on the step."
+);
+
+export const WorkflowNewCheckLanded = story(
+    {
+        screen: "workflow",
+        sel: 3,
+        newCheckAt: 3,
+        checkLanded: "Plan lists files and their tests",
+    },
+    { call1: "B" },
+    "96 After Save check and Done (any way): the new check is on step 4, picked in Pick a check under Your checks (Just made), with its inputs. It's in Settings › Workflow checks too."
 );
 
 // ---- One bot on many teams (John, 2026-12-11) ------------------------------------
