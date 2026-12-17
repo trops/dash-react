@@ -419,7 +419,8 @@ function StepLog({ n, bot }) {
                                     </div>
                                 ) : c.waiting ? null : (
                                     <span style={{ paddingLeft: 24 }}>
-                                        {link("Show its output")}
+                                        {/* The app's words for a passed check's output. */}
+                                        {link("Show its full output")}
                                     </span>
                                 )}
                             </div>
