@@ -752,70 +752,73 @@ export function useChecksPage({ s, go }) {
                     onChange={setQuery}
                 />
             </div>
-            {GROUPS.map(([key, label]) => {
-                const items = shown.filter((x) => x.source === key);
-                return (
-                    <div
-                        key={key}
-                        style={{ ...col({ gap: 0 }), padding: "0 8px" }}
-                    >
+            {/* The list scrolls in its column, as the app's does. */}
+            <div style={{ height: 584, overflowY: "auto" }}>
+                {GROUPS.map(([key, label]) => {
+                    const items = shown.filter((x) => x.source === key);
+                    return (
                         <div
-                            style={{
-                                ...row({ justifyContent: "space-between" }),
-                                padding: "8px 8px 4px",
-                            }}
+                            key={key}
+                            style={{ ...col({ gap: 0 }), padding: "0 8px" }}
                         >
-                            <SectionLabel text={label} />
-                            <Caption>{items.length}</Caption>
-                        </div>
-                        {items.map((x) => {
-                            const row1 = (
-                                <ListRow
-                                    key={x.name}
-                                    size="sm"
-                                    icon={<CheckIcon />}
-                                    title={x.name}
-                                    meta={
-                                        x.came ? (
-                                            <Changed n="97">
-                                                {`came with ${x.came}`}
-                                            </Changed>
-                                        ) : x.source === "package" ? (
-                                            x.pkg.id
-                                        ) : (
-                                            CHECK_KIND[x.kind]
-                                        )
-                                    }
-                                    ariaLabel={x.name}
-                                    selected={
-                                        !!current && x.name === current.name
-                                    }
-                                    onClick={() => pick(x.name)}
-                                    control={
-                                        <Caption>
-                                            {x.used.length
-                                                ? `In ${x.used.length}`
-                                                : "Not used"}
-                                        </Caption>
-                                    }
-                                />
-                            );
-                            return row1;
-                        })}
-                        {!items.length ? (
-                            <div style={{ padding: "4px 8px 8px" }}>
-                                <Caption block>
-                                    {q
-                                        ? "None match."
-                                        : key === "yours"
-                                          ? "None yet. + New check makes one from your words."
-                                          : "None installed."}
-                                </Caption>
+                            <div
+                                style={{
+                                    ...row({ justifyContent: "space-between" }),
+                                    padding: "8px 8px 4px",
+                                }}
+                            >
+                                <SectionLabel text={label} />
+                                <Caption>{items.length}</Caption>
                             </div>
-                        ) : null}
-                    </div>
-                );
-            })}
+                            {items.map((x) => {
+                                const row1 = (
+                                    <ListRow
+                                        key={x.name}
+                                        size="sm"
+                                        icon={<CheckIcon />}
+                                        title={x.name}
+                                        meta={
+                                            x.came ? (
+                                                <Changed n="97">
+                                                    {`came with ${x.came}`}
+                                                </Changed>
+                                            ) : x.source === "package" ? (
+                                                x.pkg.id
+                                            ) : (
+                                                CHECK_KIND[x.kind]
+                                            )
+                                        }
+                                        ariaLabel={x.name}
+                                        selected={
+                                            !!current && x.name === current.name
+                                        }
+                                        onClick={() => pick(x.name)}
+                                        control={
+                                            <Caption>
+                                                {x.used.length
+                                                    ? `In ${x.used.length}`
+                                                    : "Not used"}
+                                            </Caption>
+                                        }
+                                    />
+                                );
+                                return row1;
+                            })}
+                            {!items.length ? (
+                                <div style={{ padding: "4px 8px 8px" }}>
+                                    <Caption block>
+                                        {q
+                                            ? "None match."
+                                            : key === "yours"
+                                              ? "None yet. + New check makes one from your words."
+                                              : "None installed."}
+                                    </Caption>
+                                </div>
+                            ) : null}
+                        </div>
+                    );
+                })}
+            </div>
         </div>
     );
 
