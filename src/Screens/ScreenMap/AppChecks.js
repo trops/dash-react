@@ -767,7 +767,14 @@ export function useChecksPage({ s, go }) {
             </div>
             {/* The list scrolls in its column, as the app's does, and keeps
                 the picked check in view. */}
-            <div ref={listRef} style={{ height: 584, overflowY: "auto" }}>
+            <div
+                ref={listRef}
+                style={{
+                    height: 584,
+                    overflowY: "auto",
+                    scrollbarWidth: "thin",
+                }}
+            >
                 {GROUPS.map(([key, label]) => {
                     const items = shown.filter((x) => x.source === key);
                     return (
@@ -1300,7 +1307,14 @@ export function CheckPicker({ picked, onPick, extra = null }) {
                         onChange={setQuery}
                     />
                     <Card variant="outline" padding="p-1">
-                        <div style={{ maxHeight: 268, overflow: "auto" }}>
+                        <div
+                            style={{
+                                maxHeight: 268,
+                                overflow: "auto",
+                                // As the app's global thin scrollbar.
+                                scrollbarWidth: "thin",
+                            }}
+                        >
                             {GROUPS.map(([key, label]) => {
                                 const items = shown.filter(
                                     (x) => x.source === key
