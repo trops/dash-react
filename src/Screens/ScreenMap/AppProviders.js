@@ -1671,7 +1671,7 @@ export function useProvidersPage({ s, go }) {
     } else if (view.mode === "newEntry") {
         const c = CATALOG.find((x) => x.name === view.entry);
         newBody = (
-            <div style={col({ gap: 16 })}>
+            <div style={{ ...col({ gap: 16 }), height: "100%", minHeight: 0 }}>
                 <div>
                     <Button3
                         size="sm"
@@ -1680,6 +1680,7 @@ export function useProvidersPage({ s, go }) {
                     />
                 </div>
                 <ServerSetup
+                    fill
                     key={c.name}
                     service={c.name}
                     description={c.about}
