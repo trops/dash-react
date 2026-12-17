@@ -640,7 +640,7 @@ export const CreateCheckSaved = story(
 
 export const WorkflowNewCheck = story(
     { screen: "workflow", sel: 3, newCheckAt: 3 },
-    {},
+    { call1: "B" },
     "Change to the approved DASH-337 board. 95 + › Check the work: a new check step starts on Pick a check, which lists the library grouped by source (Your checks · From packages · Built in) with a search; the picked check's inputs follow. 96 + New check in the panel's header, across from the step's title (as Settings' + New check), opens Create on the check's ways. Run a command and A bot's verdict are as drawn."
 );
 
@@ -662,7 +662,7 @@ export const WorkflowNewCheckLanded = story(
         newCheckAt: 3,
         checkLanded: "Plan lists files and their tests",
     },
-    {},
+    { call1: "B" },
     "96 After Save check and Done (any way): the new check is on step 4, picked in Pick a check under Your checks (Just made), with its inputs. It's in Settings › Workflow checks too."
 );
 
