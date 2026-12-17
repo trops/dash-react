@@ -118,8 +118,8 @@ export const CHECKS = [
         kind: "rules",
         what: "The ticket Triage hands on has a size (S, M or L) and exactly one of the labels you allow.",
         runs: [
-            "handoff.size is one of S, M, L",
-            "handoff.labels has exactly one of {labels}",
+            "Matches: input.size equals one of S, M, L",
+            "Matches: input.labels equals one of bug, feature, chore",
         ],
         cost: "Free · instant rule",
         inputs: [
@@ -173,15 +173,15 @@ export const CHECKS = [
         kind: "script",
         what: "Every pull request merged since the last release has a line in the notes.",
         runs: [
-            "export default async function check({ handoff, ctx }) {",
-            '  const prs = await ctx.tool("github.mergedSince", { tag: handoff.lastTag });',
-            "  const missing = prs.filter((p) => !handoff.notes.includes(`#${p.number}`));",
+            "function check({ input }) {",
+            '  const notes = String((input && input.notes) || "");',
+            "  const missing = (input.prs || []).filter((n) => !notes.includes(`#${n}`));",
             "  return missing.length",
-            '    ? fail(`No line for ${missing.map((p) => `#${p.number}`).join(", ")}`)',
-            "    : pass(`${prs.length} PRs, each in the notes`);",
+            '    ? { pass: false, reason: `No line for ${missing.map((n) => `#${n}`).join(", ")}` }',
+            '    : { pass: true, reason: "Every PR is in the notes" };',
             "}",
         ],
-        cost: "Free · ~2 s · read-only",
+        cost: "Free · instant",
         // Not on a step in Dash Test (the app's list is the truth).
         came: RELEASE_NOTES,
     }),
@@ -862,7 +862,9 @@ export function useChecksPage({ s, go }) {
                 }}
             >
                 <CheckIcon large />
-                <SubHeading3 title="No checks of yours yet" padding={false} />
+                <h2 className={`text-lg font-semibold ${t.text}`}>
+                    No checks of yours yet
+                </h2>
                 <span className={`text-sm ${t.text}`}>
                     A check makes sure a step&apos;s work is right before the
                     job goes on: &quot;the ticket has a size&quot;, &quot;lint
