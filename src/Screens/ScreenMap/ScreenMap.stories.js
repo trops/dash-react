@@ -412,7 +412,13 @@ export const CreateCellAskAi = story(
 export const Jobs = story(
     { jobs: true, job: 12 },
     {},
-    "2 Jobs is the dashboard's own screen (John's call 2, 2026-12-11): the list on the left, the picked job on the right, ← Code Factory to go back."
+    "2 Jobs is the dashboard's own screen (John's call 2, 2026-12-11): the list on the left, the picked job on the right, ← Code Factory to go back. 87 each step opens to its bot's log (told, activity, what it said, checks, handoff, files, earlier runs); Planner is open."
+);
+
+export const JobsCheckFailed = story(
+    { jobs: true, job: 10 },
+    {},
+    "87 A failed job: Coder's step opens to its log, with Lint passes failed on try 3 of 3 (why, its output, the earlier tries and their send-backs), its handoff and the file it changed."
 );
 
 // ---- App Settings ---------------------------------------------------------------------
