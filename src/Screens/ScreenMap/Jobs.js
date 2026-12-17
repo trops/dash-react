@@ -334,10 +334,13 @@ function StepLog({ n, bot }) {
                 >
                     {log.lines
                         .filter((l) => !l.told)
-                        .map((l) => (
-                            <span
-                                key={l.at + l.text}
-                            >{`${l.at} · ${l.text}`}</span>
+                        .map((l, i) => (
+                            <span key={`${i}${l.text}`}>
+                                {`${l.at} · ${l.text}`}
+                                {/^Edited /.test(l.text) ? (
+                                    <> · {link("show change")}</>
+                                ) : null}
+                            </span>
                         ))}
                 </div>
                 <span style={row({ gap: 12 })}>{link("Copy log")}</span>
@@ -429,7 +432,9 @@ function StepLog({ n, bot }) {
             </Part>
             <Part label="Its handoff (what it passed on)">
                 <Rows rows={log.handoff} />
-                <span>{link("Show handoff JSON")}</span>
+                <div>
+                    <Button3 size="sm" title="Show handoff JSON" />
+                </div>
             </Part>
             <Part label="Files it changed">
                 {log.files ? (
