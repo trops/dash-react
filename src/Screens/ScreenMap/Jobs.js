@@ -292,41 +292,66 @@ function ItemLink({ text }) {
 }
 
 /** label / value rows (the handoff card's look). */
-const Rows = ({ rows }) => (
+const Grid = ({ rows, framed }) => (
     <div
         className="text-sm"
         style={{
             display: "grid",
             gridTemplateColumns: "auto minmax(0, 1fr)",
             gap: "6px 12px",
-            padding: "8px 12px",
-            border: "1px solid var(--hairline)",
-            borderRadius: 6,
+            ...(framed ? {} : { paddingTop: 6 }),
         }}
     >
-        {rows.map(([k, v, after]) =>
-            k === "" ? (
-                // A section line across both columns (the app's "From the job").
-                <span key={v} style={{ gridColumn: "1 / -1" }}>
-                    <Caption block>{v}</Caption>
+        {rows.map(([k, v, after]) => (
+            <React.Fragment key={k}>
+                <Caption>{k}</Caption>
+                <span>
+                    {/^DASH-\d+$/.test(v) ? (
+                        // The app's work item: a link to the ticket.
+                        <ItemLink text={v} />
+                    ) : (
+                        v
+                    )}
+                    {after || null}
                 </span>
-            ) : (
-                <React.Fragment key={k}>
-                    <Caption>{k}</Caption>
-                    <span>
-                        {/^DASH-\d+$/.test(v) ? (
-                            // The app's work item: a link to the ticket.
-                            <ItemLink text={v} />
-                        ) : (
-                            v
-                        )}
-                        {after || null}
-                    </span>
-                </React.Fragment>
-            )
-        )}
+            </React.Fragment>
+        ))}
     </div>
 );
+
+/**
+ * The handoff card: its rows, then (after a line like ["", "From the
+ * job: …"]) what every bot gets from the job, in a grid of its own as the
+ * app's card has.
+ */
+const Rows = ({ rows }) => {
+    const cut = rows.findIndex(([k]) => k === "");
+    const own = cut < 0 ? rows : rows.slice(0, cut);
+    const job = cut < 0 ? [] : rows.slice(cut + 1);
+    return (
+        <div
+            style={{
+                padding: "8px 12px",
+                border: "1px solid var(--hairline)",
+                borderRadius: 6,
+            }}
+        >
+            <Grid rows={own} framed />
+            {cut < 0 ? null : (
+                <div
+                    style={{
+                        marginTop: 8,
+                        paddingTop: 6,
+                        borderTop: "1px dashed var(--hairline)",
+                    }}
+                >
+                    <Caption block>{rows[cut][1]}</Caption>
+                    <Grid rows={job} />
+                </div>
+            )}
+        </div>
+    );
+};
 
 /**
  * One step's log, opened from its row (John, 2026-12-16): told →
@@ -380,11 +405,13 @@ function StepLog({ n, bot }) {
                 <span style={row({ gap: 12 })}>{link("Copy log")}</span>
             </Part>
             <Part label={`What ${bot} said`}>
-                <div
-                    // The app's StepProse classes.
-                    className="prose prose-sm max-w-none prose-p:my-1 prose-headings:my-2 prose-ul:my-1 prose-ol:my-1 prose-li:my-0.5 leading-relaxed break-words"
-                >
-                    <p>{log.said}</p>
+                <div style={col({ gap: 4, alignItems: "flex-start" })}>
+                    <div
+                        // The app's StepProse classes.
+                        className="prose prose-sm max-w-none prose-p:my-1 prose-headings:my-2 prose-ul:my-1 prose-ol:my-1 prose-li:my-0.5 leading-relaxed break-words"
+                    >
+                        <p>{log.said}</p>
+                    </div>
                 </div>
             </Part>
             <Part label={log.checks ? log.checks.title : "Checks"}>
