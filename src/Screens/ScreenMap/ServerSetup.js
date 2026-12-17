@@ -91,6 +91,7 @@ const SLACK_TOOLS = [
 const TOOLS = {
     GitHub: GITHUB_TOOLS,
     Jira: JIRA_TOOLS,
+    "Atlassian (Jira + Confluence)": JIRA_TOOLS,
     Gmail: GMAIL_TOOLS,
     Algolia: ALGOLIA_TOOLS,
     Slack: SLACK_TOOLS,
