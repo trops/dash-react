@@ -741,9 +741,13 @@ export function useChecksPage({ s, go }) {
         const box = listRef.current;
         const el = box && box.querySelector('[data-picked="true"]');
         if (!box || !el) return;
+        // Out of view, it comes to the middle (as a click on it scrolls).
         const top = el.offsetTop - box.offsetTop;
-        if (top + el.offsetHeight > box.scrollTop + box.clientHeight)
-            box.scrollTop = top + el.offsetHeight - box.clientHeight;
+        if (
+            top < box.scrollTop ||
+            top + el.offsetHeight > box.scrollTop + box.clientHeight
+        )
+            box.scrollTop = top + el.offsetHeight / 2 - box.clientHeight / 2;
     }, [sel]);
     const q = query.trim().toLowerCase();
     const shown = all.filter(
@@ -770,16 +774,16 @@ export function useChecksPage({ s, go }) {
                     return (
                         <div
                             key={key}
-                            style={{ ...col({ gap: 0 }), padding: "0 8px" }}
+                            className="flex flex-col gap-px mb-2"
+                            style={{ padding: "0 8px" }}
                         >
                             <div
-                                style={{
-                                    ...row({ justifyContent: "space-between" }),
-                                    padding: "8px 8px 4px",
-                                }}
+                                className={`flex flex-row items-center gap-2 px-2 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider ${t.muted}`}
                             >
-                                <SectionLabel text={label} />
-                                <Caption>{items.length}</Caption>
+                                <span className="flex-1 truncate">{label}</span>
+                                <span className="font-medium tracking-normal">
+                                    {items.length}
+                                </span>
                             </div>
                             {items.map((x) => {
                                 const picked =
@@ -805,11 +809,13 @@ export function useChecksPage({ s, go }) {
                                         selected={picked}
                                         onClick={() => pick(x.name)}
                                         control={
-                                            <Caption>
+                                            <span
+                                                className={`text-xs whitespace-nowrap pr-2 ${t.muted}`}
+                                            >
                                                 {x.used.length
                                                     ? `In ${x.used.length}`
                                                     : "Not used"}
-                                            </Caption>
+                                            </span>
                                         }
                                     />
                                 );
@@ -1780,7 +1786,7 @@ function CommandWay({ ui, where, back, describe, save }) {
                     inputClassName="font-mono"
                 />
             </Field>
-            <div style={row({ gap: 12, alignItems: "flex-start" })}>
+            <div style={row({ gap: 8, alignItems: "flex-start" })}>
                 <div style={{ flex: 1 }}>
                     <Field label="Runs in">
                         <SelectInput
@@ -1796,7 +1802,7 @@ function CommandWay({ ui, where, back, describe, save }) {
                         />
                     </Field>
                 </div>
-                <div style={{ width: 160 }}>
+                <div style={{ width: 128 }}>
                     <Field label="Time limit">
                         <SelectInput
                             ariaLabel="Time limit"
@@ -1854,8 +1860,8 @@ function CommandWay({ ui, where, back, describe, save }) {
 }
 
 const RULES = [
-    ["required", "Has a value", "handoff.size is filled in", true],
-    ["equals", "Matches", "handoff.size equals one of S, M, L", true],
+    ["required", "Has a value", "input.answer is filled in", true],
+    ["equals", "Matches", "input.answer equals one of S, M, L", true],
     ["words", "Length", "Between 0 and 200 words", false],
 ];
 
@@ -1922,61 +1928,74 @@ function WriteWay({ ui, where, back, describe, save }) {
                 />
             </Field>
             {kind === "rules" ? (
-                <Field label="Passes when">
-                    <div style={col({ gap: 8 })}>
-                        {RULES.map(([key, label, help], i) => (
-                            <div
-                                key={key}
-                                className={`border ${t.hairline}`}
-                                style={{
-                                    ...row({
-                                        gap: 8,
-                                        alignItems: "flex-start",
-                                    }),
-                                    borderRadius: 8,
-                                    padding: 12,
-                                }}
-                            >
-                                <Checkbox
-                                    ariaLabel={label}
-                                    checked={rules[i]}
-                                    onChange={(on) =>
-                                        setRules(
-                                            rules.map((x, n) =>
-                                                n === i ? on : x
-                                            )
-                                        )
-                                    }
-                                />
-                                <span style={col({ gap: 2 })}>
-                                    <span
-                                        className={`text-sm font-semibold ${t.text}`}
-                                    >
-                                        {label}
-                                    </span>
-                                    <Caption>{help}</Caption>
-                                </span>
-                            </div>
-                        ))}
-                        <SelectInput
-                            ariaLabel="Add a rule"
-                            placeholder="+ Add a rule"
-                            value=""
-                            onChange={() => {}}
-                            options={[
-                                "Has a value",
-                                "Length",
-                                "Short enough",
-                                "No banned words",
-                                "All links work",
-                                "Every item is used",
-                                "Matches",
-                                "Totals add up",
-                                "Nothing used twice",
-                            ].map((x) => ({ value: x, label: x }))}
-                        />
+                // The app's own rules editor (CheckKindEditor): a section
+                // with a rule above it, each rule a box whose words are a
+                // button that opens its settings.
+                <div
+                    className={`flex flex-col gap-1 pt-3 border-t ${t.hairline}`}
+                >
+                    <span
+                        className={`text-xs font-semibold uppercase tracking-wide ${t.muted}`}
+                    >
+                        Passes when
+                    </span>
+                    <div className={`text-sm ${t.text}`}>
+                        <div className="flex flex-col gap-2">
+                            {RULES.map(([key, label, help], i) => (
+                                <div
+                                    key={key}
+                                    className={`flex flex-col gap-2 p-3 rounded-md border ${t.hairline}`}
+                                >
+                                    <div className="flex flex-row items-start gap-2">
+                                        <Checkbox
+                                            ariaLabel={label}
+                                            checked={rules[i]}
+                                            onChange={(on) =>
+                                                setRules(
+                                                    rules.map((x, n) =>
+                                                        n === i ? on : x
+                                                    )
+                                                )
+                                            }
+                                        />
+                                        <button
+                                            type="button"
+                                            className="flex-1 min-w-0 text-left flex flex-col"
+                                        >
+                                            <span
+                                                className={`text-sm font-semibold ${t.text}`}
+                                            >
+                                                {label}
+                                            </span>
+                                            <span
+                                                className={`text-xs ${t.muted}`}
+                                            >
+                                                {help}
+                                            </span>
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                            <SelectInput
+                                ariaLabel="Add a rule"
+                                placeholder="+ Add a rule"
+                                value=""
+                                onChange={() => {}}
+                                options={[
+                                    "Has a value",
+                                    "Length",
+                                    "Short enough",
+                                    "No banned words",
+                                    "All links work",
+                                    "Every item is used",
+                                    "Matches",
+                                    "Totals add up",
+                                    "Nothing used twice",
+                                ].map((x) => ({ value: x, label: x }))}
+                            />
+                        </div>
                     </div>
-                </Field>
+                </div>
             ) : null}
             {kind === "script" ? (
                 <Field
