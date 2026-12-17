@@ -292,32 +292,41 @@ function ItemLink({ text }) {
 }
 
 /** label / value rows (the handoff card's look). */
-const Grid = ({ rows, framed }) => (
-    <div
-        className="text-sm"
-        style={{
-            display: "grid",
-            gridTemplateColumns: "auto minmax(0, 1fr)",
-            gap: "6px 12px",
-            ...(framed ? {} : { paddingTop: 6 }),
-        }}
-    >
-        {rows.map(([k, v, after]) => (
-            <React.Fragment key={k}>
-                <Caption>{k}</Caption>
-                <span>
-                    {/^DASH-\d+$/.test(v) ? (
-                        // The app's work item: a link to the ticket.
-                        <ItemLink text={v} />
-                    ) : (
-                        v
-                    )}
-                    {after || null}
-                </span>
-            </React.Fragment>
-        ))}
-    </div>
-);
+function Grid({ rows, framed }) {
+    const t = useDashTokens();
+    return (
+        <div
+            className="text-sm"
+            style={{
+                display: "grid",
+                gridTemplateColumns: "auto minmax(0, 1fr)",
+                gap: "6px 12px",
+                ...(framed ? {} : { paddingTop: 6 }),
+            }}
+        >
+            {rows.map(([k, v, after]) => (
+                <React.Fragment key={k}>
+                    {/* The app's label: small, muted. */}
+                    <span
+                        className={`text-xs ${t.muted}`}
+                        style={{ paddingTop: 2 }}
+                    >
+                        {k}
+                    </span>
+                    <span>
+                        {/^DASH-\d+$/.test(v) ? (
+                            // The app's work item: a link to the ticket.
+                            <ItemLink text={v} />
+                        ) : (
+                            v
+                        )}
+                        {after || null}
+                    </span>
+                </React.Fragment>
+            ))}
+        </div>
+    );
+}
 
 /**
  * The handoff card: its rows, then (after a line like ["", "From the
