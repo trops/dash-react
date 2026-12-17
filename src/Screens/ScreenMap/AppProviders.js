@@ -11,6 +11,7 @@ import { ButtonIcon3 } from "../../Common/ButtonIcon";
 import { InputText } from "../../Common/Input/InputText";
 import { SearchInput } from "../../Common/Input/SearchInput";
 import { Checkbox } from "../../Common/Input/Checkbox";
+import { SelectInput } from "../../Common/Input/SelectInput";
 import { Switch } from "../../Common/Input/Switch";
 import { SectionLabel } from "../../Common/Text/SectionLabel";
 import { SubHeading, SubHeading3 } from "../../Common/Text/Heading";
@@ -115,6 +116,12 @@ export const PROVIDERS = [
             ["Dashboard", "Probe", "Its GitHub account · 1 bot"],
             ["Bot", "Docs helper", "Not on a dashboard · uses the default"],
         ],
+        edit: {
+            transport: "stdio",
+            runs: "npx -y @modelcontextprotocol/server-github",
+            env: [["GITHUB_PERSONAL_ACCESS_TOKEN", "token"]],
+            creds: [["token", "Personal Access Token"]],
+        },
         connects: GITHUB_RUNS,
     },
     {
@@ -131,6 +138,12 @@ export const PROVIDERS = [
         ],
         isDefault: false,
         usedBy: [["Bot", "Reviewer", "Picked on Code Factory"]],
+        edit: {
+            transport: "stdio",
+            runs: "npx -y @modelcontextprotocol/server-github",
+            env: [["GITHUB_PERSONAL_ACCESS_TOKEN", "token"]],
+            creds: [["token", "Personal Access Token"]],
+        },
         connects: GITHUB_RUNS,
     },
     {
@@ -150,6 +163,12 @@ export const PROVIDERS = [
         allowed: null,
         isDefault: true,
         usedBy: [["Dashboard", "Inbox summary", "Its Gmail account"]],
+        edit: {
+            transport: "stdio",
+            runs: "npx -y @gongrzhe/server-gmail-autoauth-mcp",
+            env: [],
+            creds: [["oauthKeysPath", "OAuth Keys File"]],
+        },
         connects: [
             ["Runs", "npx -y @gongrzhe/server-gmail-autoauth-mcp"],
             ["Transport", "stdio"],
@@ -172,6 +191,20 @@ export const PROVIDERS = [
             ["Dashboard", "Code Factory", "Its Jira account · 1 widget, 1 bot"],
             ["Dashboard", "Probe", "Its Jira account · 1 widget, 1 bot"],
         ],
+        edit: {
+            transport: "stdio",
+            runs: "uvx mcp-atlassian",
+            env: [
+                ["JIRA_URL", "url"],
+                ["JIRA_USERNAME", "email"],
+                ["JIRA_API_TOKEN", "apiToken"],
+            ],
+            creds: [
+                ["url", "Site"],
+                ["email", "Email"],
+                ["apiToken", "API token"],
+            ],
+        },
         connects: [
             ["Runs", "uvx mcp-atlassian"],
             ["Transport", "stdio"],
@@ -201,6 +234,12 @@ export const PROVIDERS = [
                 "Its Algolia account · 1 widget, 2 bots",
             ],
         ],
+        edit: {
+            transport: "Streamable HTTP",
+            endpoint: "https://mcp.algolia.com/1/merchandising/mcp",
+            auth: "apiKey",
+            headers: [["Authorization", "Bearer {{apiKey}}"]],
+        },
         connects: [
             ["Runs", "Remote hosted server"],
             ["Transport", "Streamable HTTP"],
@@ -239,6 +278,38 @@ export const PROVIDERS = [
 ];
 
 /** The servers in Dash's catalog, with the fields each asks for. */
+/**
+ * A remote server that signs in with OAuth 2.0 (its own story only:
+ * SettingsProviderRemoteEditConnection, provExtra "linear"), so the
+ * other Providers stories keep their list.
+ */
+const LINEAR = {
+    name: "Linear",
+    service: "Linear",
+    kind: "mcp",
+    status: "Connected",
+    fields: [],
+    tools: ["list_issues", "get_issue", "create_issue", "update_issue"],
+    allowed: null,
+    isDefault: true,
+    usedBy: [],
+    edit: {
+        transport: "Streamable HTTP",
+        endpoint: "https://mcp.linear.app/mcp",
+        auth: "oauth",
+        scopes: "read write",
+        clientId: "",
+        clientSecret: "",
+        headers: [],
+    },
+    connects: [
+        ["Runs", "Remote hosted server"],
+        ["Transport", "Streamable HTTP"],
+        ["Endpoint", "https://mcp.linear.app/mcp"],
+        ["Sign-in", "OAuth 2.0 (browser sign-in)"],
+    ],
+};
+
 const CATALOG = [
     [
         "GitHub",
@@ -385,6 +456,7 @@ const comparable = (p) =>
               p.allowed,
               !!p.isDefault,
               p.connects,
+              p.edit,
           ])
         : "";
 const initials = (name) =>
@@ -589,6 +661,178 @@ function PairRows({ label, addLabel, keyHint, valueHint, secret }) {
     );
 }
 
+const AUTH = [
+    { value: "none", label: "None" },
+    { value: "apiKey", label: "API key (headers)" },
+    { value: "oauth", label: "OAuth 2.0 (browser sign-in)" },
+];
+
+/**
+ * How it connects at Edit… (41, the fields the plug's form had:
+ * CustomMcpServerForm / WebSocketProviderForm). A stdio server: Transport,
+ * Runs and its env vars, each taking one of its saved sign-in fields. A
+ * remote server or a socket: Transport, Endpoint, its sign-in (None, API
+ * key headers, OAuth 2.0 with scopes, client ID and secret) and its
+ * headers, each a name and a value template ("Bearer {{apiKey}}").
+ */
+function ConnectionEditor({ edit, onChange }) {
+    const t = useDashTokens();
+    const set = (k) => (v) => onChange({ ...edit, [k]: v });
+    const remote = edit.transport !== "stdio";
+    const setRow = (k, i, j) => (v) =>
+        onChange({
+            ...edit,
+            [k]: edit[k].map((r, n) =>
+                n === i ? r.map((x, m) => (m === j ? v : x)) : r
+            ),
+        });
+    const drop = (k, i) =>
+        onChange({ ...edit, [k]: edit[k].filter((_, n) => n !== i) });
+    const add = (k) =>
+        onChange({ ...edit, [k]: [...(edit[k] || []), ["", ""]] });
+    const label = (text) => <span className={t.muted}>{text}</span>;
+    const grid = {
+        display: "grid",
+        gridTemplateColumns: "96px minmax(0,1fr)",
+        gap: 8,
+        alignItems: "center",
+    };
+    const pairRows = (k, nameHint, valueOf, addLabel) => (
+        <div style={col({ gap: 8 })}>
+            {(edit[k] || []).map((r, i) => (
+                <div key={i} style={row({ gap: 8 })}>
+                    <InputText
+                        className="flex-1"
+                        ariaLabel={`${nameHint} ${i + 1}`}
+                        placeholder={nameHint}
+                        value={r[0]}
+                        onChange={setRow(k, i, 0)}
+                    />
+                    <span className={t.muted}>→</span>
+                    {valueOf(r, i)}
+                    <ButtonIcon3
+                        icon="trash"
+                        variant="outline"
+                        ariaLabel={`Remove ${r[0] || nameHint}`}
+                        tooltip="Remove"
+                        onClick={() => drop(k, i)}
+                    />
+                </div>
+            ))}
+            <div>
+                <Button3 size="sm" title={addLabel} onClick={() => add(k)} />
+            </div>
+        </div>
+    );
+    return (
+        <div className="text-sm" style={grid}>
+            {label("Transport")}
+            <SelectInput
+                size="sm"
+                ariaLabel="Transport"
+                value={edit.transport}
+                options={[
+                    { value: "stdio", label: "stdio" },
+                    { value: "Streamable HTTP", label: "Streamable HTTP" },
+                ]}
+                onChange={set("transport")}
+            />
+            {remote ? (
+                <>
+                    {label("Endpoint")}
+                    <InputText
+                        ariaLabel="Endpoint"
+                        value={edit.endpoint || ""}
+                        onChange={set("endpoint")}
+                    />
+                    {label("Sign-in")}
+                    <SelectInput
+                        size="sm"
+                        ariaLabel="Sign-in"
+                        value={edit.auth || "none"}
+                        options={AUTH}
+                        onChange={set("auth")}
+                    />
+                    {edit.auth === "oauth" ? (
+                        <>
+                            {label("Scopes")}
+                            <InputText
+                                ariaLabel="Scopes"
+                                placeholder="e.g. read write offline_access"
+                                value={edit.scopes || ""}
+                                onChange={set("scopes")}
+                            />
+                            {label("Client ID")}
+                            <InputText
+                                ariaLabel="Client ID"
+                                placeholder="If the server needs one"
+                                value={edit.clientId || ""}
+                                onChange={set("clientId")}
+                            />
+                            {label("Client secret")}
+                            <InputText
+                                ariaLabel="Client secret"
+                                type="password"
+                                placeholder="If the server needs one"
+                                value={edit.clientSecret || ""}
+                                onChange={set("clientSecret")}
+                            />
+                        </>
+                    ) : null}
+                    {edit.auth === "apiKey" ? (
+                        <>
+                            {label("Headers")}
+                            {pairRows(
+                                "headers",
+                                "Header",
+                                (r, i) => (
+                                    <InputText
+                                        className="flex-1"
+                                        ariaLabel={`Header ${i + 1} value`}
+                                        placeholder="Bearer {{apiKey}}"
+                                        value={r[1]}
+                                        onChange={setRow("headers", i, 1)}
+                                    />
+                                ),
+                                "+ Add header"
+                            )}
+                        </>
+                    ) : null}
+                </>
+            ) : (
+                <>
+                    {label("Runs")}
+                    <InputText
+                        ariaLabel="Runs"
+                        value={edit.runs || ""}
+                        onChange={set("runs")}
+                    />
+                    {label("Env vars")}
+                    {pairRows(
+                        "env",
+                        "ENV_VAR_NAME",
+                        (r, i) => (
+                            <SelectInput
+                                size="sm"
+                                className="flex-1"
+                                ariaLabel={`${r[0] || `Env var ${i + 1}`} takes`}
+                                placeholder="Which sign-in field"
+                                value={r[1]}
+                                options={(edit.creds || []).map(([k, l]) => ({
+                                    value: k,
+                                    label: `${k} (${l})`,
+                                }))}
+                                onChange={setRow("env", i, 1)}
+                            />
+                        ),
+                        "+ Add env var"
+                    )}
+                </>
+            )}
+        </div>
+    );
+}
+
 /** A connector's tools, by what they do (Read-only / Changes things / Deletes). */
 function ConnectorTools({ tools, picked, onChange }) {
     const groups = ["Read-only", "Changes things", "Deletes"].filter((g) =>
@@ -641,9 +885,10 @@ function ConnectorTools({ tools, picked, onChange }) {
  */
 export function useProvidersPage({ s, go }) {
     const t = useDashTokens();
-    const [list, setList] = useState(PROVIDERS);
+    const start = s.provExtra === "linear" ? [...PROVIDERS, LINEAR] : PROVIDERS;
+    const [list, setList] = useState(start);
     const first =
-        (s.provSel && PROVIDERS.find((p) => p.name === s.provSel)) || null;
+        (s.provSel && start.find((p) => p.name === s.provSel)) || null;
     const [view, setView] = useState(
         s.provFlow
             ? { mode: s.provFlow, entry: s.provEntry || undefined }
@@ -652,7 +897,18 @@ export function useProvidersPage({ s, go }) {
               : { mode: "list" }
     );
     const [draft, setDraft] = useState(() => (first ? clone(first) : null));
-    const [ui, setUi] = useState({ shown: [] });
+    // The story opens with How it connects in view.
+    const connRef = React.useRef(null);
+    React.useEffect(() => {
+        if (s.provConnEdit && connRef.current)
+            connRef.current.scrollIntoView({ block: "center" });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+    // provConnEdit: the story opens How it connects at Edit… (41).
+    const [ui, setUi] = useState({
+        shown: [],
+        editingConn: !!s.provConnEdit,
+    });
     const [ask, setAsk] = useState(null);
     const [query, setQuery] = useState("");
 
@@ -750,8 +1006,11 @@ export function useProvidersPage({ s, go }) {
         setUi({ ...ui, result: { variant, message } });
 
     /* ---- the list ---- */
+    // Its kind's order, then A to Z, as the app lists them (DASH-342).
     const sorted = [...list].sort(
-        (a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind)
+        (a, b) =>
+            ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) ||
+            a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
     );
     const listBody = (
         <div style={col({ gap: 16 })}>
@@ -1222,43 +1481,58 @@ export function useProvidersPage({ s, go }) {
                         ) : null
                     }
                 >
-                    <div
-                        className="text-sm"
-                        style={{
-                            display: "grid",
-                            gridTemplateColumns: "96px minmax(0,1fr)",
-                            gap: 8,
-                            alignItems: "center",
-                        }}
-                    >
-                        {p.connects.map(([k, v], i) => (
-                            <React.Fragment key={k}>
-                                <span className={t.muted}>{k}</span>
-                                {ui.editingConn ? (
-                                    <InputText
-                                        ariaLabel={k}
-                                        value={v}
-                                        onChange={(nv) =>
-                                            setDraft({
-                                                ...p,
-                                                connects: p.connects.map(
-                                                    (c, j) =>
-                                                        j === i ? [c[0], nv] : c
-                                                ),
-                                            })
-                                        }
-                                    />
-                                ) : (
-                                    <span
-                                        className="font-mono text-xs"
-                                        style={{ wordBreak: "break-all" }}
-                                    >
-                                        {v}
-                                    </span>
-                                )}
-                            </React.Fragment>
-                        ))}
-                    </div>
+                    {ui.editingConn && p.edit ? (
+                        <Changed n="41" block>
+                            <div ref={connRef}>
+                                <ConnectionEditor
+                                    edit={p.edit}
+                                    onChange={(e) =>
+                                        setDraft({ ...p, edit: e })
+                                    }
+                                />
+                            </div>
+                        </Changed>
+                    ) : (
+                        <div
+                            className="text-sm"
+                            style={{
+                                display: "grid",
+                                gridTemplateColumns: "96px minmax(0,1fr)",
+                                gap: 8,
+                                alignItems: "center",
+                            }}
+                        >
+                            {p.connects.map(([k, v], i) => (
+                                <React.Fragment key={k}>
+                                    <span className={t.muted}>{k}</span>
+                                    {ui.editingConn ? (
+                                        <InputText
+                                            ariaLabel={k}
+                                            value={v}
+                                            onChange={(nv) =>
+                                                setDraft({
+                                                    ...p,
+                                                    connects: p.connects.map(
+                                                        (c, j) =>
+                                                            j === i
+                                                                ? [c[0], nv]
+                                                                : c
+                                                    ),
+                                                })
+                                            }
+                                        />
+                                    ) : (
+                                        <span
+                                            className="font-mono text-xs"
+                                            style={{ wordBreak: "break-all" }}
+                                        >
+                                            {v}
+                                        </span>
+                                    )}
+                                </React.Fragment>
+                            ))}
+                        </div>
+                    )}
                 </Section>
             </div>
         );
