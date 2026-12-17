@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import {
+    faCircleCheck,
     faCloudArrowDown,
     faCompress,
     faFileImport,
@@ -26,6 +27,7 @@ import { SettingsModal } from "../../Common/Composites/SettingsModal";
 import { useDashTokens } from "../../Hooks/useDashTokens";
 import { ALL_BOTS, NewBotForm, Overlay, REGISTRY } from "./Bots";
 import { Changed, LEADS, col, row } from "./Frame";
+import { CheckMaking } from "./AppChecks";
 import { FROM_FILE, FROM_FOLDER } from "./AppWidgets";
 import {
     NewThemeBlank,
@@ -35,6 +37,7 @@ import {
 } from "./CreateBlanks";
 
 library.add(
+    faCircleCheck,
     faCloudArrowDown,
     faCompress,
     faFileImport,
@@ -69,7 +72,8 @@ library.add(
  * cell: { row, col } }.
  */
 
-// Step 1: what to make (John, 2026-12-14): five equal cards, nothing else.
+// Step 1: what to make (John, 2026-12-14): equal cards, nothing else. A
+// check is the sixth (93, DASH-350).
 // Lines from workspaceStart.MAKE_KINDS; today's sixth, "A change", is left
 // out pending John.
 const KINDS = [
@@ -103,10 +107,24 @@ const KINDS = [
         hint: "Know-how your bots load only when they need it",
         icon: "wand-magic-sparkles",
     },
+    // 93 (DASH-350): a check, kept in Settings › Workflow checks.
+    {
+        kind: "check",
+        title: "Check",
+        hint: "Makes sure a step's work is right before the job goes on",
+        icon: "circle-check",
+    },
 ];
 
-// Each kind's Ask AI start (workspaceStart.MAKING).
+// Each kind's Ask AI start (workspaceStart.MAKING). A check's start is
+// its own describe step (AppChecks.CheckMaking), so it has no starters here.
 const MAKING = {
+    check: {
+        what: "a check",
+        title: "What should the check make sure of?",
+        text: "",
+        starters: [],
+    },
     dashboard: {
         what: "a dashboard",
         title: "What should the dashboard show?",
@@ -966,6 +984,28 @@ function Middle({ s, c, set, go, contact, draft, setDraft }) {
         return go({ create: null });
     };
     const kindName = c.making;
+    // 94 (DASH-350): a check is described, read, then saved; no ways.
+    if (c.making === "check")
+        return (
+            <CheckMaking
+                s={s}
+                c={c}
+                set={set}
+                draft={draft}
+                setDraft={setDraft}
+                ui={{ BODY, EDGE, COLUMN }}
+                onBack={back}
+                finish={() =>
+                    c.from === "step"
+                        ? go({
+                              create: null,
+                              checkLanded: c.made,
+                              sel: c.step,
+                          })
+                        : go({ create: null })
+                }
+            />
+        );
     const listOf = (rows) => (
         <Card variant="outline" padding="p-2">
             {rows}
@@ -1554,24 +1594,36 @@ function Middle({ s, c, set, go, contact, draft, setDraft }) {
                                     gap: 12,
                                 }}
                             >
-                                {KINDS.map((k) => (
-                                    <SelectableCard
-                                        key={k.kind}
-                                        align="start"
-                                        className="h-full"
-                                        icon={
-                                            <FontAwesomeIcon
-                                                icon={k.icon}
-                                                className="h-4 w-4"
-                                            />
-                                        }
-                                        label={k.title}
-                                        description={k.hint}
-                                        onSelect={() =>
-                                            set({ making: k.kind, way: null })
-                                        }
-                                    />
-                                ))}
+                                {KINDS.map((k) => {
+                                    const card = (
+                                        <SelectableCard
+                                            key={k.kind}
+                                            align="start"
+                                            className="h-full"
+                                            icon={
+                                                <FontAwesomeIcon
+                                                    icon={k.icon}
+                                                    className="h-4 w-4"
+                                                />
+                                            }
+                                            label={k.title}
+                                            description={k.hint}
+                                            onSelect={() =>
+                                                set({
+                                                    making: k.kind,
+                                                    way: null,
+                                                })
+                                            }
+                                        />
+                                    );
+                                    return k.kind === "check" ? (
+                                        <Changed key={k.kind} n="93" block>
+                                            {card}
+                                        </Changed>
+                                    ) : (
+                                        card
+                                    );
+                                })}
                             </div>
                         </div>
                     </Changed>

@@ -21,6 +21,7 @@ import { SubHeading, SubHeading3 } from "../../Common/Text/Heading";
 import { Caption } from "../../Common/Text/Caption";
 import { useDashTokens } from "../../Hooks/useDashTokens";
 import { AddBotsWindow, TeamBotChoices, choiceFor } from "./Bots";
+import { CHECKS, CheckPicker, MADE_CHECK } from "./AppChecks";
 import {
     BackTo,
     Changed,
@@ -663,12 +664,32 @@ function NewBotStep({ idx, footer, team, onMake, onPick, onFind }) {
     );
 }
 
-function CheckDetail({ step, idx, footer }) {
-    const [kind, setKind] = useState(step.kind || "cmd");
+/**
+ * A check step. 95 (DASH-350, a change to the approved DASH-337 board):
+ * Pick a check lists the library (Settings › Workflow checks) grouped by
+ * source, and a new check step starts on it. Run a command and A bot's verdict are
+ * as drawn. 96 (John, 2026-12-16): + New check in the panel's header opens
+ * Create on the check's ways (98); whichever way, it lands on this step.
+ */
+function CheckDetail({ step, idx, footer, onMake, landed = null }) {
+    const [kind, setKind] = useState(step.kind || "lib");
     const [fail, setFail] = useState("back");
+    const inLib = CHECKS.some((x) => x.name === step.name);
+    const [picked, setPicked] = useState(landed || (inLib ? step.name : null));
     return (
         <>
-            <DetailHead kicker={`Step ${idx + 1}`} title={step.name} />
+            <DetailHead
+                kicker={`Step ${idx + 1}`}
+                title={kind === "lib" && picked ? picked : step.name}
+                action={
+                    <Changed n="96">
+                        <Button2 size="sm" onClick={onMake}>
+                            <Icon icon="plus" />
+                            New check
+                        </Button2>
+                    </Changed>
+                }
+            />
             <SegmentedControl
                 ariaLabel="Kind of check"
                 size="sm"
@@ -689,18 +710,10 @@ function CheckDetail({ step, idx, footer }) {
                 />
             ) : null}
             {kind === "lib" ? (
-                <SelectInput
-                    size="sm"
-                    ariaLabel="Check"
-                    value="size"
-                    options={[
-                        {
-                            value: "size",
-                            label: "Ticket has a size and a label",
-                        },
-                        { value: "ci", label: "CI is green" },
-                        { value: "prlink", label: "PR links its ticket" },
-                    ]}
+                <CheckPicker
+                    picked={picked}
+                    onPick={setPicked}
+                    extra={landed ? { ...MADE_CHECK, name: landed } : null}
                 />
             ) : null}
             {kind === "bot" ? (
@@ -1559,6 +1572,23 @@ export function DryRunWindow({ w, groups, open, onClose, onStart }) {
 
 // ---- The screen ---------------------------------------------------------------
 
+/** A new check step at s.newCheckAt (96: the one a new check lands on). */
+const withNewCheck = (steps, s) =>
+    typeof s.newCheckAt === "number"
+        ? [
+              ...steps.slice(0, s.newCheckAt),
+              {
+                  k: "check",
+                  name: s.checkLanded || "New check",
+                  back: steps[s.newCheckAt - 1]
+                      ? steps[s.newCheckAt - 1].name
+                      : "the bot before it",
+                  kind: "lib",
+              },
+              ...steps.slice(s.newCheckAt),
+          ]
+        : steps.slice();
+
 export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
     const lead = LEADS[s.dash];
     const base = WORKFLOWS[s.dash];
@@ -1570,7 +1600,7 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                 ? [SUMMARY_STEP]
                 : s.pending
                   ? [{ k: "bot", name: "New step", pending: true }]
-                  : base.steps.slice(),
+                  : withNewCheck(base.steps, s),
         sched: s.dash === "Inbox summary" ? !!s.summaryBot : base.sched,
         on: s.dash === "Inbox summary" ? !!s.summaryBot : base.on,
     }));
@@ -1598,7 +1628,8 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                         k: "check",
                         name: "New check",
                         back: "the bot before it",
-                        kind: "cmd",
+                        // 95: a new check starts on Pick a check.
+                        kind: "lib",
                     }
                   : { k: "stop", name: "You approve" };
         patch({ steps: [...w.steps.slice(0, i), item, ...w.steps.slice(i)] });
@@ -1932,6 +1963,20 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                                             step={cur}
                                             idx={sel}
                                             footer={footer}
+                                            landed={
+                                                sel === s.newCheckAt
+                                                    ? s.checkLanded
+                                                    : null
+                                            }
+                                            onMake={() =>
+                                                go({
+                                                    create: {
+                                                        making: "check",
+                                                        from: "step",
+                                                        step: sel,
+                                                    },
+                                                })
+                                            }
                                         />
                                     ) : null}
                                     {cur && cur.k === "stop" ? (
