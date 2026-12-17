@@ -191,16 +191,21 @@ const STEP_LOGS = {
             ],
             said: "Plan Reviewer: the plan covers the ticket.",
         },
+        // As the app's handoff card: what it handed on, then what every
+        // bot gets from the job.
         handoff: [
-            ["Status", "Done, waiting on your check"],
-            ["Ticket", "DASH-251"],
-            ["Workspace", "~/DashFactory/DASH-251 on fix/251"],
-            ["Summary", "Fix negative numbers in formatCount"],
+            ["Handed on", "OK"],
+            ["Title", "Fix negative numbers in formatCount"],
+            ["", "From the job: Dash gives these to every bot in it"],
             [
-                "Steps",
-                "1. Format the absolute value, then put the sign back · 2. Add tests for -999, -1200 and -1,500,000 · 3. Open a pull request on dash-core",
+                "Item",
+                "DASH-251",
+                ' · formatCount(-1200) shows "-1200" instead of "-1.2K" · from the job',
             ],
-            ["Files to change", "src/utils/format.js, test/format.test.js"],
+            [
+                "Workspace",
+                "…/factory on fix/DASH-251-formatcount · from the job",
+            ],
         ],
         files: "None yet (it plans; Coder changes files)",
     },
@@ -299,19 +304,27 @@ const Rows = ({ rows }) => (
             borderRadius: 6,
         }}
     >
-        {rows.map(([k, v]) => (
-            <React.Fragment key={k}>
-                <Caption>{k}</Caption>
-                <span>
-                    {/^DASH-\d+$/.test(v) ? (
-                        // The app's work item: a link to the ticket.
-                        <ItemLink text={v} />
-                    ) : (
-                        v
-                    )}
+        {rows.map(([k, v, after]) =>
+            k === "" ? (
+                // A section line across both columns (the app's "From the job").
+                <span key={v} style={{ gridColumn: "1 / -1" }}>
+                    <Caption block>{v}</Caption>
                 </span>
-            </React.Fragment>
-        ))}
+            ) : (
+                <React.Fragment key={k}>
+                    <Caption>{k}</Caption>
+                    <span>
+                        {/^DASH-\d+$/.test(v) ? (
+                            // The app's work item: a link to the ticket.
+                            <ItemLink text={v} />
+                        ) : (
+                            v
+                        )}
+                        {after || null}
+                    </span>
+                </React.Fragment>
+            )
+        )}
     </div>
 );
 
@@ -367,7 +380,10 @@ function StepLog({ n, bot }) {
                 <span style={row({ gap: 12 })}>{link("Copy log")}</span>
             </Part>
             <Part label={`What ${bot} said`}>
-                <div className="prose prose-sm max-w-none leading-relaxed">
+                <div
+                    // The app's StepProse classes.
+                    className="prose prose-sm max-w-none prose-p:my-1 prose-headings:my-2 prose-ul:my-1 prose-ol:my-1 prose-li:my-0.5 leading-relaxed break-words"
+                >
                     <p>{log.said}</p>
                 </div>
             </Part>
