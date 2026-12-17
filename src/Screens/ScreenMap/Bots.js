@@ -374,6 +374,8 @@ const GROUPS = [
             ["tools", "Tools and permissions"],
             ["cmds", "Commands"],
             ["model", "Model"],
+            // RR (John, 2026-12-17, DASH-338): its own page, every bot.
+            ["results", "Results it reports"],
             ["setup", "Setup and teardown"],
             ["own", "Its own settings"],
         ],
@@ -393,6 +395,10 @@ const WHAT = {
     ],
     cmds: ["Commands", "Shell commands it may run without asking."],
     model: ["Model", "Which AI model runs it and how hard it thinks."],
+    results: [
+        "Results it reports",
+        "Lists it reports to its dashboard. Widgets show them, and Wiring connects them.",
+    ],
     setup: ["Setup and teardown", "Tool calls run before and after each job."],
     own: ["Its own settings", "Values only this bot uses."],
 };
@@ -529,6 +535,68 @@ function UsedIn({ name, bot, go }) {
     );
 }
 
+/** Results it reports, and Add a result (name, what it holds). */
+function Results() {
+    const t = useDashTokens();
+    const [label, setLabel] = useState("");
+    const [what, setWhat] = useState("");
+    return (
+        <>
+            <Field
+                label="Results it reports"
+                hint="Lists it reports to its dashboard. Widgets can show them (Dashboard settings › Wiring), and other bots can run when one arrives."
+            >
+                <Card
+                    variant="outline"
+                    padding="p-0"
+                    className="overflow-hidden"
+                >
+                    {[["Pull requests", "pull_requests"]].map(([l, n]) => (
+                        <div
+                            key={n}
+                            style={row({ gap: 8 })}
+                            className="px-3 py-2"
+                        >
+                            <InputText
+                                ariaLabel={`Label of ${n}`}
+                                value={l}
+                                onChange={() => {}}
+                                className="flex-1"
+                            />
+                            <span className={`font-mono text-sm ${t.muted}`}>
+                                {n}
+                            </span>
+                        </div>
+                    ))}
+                </Card>
+            </Field>
+            <Field label="Add a result">
+                <div className="grid grid-cols-2 gap-3">
+                    <InputText
+                        ariaLabel="Result"
+                        value={label}
+                        onChange={setLabel}
+                        placeholder="Result, e.g. Important emails"
+                    />
+                    <InputText
+                        ariaLabel="What it holds"
+                        value={what}
+                        onChange={setWhat}
+                        placeholder="What it holds (optional)"
+                    />
+                </div>
+                <div>
+                    <Button2
+                        size="sm"
+                        title="Add result"
+                        disabled={!label.trim()}
+                    />
+                </div>
+            </Field>
+        </>
+    );
+}
+
 // A lead's built-in instructions, in plain words (dash-core teamLeads.js,
 // bot-teams TEAM-017): Dash writes and keeps them; the user can't edit them.
 const LEAD_BUILT_IN = [
@@ -618,6 +686,11 @@ function Page({ page, name, bot, go, onEdit, isLead }) {
             />
         ),
         model: <ModelSection />,
+        results: (
+            <Changed n="RR" block>
+                <Results />
+            </Changed>
+        ),
         setup: (
             <TextArea
                 ariaLabel="Setup and teardown"

@@ -554,6 +554,12 @@ export const BotUsedIn = story(
     "24 Used in: every team the bot is on and what that team adds (repos, folder, its place). W2 Code Factory and Probe share a work folder: a warning, not a block."
 );
 
+export const BotResults = story(
+    { screen: "workflow", sel: 4, bot: "Coder", botPage: "results" },
+    {},
+    "RR Results it reports, its own page (John, 2026-12-17): the lists it reports and Add a result. No When it runs for any bot."
+);
+
 export const BotUnsavedChange = story(
     { screen: "workflow", sel: 4, bot: "Coder", botDirty: true },
     {},

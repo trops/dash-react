@@ -791,7 +791,93 @@ function Team({ dash, go, call1, added = [], onAddBots, sharedAdding }) {
                 <Button2 title="Export team" />
                 <Button2 title="Publish team…" />
             </div>
+            {/* TT Team tasks (John, 2026-12-17, DASH-338): moved here from
+                the lead's When it runs; saved by the window's Save. */}
+            <Changed n="TT" block>
+                <TeamTasks />
+            </Changed>
         </div>
+    );
+}
+
+/** Team tasks via MCP: who can give this team tasks, and how. */
+function TeamTasks() {
+    const t = useDashTokens();
+    const [takes, setTakes] = useState(true);
+    const [asks, setAsks] = useState(false);
+    const [wait, setWait] = useState("4");
+    const two = (title, hint) => (
+        <span style={col({ gap: 2 })}>
+            <span className={`text-sm font-semibold ${t.text}`}>{title}</span>
+            <span className={`text-sm ${t.muted}`}>{hint}</span>
+        </span>
+    );
+    return (
+        <Field label="Team tasks">
+            <Rows>
+                <ListRow
+                    size="lg"
+                    className="rounded-none"
+                    title={two(
+                        "Takes tasks via MCP",
+                        takes
+                            ? "Apps and agents connected to Dash's MCP server can give this team tasks. Its bots still ask you before they change anything."
+                            : "Off: apps and agents connected to Dash's MCP server can't see this team or give it tasks."
+                    )}
+                    control={
+                        <Switch
+                            size="xs"
+                            checked={takes}
+                            onChange={setTakes}
+                            ariaLabel="Takes tasks via MCP"
+                        />
+                    }
+                />
+                {takes ? (
+                    <ListRow
+                        size="lg"
+                        className="rounded-none"
+                        title={two(
+                            "Ask for a passphrase first",
+                            asks
+                                ? "A task waits until the app gives your passphrase from Settings › MCP Server."
+                                : "Off: a task starts as soon as an app gives it."
+                        )}
+                        control={
+                            <Switch
+                                size="xs"
+                                checked={asks}
+                                onChange={setAsks}
+                                ariaLabel="Ask for a passphrase first"
+                            />
+                        }
+                    />
+                ) : null}
+                {takes ? (
+                    <ListRow
+                        size="lg"
+                        className="rounded-none"
+                        title={
+                            <span className={`text-sm font-semibold ${t.text}`}>
+                                Wait for approvals up to
+                            </span>
+                        }
+                        control={
+                            <SegmentedControl
+                                size="compact"
+                                ariaLabel="Wait for approvals up to"
+                                value={wait}
+                                onChange={setWait}
+                                options={[1, 4, 12, 24].map((h) => ({
+                                    value: String(h),
+                                    label: `${h} h`,
+                                }))}
+                            />
+                        }
+                    />
+                ) : null}
+            </Rows>
+        </Field>
     );
 }
 

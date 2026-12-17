@@ -107,7 +107,7 @@ Now: "Providers, Listeners, Notifications, Widgets, Permissions, Bots, Dependenc
 Proposed: new AC17 and AC18. The rest of AC9 (staging, one Save, event-centric Wiring) stays.
 
 - [ ] AC17 (screen map, 2026-12-11): **Dashboard settings is one window for everything about this dashboard and its team.** Its pages, in order: **General** (name, folder, theme), **Widgets**, **Connections** (was Providers), **Wiring** (was Listeners), **Notifications**, **Permissions**, **Dependencies**, **Team** (was Bots). Search, page dots and the footer "N unsaved changes · Discard · Save" stay. Name and folder are edited only here: the layout editor has no Dashboard tab.
-- [ ] AC18: **Team** lists the team's bots, the lead first; a row opens that bot's window. Then **Shared values** (the values its bots share, such as the work folder and repos; was Work), **Team skills**, **How jobs run** (One job at a time; the standard handoff has no row: always on, John 2026-12-16), **Budget**, and **Export team** and **Publish team**. It has no Add bot, no run controls and no "Bots view" link. (Also see calls 1 and 5.)
+- [ ] AC18: **Team** lists the team's bots, the lead first; a row opens that bot's window. Then **Shared values** (the values its bots share, such as the work folder and repos; was Work), **Team skills**, **How jobs run** (One job at a time; the standard handoff has no row: always on, John 2026-12-16), **Budget**, **Export team** and **Publish team**, then **Team tasks** (Takes tasks via MCP, Ask for a passphrase first, Wait for approvals up to; John, 2026-12-17, DASH-338: moved from the lead's When it runs). It has no Add bot, no run controls and no "Bots view" link. (Also see calls 1 and 5.)
 
 ### 2.3 Settings › Bots becomes Bots & teams, a directory: NAV-016 AC11 (:201)
 
@@ -120,6 +120,8 @@ Proposed: new AC19.
 
 Now: "When it runs (team, schedule, events, results, where its work goes, and a lead's team tasks — all staged and saved by the footer)"
 Proposed (append): _(2026-12-11: a bot's start isn't set here. When it runs says it in words, such as "Starts: weekdays 8:00" or "After Triage", with **Change in the Workflow ›**. Its results and a lead's team tasks stay. The schedule and Run on events pickers leave the bot window. Where link actions go: Conflict C3.)_
+
+_(John, 2026-12-17, DASH-338: no bot window has When it runs. A bot runs as a workflow step, as a check's verdict, or when you or the lead ask (C3). **Results it reports** is its own page under The bot (RR): the lists it reports and Add a result. A team's MCP task settings are **Team tasks** on Dashboard settings › Team (TT).)_
 
 ### 2.5 App Settings: NEW AC20 (DASH-317 has no PRD text)
 
