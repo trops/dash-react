@@ -621,21 +621,39 @@ function BotGrid({ bots, onOpen }) {
                 gap: 12,
             }}
         >
-            {bots.map((b) => (
-                <SelectableCard
-                    key={b.name}
-                    icon={
-                        <Changed n="56">
-                            <TileAvatar b={b} />
-                        </Changed>
-                    }
-                    label={b.name}
-                    description={
-                        b.needs ? `${b.role} · Needs something` : b.role
-                    }
-                    onSelect={() => onOpen(b.name)}
-                />
-            ))}
+            {bots.map((b) => {
+                const tile = (
+                    <SelectableCard
+                        key={b.name}
+                        icon={
+                            <Changed n="56">
+                                <TileAvatar b={b} />
+                            </Changed>
+                        }
+                        label={b.name}
+                        description={
+                            b.needs ? `${b.role} · Needs something` : b.role
+                        }
+                        onSelect={() => onOpen(b.name)}
+                    />
+                );
+                // John 2026-12-16 (DASH-337 D8c): "Team page, lead's tile".
+                if (b.role !== "Lead") return tile;
+                return (
+                    <div
+                        key={b.name}
+                        style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            gap: 4,
+                        }}
+                    >
+                        {tile}
+                        <Button3 title="Turn off lead" size="sm" />
+                    </div>
+                );
+            })}
         </div>
     );
 }
