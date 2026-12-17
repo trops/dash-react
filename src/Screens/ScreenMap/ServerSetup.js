@@ -8,7 +8,9 @@ import { Checkbox } from "../../Common/Input/Checkbox";
 import { SectionLabel } from "../../Common/Text/SectionLabel";
 import { SubHeading3 } from "../../Common/Text/Heading";
 import { Caption } from "../../Common/Text/Caption";
-import { col, row } from "./Frame";
+import { Tag } from "../../Common/Tag";
+import { useDashTokens } from "../../Hooks/useDashTokens";
+import { Icon, col, row } from "./Frame";
 
 /**
  * An MCP server's setup, as today's (McpCatalogDetail): Configure (name and
@@ -17,6 +19,13 @@ import { col, row } from "./Frame";
  * all widgets and bots may use. Save MCP Server saves it. Settings ›
  * Providers & tools › New provider and a dashboard's Connections › + Connect
  * both open it.
+ *
+ * Configure as the app draws it (John 2026-12-17, "Keep everything",
+ * DASH-342): the ← back beside the title and the server's description; the
+ * MCP SERVER CONNECTION box (transport, command, env vars); Advanced
+ * Configuration (closed; its env var and header mappings are for servers
+ * set up with OAuth or custom settings); Provider Name; the Authentication
+ * fields, each with its hint.
  */
 
 export const GITHUB_TOOLS = [
@@ -100,6 +109,11 @@ const TOOLS = {
 export const toolsFor = (service) =>
     TOOLS[service] || ["list_items", "get_item", "search"];
 
+// The app's spacing (McpCatalogDetail), for `fill`.
+const HEADER_PAD = "pt-2 pb-2";
+const STEPPER_PAD = "flex-1 min-h-0 flex flex-col pt-4";
+const STEP_BODY = "flex-1 min-h-0 overflow-y-auto pb-4 space-y-5";
+
 export function ServerSetup({
     service,
     fields = [],
@@ -112,7 +126,16 @@ export function ServerSetup({
     title = null,
     configureNote = "Name & credentials",
     extra = null,
+    // Fills its page as the app's does: the steps scroll, the footer stays
+    // at the bottom (Settings › Providers & tools' setup).
+    fill = false,
+    // The server's one-line description, under the title.
+    description = null,
+    // What it runs: { transport, command, env: [names] } (the box).
+    connection = null,
 }) {
+    const t = useDashTokens();
+    const [advanced, setAdvanced] = useState(false);
     const tools = toolsFor(service);
     const steps = browser
         ? ["configure", "authorize", "tools"]
@@ -132,28 +155,115 @@ export function ServerSetup({
             !fetched || all ? null : tools.filter((n) => picked.includes(n))
         );
     return (
-        <div style={col({ gap: 16 })}>
-            <SubHeading3
-                title={title || `Configure ${service}`}
-                padding={false}
-            />
+        <div
+            className="flex flex-col flex-1 min-h-0"
+            style={fill ? { height: "100%" } : col({ gap: 16 })}
+        >
+            <div
+                className={fill ? HEADER_PAD : ""}
+                style={row({ gap: 12, alignItems: "center" })}
+            >
+                {/* The app's ← (back to the server list); drawn, not a
+                    control here (it has no name in the app either). */}
+                <span className={t.muted} aria-hidden="true">
+                    <Icon icon="arrow-left" />
+                </span>
+                <div style={col({ gap: 4 })}>
+                    <SubHeading3
+                        title={title || `Configure ${service}`}
+                        padding={false}
+                    />
+                    {description ? <Caption>{description}</Caption> : null}
+                </div>
+            </div>
             <Stepper
                 activeStep={step}
                 onStepChange={setStep}
                 showNavigation={false}
+                className={fill ? STEPPER_PAD : ""}
             >
                 <Stepper.Step label="Configure" description={configureNote}>
-                    <div style={col({ gap: 12 })}>
-                        <Field label="Provider Name">
-                            <InputText
-                                ariaLabel="Provider Name"
-                                placeholder={nameHint}
-                                value={name}
-                                onChange={setName}
+                    <div
+                        className={fill ? STEP_BODY : ""}
+                        style={fill ? { paddingTop: 7 } : col({ gap: 12 })}
+                    >
+                        <div
+                            className={`rounded-lg border ${t.hairline}`}
+                            style={{
+                                ...col({ gap: 8 }),
+                                padding: fill ? 20 : 16,
+                            }}
+                        >
+                            <SectionLabel text="MCP Server Connection" />
+                            <div style={row({ gap: 8 })}>
+                                <Caption>Transport:</Caption>
+                                <Tag
+                                    text={
+                                        (connection && connection.transport) ||
+                                        "stdio"
+                                    }
+                                />
+                            </div>
+                            {connection && connection.command ? (
+                                <div style={row({ gap: 8 })}>
+                                    <Caption>Command:</Caption>
+                                    <code className="text-xs">
+                                        {connection.command}
+                                    </code>
+                                </div>
+                            ) : null}
+                            {connection &&
+                            connection.env &&
+                            connection.env.length ? (
+                                <div style={row({ gap: 8 })}>
+                                    <Caption>Env Vars:</Caption>
+                                    <Caption>
+                                        {connection.env.join(", ")}
+                                    </Caption>
+                                </div>
+                            ) : null}
+                        </div>
+                        <button
+                            type="button"
+                            aria-expanded={advanced}
+                            onClick={() => setAdvanced(!advanced)}
+                            className={`w-full rounded-lg border text-left text-sm ${t.hairline}`}
+                            style={{ ...row({ gap: 8 }), padding: "10px 16px" }}
+                        >
+                            <Icon
+                                icon={
+                                    advanced ? "chevron-down" : "chevron-right"
+                                }
                             />
-                        </Field>
-                        {fields.map(([label, type]) => (
+                            Advanced Configuration
+                        </button>
+                        {advanced ? (
+                            <Caption>
+                                Env var and header mappings, for servers set up
+                                with OAuth or custom settings.
+                            </Caption>
+                        ) : null}
+                        <div style={fill ? { paddingTop: 12 } : undefined}>
+                            <Field label="Provider Name">
+                                <InputText
+                                    ariaLabel="Provider Name"
+                                    placeholder={nameHint}
+                                    value={name}
+                                    onChange={setName}
+                                />
+                            </Field>
+                        </div>
+                        {fields.length ? (
+                            <div
+                                className={`border-t ${t.hairline}`}
+                                style={{ paddingTop: fill ? 24 : 12 }}
+                            >
+                                <SectionLabel text="Authentication" />
+                            </div>
+                        ) : null}
+                        {fields.map(([label, type, hint]) => (
                             <Field key={label} label={label}>
+                                {hint ? <Caption>{hint}</Caption> : null}
                                 <div style={row({ gap: 8 })}>
                                     <InputText
                                         className="flex-1"

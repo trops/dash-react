@@ -185,3 +185,7 @@ A screen's tabs, sections, fields and buttons are the same in every state. An em
 - Prettier and the repo's lint: no new problems.
 - Every Tailwind class used already exists in `src/tailwind.css`, so the package's CSS doesn't change.
 - **Not checked:** the Storybook a11y check (axe). It runs Playwright, so it runs in PR CI only.
+
+## Mark 87 (DASH-339, John approved 2026-12-16)
+
+Jobs › the picked job's steps: each step is a row that opens to its bot's log (there is no Log under the job): started and why, What it was told (see what it was told, What this bot was given), Its activity (Copy log, show change on edits), What <bot> said, its Checks (each with its state, why, its output, earlier tries and what happened then), Its handoff (every field, Show handoff JSON), Files it changed, See checks and <bot>'s earlier runs. The step that needs you is open (Planner); Jobs Check Failed shows Coder's Lint passes failed on try 3 of 3. No lines under the job's title (John, 2026-12-16: "Drop them").
