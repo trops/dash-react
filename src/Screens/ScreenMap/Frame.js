@@ -63,6 +63,7 @@ import { SearchInput } from "../../Common/Input/SearchInput";
 import { SubHeading3 } from "../../Common/Text/Heading";
 import { Caption } from "../../Common/Text/Caption";
 import { Paragraph2 } from "../../Common/Text/Paragraph";
+import { ApprovalCard } from "./ApprovalCard";
 import { Tag3 } from "../../Common/Tag";
 import { useDashTokens } from "../../Hooks/useDashTokens";
 
@@ -443,31 +444,7 @@ function LeadChat({ lead, s, set, go }) {
                     Plan approved · Coder has started on #12
                 </ChatMessage>
             ) : (
-                <Card className="dr-chat-answer" padding="px-3 py-3">
-                    <div style={col({ gap: 8 })}>
-                        <div style={row()}>
-                            <StatusBadge dot={false} state="warning">
-                                Plan
-                            </StatusBadge>
-                            <Caption>Planner · Job #12</Caption>
-                        </div>
-                        <Paragraph2
-                            padding={false}
-                            text="Fix negative numbers in formatCount (3 steps)"
-                        />
-                        <div style={row()}>
-                            <Button
-                                size="sm"
-                                onClick={() => set({ planDone: true })}
-                            >
-                                Approve
-                            </Button>
-                            <Button2 size="sm" onClick={() => go({ job: 12 })}>
-                                Open plan
-                            </Button2>
-                        </div>
-                    </div>
-                </Card>
+                <ApprovalCard set={set} go={go} />
             )}
             <ChatMessage role="you">{"What's left on DASH-264?"}</ChatMessage>
             <ChatMessage avatar={false}>
@@ -523,32 +500,7 @@ export function InboxView({ s, set, go }) {
                     Plan approved · Job #12 continues
                 </StatusBadge>
             ) : (
-                <Card
-                    className="dr-chat-answer"
-                    padding="px-3 py-3"
-                    title="Planner · Job #12 · Code Factory"
-                    actions={
-                        <StatusBadge dot={false} state="warning">
-                            Plan
-                        </StatusBadge>
-                    }
-                >
-                    <Paragraph2
-                        padding={false}
-                        text="Fix negative numbers in formatCount (3 steps)"
-                    />
-                    <div style={row({ marginTop: 8 })}>
-                        <Button
-                            size="sm"
-                            onClick={() => set({ planDone: true })}
-                        >
-                            Approve
-                        </Button>
-                        <Button2 size="sm" onClick={() => go({ job: 12 })}>
-                            Open plan
-                        </Button2>
-                    </div>
-                </Card>
+                <ApprovalCard set={set} go={go} />
             )}
             <Card
                 variant="outline"
