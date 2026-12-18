@@ -16,6 +16,7 @@ import { Caption } from "../../Common/Text/Caption";
 import { SectionLabel } from "../../Common/Text/SectionLabel";
 import { useDashTokens } from "../../Hooks/useDashTokens";
 import { Code } from "../../Common/Code";
+import { ApprovalCard } from "./ApprovalCard";
 import {
     BackTo,
     Changed,
@@ -648,38 +649,7 @@ export function JobView({ s, set, onClose = null }) {
                         </div>
                     </Changed>
                     {needsYou ? (
-                        <Card
-                            className="dr-chat-answer"
-                            padding="px-3 py-3"
-                            title="Fix negative numbers in formatCount"
-                            actions={
-                                <StatusBadge dot={false} state="warning">
-                                    Needs you
-                                </StatusBadge>
-                            }
-                        >
-                            <ol
-                                style={{ margin: 0, paddingLeft: 16 }}
-                                className="text-sm"
-                            >
-                                <li style={{ listStyleType: "decimal" }}>
-                                    Format the absolute value, then put the sign
-                                    back
-                                </li>
-                                <li style={{ listStyleType: "decimal" }}>
-                                    Add tests for -999, -1200 and -1,500,000
-                                </li>
-                                <li style={{ listStyleType: "decimal" }}>
-                                    Open a pull request on dash-core
-                                </li>
-                            </ol>
-                            <div style={row({ marginTop: 12 })}>
-                                <Button onClick={() => set({ planDone: true })}>
-                                    Approve plan
-                                </Button>
-                                <Button2>Send back…</Button2>
-                            </div>
-                        </Card>
+                        <ApprovalCard set={set} />
                     ) : (
                         <Card variant="outline" padding="px-3 py-3">
                             <Caption block>
