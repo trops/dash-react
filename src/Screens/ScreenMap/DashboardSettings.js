@@ -611,8 +611,12 @@ function TileAvatar({ b }) {
     );
 }
 
-/** The team's bots as profile tiles: avatar, then name and place, centred. */
-function BotGrid({ bots, onOpen }) {
+/**
+ * The team's bots as profile tiles: avatar, then name and place, centred.
+ * `under(bot)` draws a control under a tile (the Dash team's Pause, C5);
+ * without it only the lead's tile has one, Turn off lead.
+ */
+export function BotGrid({ bots, onOpen, under }) {
     return (
         <div
             style={{
@@ -638,7 +642,12 @@ function BotGrid({ bots, onOpen }) {
                     />
                 );
                 // John 2026-12-16 (DASH-337 D8c): "Team page, lead's tile".
-                if (b.role !== "Lead") return tile;
+                const below = under ? (
+                    under(b)
+                ) : b.role === "Lead" ? (
+                    <Button3 title="Turn off lead" size="sm" />
+                ) : null;
+                if (!below) return tile;
                 return (
                     <div
                         key={b.name}
@@ -650,7 +659,7 @@ function BotGrid({ bots, onOpen }) {
                         }}
                     >
                         {tile}
-                        <Button3 title="Turn off lead" size="sm" />
+                        {below}
                     </div>
                 );
             })}

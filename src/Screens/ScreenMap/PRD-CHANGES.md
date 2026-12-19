@@ -358,6 +358,7 @@ Gaps the map leaves:
     - Edit bot is greyed out, with the reason 'Built into Dash; it can't be edited'.
     - Today's 'Edit Dash Lead' is removed."
     - This affects lead-workspace.md decision 2 (the Dash team) and app-navigation.md AC19.
+    - **C5 (John, 2026-12-19):** "Why should the Dash team be any different from teams users make?" Its Open on Bots & teams opens a Team page in place, laid out like a dashboard's Team page: its bots (view only, models set by Dash), Pause team and each role's Pause, and Routed via MCP. No approvals section: its approvals stay in the lead's Inbox / Needs you, like any team's.
 - **Team leads (John, 2026-12-11: one place):** "The _Create team leads automatically_ switch lives on Settings › Bots & teams. The separate Team leads view (BotsPage `PAGE_LINKS` 'leads', TEAM-002's home) is removed. Spending and Activity log stay." This resolves PRD conflict C5 for the switch.
 - **Leads are mandatory (John, 2026-12-11):**
     - bot-teams.md TEAM-002 becomes: "Every dashboard has its lead. It's created with the dashboard and can't be turned off or deleted."

@@ -46,6 +46,8 @@ const START = {
     botDirty: false,
     folderClash: false,
     botsSel: null,
+    // C5: Settings › Bots & teams opened on the Dash team's Team page.
+    dashTeam: false,
     teamAdding: false,
     sharedAdding: false,
     llmApiKey: false,

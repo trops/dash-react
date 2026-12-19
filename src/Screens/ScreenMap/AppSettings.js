@@ -6,7 +6,7 @@ import { ChatAvatar } from "../../Common/Composites/Chat";
 import { StatusBadge } from "../../Common/Composites/StatusBadge";
 import { AlertBanner } from "../../Common/AlertBanner";
 import { Card } from "../../Common/Card";
-import { Button2 } from "../../Common/Button";
+import { Button2, Button3 } from "../../Common/Button";
 import { SearchInput } from "../../Common/Input/SearchInput";
 import { SelectInput } from "../../Common/Input/SelectInput";
 import { SubHeading, SubHeading3 } from "../../Common/Text/Heading";
@@ -19,6 +19,7 @@ import { useAiModelsPage } from "./AppAiModels";
 import { useSkillsPage } from "./AppSkills";
 import { useWidgetsPage } from "./AppWidgets";
 import { useChecksPage } from "./AppChecks";
+import { BotGrid } from "./DashboardSettings";
 
 /**
  * App Settings: only what isn't about one dashboard. Drawn pages: Providers
@@ -32,6 +33,11 @@ import { useChecksPage } from "./AppChecks";
  * what that team adds. The Dash team's bots are application bots, part of
  * Dash itself: listed in their own section, never editable (John,
  * 2026-12-11). There's no "+ New team": a team comes with its dashboard.
+ * C5 (John, 2026-12-19: "why should the Dash team be any different?"): the
+ * Dash team's Open opens its Team page in place, laid out like a
+ * dashboard's Team page: its bots as view-only tiles (models set by Dash),
+ * Pause team and each role's Pause, and Routed via MCP. No approvals there:
+ * they're in the lead's Inbox / Needs you, like any team's.
  * Call 4: "Pause all bots" lives here (A) or goes (B). Every dashboard has
  * its lead (John, 2026-12-11: mandatory), so there's no "Create team leads
  * automatically" switch and no Team leads page.
@@ -105,7 +111,121 @@ const teamsText = (b) =>
           ? b.teams.map((t) => t.team).join(", ")
           : "Not on a dashboard";
 
-function BotSummary({ bot, go }) {
+/** What the Dash Lead routed, as picks from MCP tasks (C5 sample rows). */
+const ROUTED = [
+    {
+        task: "Add a stock ticker widget",
+        from: "Claude Desktop · 10:42",
+        pick: "Sent to Code Factory (Dash widgets)",
+        state: "success",
+    },
+    {
+        task: "Make a bot for my reading list",
+        from: "Claude Code · 09:15",
+        pick: "Asked back: which dashboard?",
+        state: "warning",
+    },
+    {
+        task: "Book a table for Friday",
+        from: "Claude Desktop · yesterday",
+        pick: "No team",
+        state: "neutral",
+    },
+];
+
+/**
+ * C5: the Dash team's Team page, opened in place from Bots & teams. Laid
+ * out like a dashboard's Dashboard settings › Team: the Bots card (its
+ * header holds the team's action, Pause team) and Routed via MCP below.
+ */
+function DashTeamPage({ onBack, onOpenBot }) {
+    const [teamPaused, setTeamPaused] = useState(false);
+    const [paused, setPaused] = useState({});
+    const bots = ALL_BOTS.filter((b) => b.builtIn).map((b) => ({
+        key: keyOf(b),
+        name: b.name,
+        initials: b.initials,
+        role: b.lead ? "Lead" : b.teams[0].place,
+    }));
+    return (
+        <div style={col({ gap: 16 })}>
+            <div style={row({ justifyContent: "space-between" })}>
+                <span style={row({ gap: 12 })}>
+                    <Button3 size="sm" onClick={onBack}>
+                        ← Bots & teams
+                    </Button3>
+                    <SubHeading as="h2" title="Dash team" padding={false} />
+                </span>
+                <StatusBadge dot={false} state="neutral">
+                    Built into Dash · view only
+                </StatusBadge>
+            </div>
+            <Changed n="C5" block>
+                <Card
+                    variant="outline"
+                    title="Bots"
+                    padding="px-4 py-3"
+                    actions={
+                        <Button2
+                            size="sm"
+                            onClick={() => setTeamPaused(!teamPaused)}
+                        >
+                            <Icon icon={teamPaused ? "play" : "pause"} />
+                            {teamPaused ? "Resume team" : "Pause team"}
+                        </Button2>
+                    }
+                >
+                    <BotGrid
+                        bots={bots.map((b) =>
+                            paused[b.key]
+                                ? { ...b, role: `${b.role} · Paused` }
+                                : b
+                        )}
+                        onOpen={(name) =>
+                            onOpenBot(bots.find((b) => b.name === name).key)
+                        }
+                        under={(b) => (
+                            <Button3
+                                size="sm"
+                                ariaLabel={`${paused[b.key] ? "Resume" : "Pause"} ${b.name}`}
+                                onClick={() =>
+                                    setPaused({
+                                        ...paused,
+                                        [b.key]: !paused[b.key],
+                                    })
+                                }
+                            >
+                                {paused[b.key] ? "Resume" : "Pause"}
+                            </Button3>
+                        )}
+                    />
+                </Card>
+            </Changed>
+            <Changed n="C5" block>
+                <Card
+                    variant="outline"
+                    title="Routed via MCP"
+                    padding="px-4 py-3"
+                >
+                    {ROUTED.map((r) => (
+                        <ListRow
+                            key={r.task}
+                            title={r.task}
+                            meta={r.from}
+                            control={
+                                <StatusBadge dot={false} state={r.state}>
+                                    {r.pick}
+                                </StatusBadge>
+                            }
+                        />
+                    ))}
+                </Card>
+            </Changed>
+        </div>
+    );
+}
+
+function BotSummary({ bot, go, onOpenDashTeam }) {
     const t = useDashTokens();
     const rows = [
         ["SOUL.md", bot.line],
@@ -176,23 +296,37 @@ function BotSummary({ bot, go }) {
                                 title={`${tm.team} · ${tm.place}`}
                                 meta={tm.adds}
                                 control={
-                                    <Button2
-                                        size="sm"
-                                        title="Open"
-                                        ariaLabel={`Open ${bot.name} on ${tm.team}`}
-                                        disabled={!!openBlocked(tm.team)}
-                                        tooltip={
-                                            openBlocked(tm.team) || undefined
-                                        }
-                                        onClick={() =>
-                                            go({
-                                                overlay: null,
-                                                bot: null,
-                                                dash: tm.team,
-                                                screen: "workflow",
-                                            })
-                                        }
-                                    />
+                                    tm.team === "Dash team" ? (
+                                        // C5: the Dash team's Team page
+                                        // opens in place.
+                                        <Changed n="C5">
+                                            <Button2
+                                                size="sm"
+                                                title="Open"
+                                                ariaLabel={`Open ${bot.name} on ${tm.team}`}
+                                                onClick={onOpenDashTeam}
+                                            />
+                                        </Changed>
+                                    ) : (
+                                        <Button2
+                                            size="sm"
+                                            title="Open"
+                                            ariaLabel={`Open ${bot.name} on ${tm.team}`}
+                                            disabled={!!openBlocked(tm.team)}
+                                            tooltip={
+                                                openBlocked(tm.team) ||
+                                                undefined
+                                            }
+                                            onClick={() =>
+                                                go({
+                                                    overlay: null,
+                                                    bot: null,
+                                                    dash: tm.team,
+                                                    screen: "workflow",
+                                                })
+                                            }
+                                        />
+                                    )
                                 }
                             />
                         ))
@@ -240,6 +374,7 @@ export function AppSettingsScreen({ s, go, call4 = "A" }) {
     // Leaving a page with unsaved changes asks first.
     const guard = (fn) => (drawn[page] ? drawn[page].guard(fn) : fn());
     const [team, setTeam] = useState("all");
+    const [dashTeam, setDashTeam] = useState(!!(s && s.dashTeam));
     const [sel, setSel] = useState((s && s.botsSel) || "Coder");
     const shown = ALL_BOTS.filter((b) =>
         team === "all"
@@ -316,6 +451,9 @@ export function AppSettingsScreen({ s, go, call4 = "A" }) {
                                                     ? () =>
                                                           guard(() => {
                                                               setPage(key);
+                                                              setDashTeam(
+                                                                  false
+                                                              );
                                                               if (drawn[key])
                                                                   drawn[
                                                                       key
@@ -350,6 +488,14 @@ export function AppSettingsScreen({ s, go, call4 = "A" }) {
                     <SettingsModal.Body padding="px-6 py-5">
                         {drawn[page] ? (
                             drawn[page].body
+                        ) : dashTeam ? (
+                            <DashTeamPage
+                                onBack={() => setDashTeam(false)}
+                                onOpenBot={(key) => {
+                                    setSel(key);
+                                    setDashTeam(false);
+                                }}
+                            />
                         ) : (
                             <div style={col({ gap: 16 })}>
                                 <div
@@ -442,7 +588,13 @@ export function AppSettingsScreen({ s, go, call4 = "A" }) {
                                         </div>
                                     </Changed>
                                     <div style={col({ gap: 16 })}>
-                                        <BotSummary bot={bot} go={go} />
+                                        <BotSummary
+                                            bot={bot}
+                                            go={go}
+                                            onOpenDashTeam={() =>
+                                                setDashTeam(true)
+                                            }
+                                        />
                                     </div>
                                 </div>
                             </div>
