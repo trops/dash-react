@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { XL_WINDOW } from "../BotParts";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import {
     faCircleCheck,
@@ -1943,13 +1944,8 @@ export function CreateWindow({ s, go }) {
     const backToWays = () => set({ way: null });
     return (
         <Overlay>
-            <div
-                style={{
-                    width: "min(1160px, calc(100% - 32px))",
-                    height: 844,
-                    margin: "8px auto",
-                }}
-            >
+            {/* The standard xl window (John, 2026-12-20). */}
+            <div style={XL_WINDOW}>
                 <SettingsModal inline>
                     {wholeWindow ? (
                         <SettingsModal.Title

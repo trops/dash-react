@@ -189,3 +189,15 @@ A screen's tabs, sections, fields and buttons are the same in every state. An em
 ## Mark 87 (DASH-339, John approved 2026-12-16)
 
 Jobs › the picked job's steps: each step is a row that opens to its bot's log (there is no Log under the job): started and why, What it was told (see what it was told, What this bot was given), Its activity (Copy log, show change on edits), What <bot> said, its Checks (each with its state, why, its output, earlier tries and what happened then), Its handoff (every field, Show handoff JSON), Files it changed, See checks and <bot>'s earlier runs. The step that needs you is open (Planner); Jobs Check Failed shows Coder's Lint passes failed on try 3 of 3. No lines under the job's title (John, 2026-12-16: "Drop them").
+
+## Dash Test fixes, batch 2 (John, 2026-12-20)
+
+Approved by name; drawn so the story check matches the app:
+
+- Every big window (Settings, Dashboard settings, the bot window, New bot, Create) is the standard **xl** size (Modal `size="xl"`, `XL_WINDOW` in BotParts): centred, 32px from every edge, 1600 × 1100 at most.
+- Settings › Workflow checks: the list column is 340px; a check's detail has **Duplicate** (any check; a package's copy shows "Remix of …").
+- The lead's panel: square corners, and ⤢ **Open in a window** on every tab.
+- Bots & teams and Skills: the open item stays in view while the list scrolls (`DETAIL_IN_VIEW`).
+- ⓘ notes (dash-react `HelpTip`, `Field help`) on Dashboard settings › General (Folder, Theme, Scrollable, Pinned sidebar), Connections' "This dashboard uses", Team's Budget and "Wait for approvals up to", the bot's "When … wants to change something" and "Max turns per try".
+- General's Folder: "You have no folders yet. Make a folder" when there are none.
+- The lead's tile on the Team page is the other tiles' size; a list row's details open in an inset box.

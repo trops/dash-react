@@ -842,7 +842,7 @@
     color: var(--text-2) !important;
     background: color-mix(in srgb, var(--accent) 10%, var(--bg)) !important;
     border-color: color-mix(in srgb, var(--accent) 45%, var(--bg)) !important;
-    border-radius: 0 !important;
+    border-radius: var(--r-sm) !important;
 }
 /* A row's hover tint stops at the row line once its details are open. */
 [data-design="aurora"]
