@@ -202,8 +202,11 @@ const SettingsModalTitle = ({
 const SettingsModal = ({
     isOpen,
     setIsOpen,
-    width = "w-11/12 xl:w-5/6",
-    height = "h-5/6",
+    // A standard size (Modal's MODAL_SIZES: xl, lg, md, sm), or width /
+    // height of its own.
+    size = null,
+    width = null,
+    height = null,
     children,
     className = "",
     // Render the surface in place instead of in a dialog (docs, previews).
@@ -264,8 +267,9 @@ const SettingsModal = ({
                 <Modal
                     isOpen={isOpen}
                     setIsOpen={setIsOpen}
-                    width={width}
-                    height={height}
+                    size={size}
+                    width={width || (size ? null : "w-11/12 xl:w-5/6")}
+                    height={height || (size ? null : "h-5/6")}
                     closeOnOutsideClick={closeOnOutsideClick}
                 >
                     {surface}

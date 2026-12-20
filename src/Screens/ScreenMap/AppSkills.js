@@ -19,7 +19,7 @@ import { SubHeading, SubHeading3 } from "../../Common/Text/Heading";
 import { Caption } from "../../Common/Text/Caption";
 import { useDashTokens } from "../../Hooks/useDashTokens";
 import { ALL_BOTS } from "./Bots";
-import { Icon, col, row } from "./Frame";
+import { DETAIL_IN_VIEW, Icon, col, row } from "./Frame";
 
 /**
  * Settings › Skills: today's page (SkillsPage, DASH-299; the bot-skills
@@ -962,7 +962,7 @@ export function useSkillsPage({ s, go }) {
                 {list}
                 <div
                     className={`border-l ${t.hairline}`}
-                    style={{ paddingLeft: 24 }}
+                    style={{ paddingLeft: 24, ...DETAIL_IN_VIEW }}
                 >
                     {detail}
                 </div>

@@ -37,15 +37,41 @@ function modalHeightClass(height) {
  * took a press in a menu portalled to document.body (SelectInput,
  * DropdownPanel) as a click outside.
  */
+/**
+ * The standard window sizes (John, 2026-12-20). Every size is centered;
+ * a window names its size instead of its own width and height.
+ *   xl  windows: 32px from every edge, 1600 × 1100 at most
+ *   lg  big dialogs: 70% wide × 80% tall, 1120 × 880 at most
+ *   md  forms: 640px wide, as tall as their content
+ *   sm  confirms: 440px wide, as tall as their content
+ */
+export const MODAL_SIZES = {
+    xl: {
+        width: "w-[min(1600px,calc(100vw-64px))]",
+        height: "h-[min(1100px,calc(100vh-64px))]",
+    },
+    lg: {
+        width: "w-[min(1120px,70vw)]",
+        height: "h-[min(880px,80vh)]",
+    },
+    md: { width: "w-[min(640px,calc(100vw-64px))]", height: "h-auto" },
+    sm: { width: "w-[min(440px,calc(100vw-64px))]", height: "h-auto" },
+};
+
 const Modal = ({
     children,
     isOpen,
     setIsOpen,
-    width = "w-5/6",
+    // One of MODAL_SIZES' keys; `width` / `height` still override it.
+    size = null,
+    width: widthProp = null,
     // Content height unless a caller sets one (e.g. "h-5/6").
-    height = "h-auto",
+    height: heightProp = null,
     closeOnOutsideClick = true,
 }) => {
+    const sized = (size && MODAL_SIZES[size]) || null;
+    const width = widthProp || (sized ? sized.width : "w-5/6");
+    const height = heightProp || (sized ? sized.height : "h-auto");
     const { currentTheme } = useContext(ThemeContext) || {};
     // Whether the press started, and ended, on the dimmed area itself. The
     // browser fires a drag's click on the common ancestor, the layer, so the

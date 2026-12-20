@@ -174,11 +174,15 @@ export const ListRow = ({
                 </button>
             ) : null}
             {showDetails ? (
-                <div
-                    id={detailsId}
-                    className="dr-list-row-details basis-full min-w-0 px-3 py-2.5 border-y text-sm"
-                >
-                    {details}
+                // An inset box under the row, off the row's edges (John,
+                // 2026-12-20: a container, not a full-width strip).
+                <div className="basis-full min-w-0 pt-1 pb-3">
+                    <div
+                        id={detailsId}
+                        className="dr-list-row-details min-w-0 px-3 py-2.5 border rounded-lg text-sm"
+                    >
+                        {details}
+                    </div>
                 </div>
             ) : null}
         </div>

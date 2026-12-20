@@ -119,6 +119,19 @@ library.add(
  * every gap and padding is one of the design guide's six steps (4–24px).
  */
 
+/**
+ * The open item beside a long list (Bots & teams, Skills): it sticks to the
+ * top of the page's scroll, so the detail stays in view; a taller detail
+ * scrolls on its own (dash-core DETAIL_IN_VIEW, John 2026-12-20).
+ */
+export const DETAIL_IN_VIEW = {
+    position: "sticky",
+    top: 0,
+    alignSelf: "start",
+    maxHeight: "calc(100vh - 160px)",
+    overflowY: "auto",
+};
+
 export const W = 1440;
 export const H = 900;
 
@@ -614,7 +627,8 @@ export function LeadPanel({ lead, s, set, go }) {
             aria-label={lead.name}
             style={{ width: 400, flex: "none", height: H }}
         >
-            <Panel padding={false} spacing="p-0">
+            {/* Square: docked at the screen's edge (John, 2026-12-20). */}
+            <Panel padding={false} spacing="p-0" rounded="rounded-none">
                 <div style={col({ height: "100%" })}>
                     <PanelHeader
                         title={
@@ -628,11 +642,21 @@ export function LeadPanel({ lead, s, set, go }) {
                             </Changed>
                         }
                         actions={
-                            <ButtonIcon3
-                                icon="xmark"
-                                ariaLabel={`Close ${lead.name}`}
-                                onClick={() => go({ lead: false })}
-                            />
+                            <>
+                                {/* Pop the panel out, any tab, to read it
+                                    bigger (John, 2026-12-20). */}
+                                <ButtonIcon3
+                                    icon="expand"
+                                    ariaLabel="Open in a window"
+                                    tooltip="Open in a window"
+                                    onClick={() => {}}
+                                />
+                                <ButtonIcon3
+                                    icon="xmark"
+                                    ariaLabel={`Close ${lead.name}`}
+                                    onClick={() => go({ lead: false })}
+                                />
+                            </>
                         }
                     />
                     <div style={{ padding: "4px 16px 0" }}>

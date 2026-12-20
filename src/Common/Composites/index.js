@@ -31,5 +31,6 @@ export {
 export { DiffView, diffLines, foldLines } from "./DiffView";
 export { PageHead } from "./PageHead";
 export { Field } from "./Field";
+export { HelpTip } from "./HelpTip";
 export { OneList } from "./OneList";
 export { NumberStepper } from "./NumberStepper";

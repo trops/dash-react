@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { XL_WINDOW } from "../BotParts";
 import { SettingsModal } from "../../Common/Composites/SettingsModal";
 import { Sidebar } from "../../Common/Composites/Sidebar";
 import { ListRow } from "../../Common/Composites/ListRow";
@@ -13,7 +14,7 @@ import { SubHeading, SubHeading3 } from "../../Common/Text/Heading";
 import { Caption } from "../../Common/Text/Caption";
 import { useDashTokens } from "../../Hooks/useDashTokens";
 import { Overlay, ALL_BOTS, sharedFolderNote } from "./Bots";
-import { Changed, Icon, col, openBlocked, row } from "./Frame";
+import { Changed, DETAIL_IN_VIEW, Icon, col, openBlocked, row } from "./Frame";
 import { useProvidersPage } from "./AppProviders";
 import { useAiModelsPage } from "./AppAiModels";
 import { useSkillsPage } from "./AppSkills";
@@ -408,13 +409,8 @@ export function AppSettingsScreen({ s, go, call4 = "A" }) {
     );
     return (
         <Overlay>
-            <div
-                style={{
-                    width: "min(1240px, calc(100% - 32px))",
-                    height: 844,
-                    margin: "0 auto",
-                }}
-            >
+            {/* The standard xl window (John, 2026-12-20). */}
+            <div style={XL_WINDOW}>
                 <SettingsModal inline>
                     <SettingsModal.Title
                         title="Settings"
@@ -587,7 +583,12 @@ export function AppSettingsScreen({ s, go, call4 = "A" }) {
                                             </Changed>
                                         </div>
                                     </Changed>
-                                    <div style={col({ gap: 16 })}>
+                                    <div
+                                        style={{
+                                            ...col({ gap: 16 }),
+                                            ...DETAIL_IN_VIEW,
+                                        }}
+                                    >
                                         <BotSummary
                                             bot={bot}
                                             go={go}

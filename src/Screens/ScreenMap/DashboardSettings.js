@@ -1,10 +1,12 @@
 import React, { useState } from "react";
+import { XL_WINDOW } from "../BotParts";
 import { SettingsModal } from "../../Common/Composites/SettingsModal";
 import { Sidebar } from "../../Common/Composites/Sidebar";
 import { ListRow } from "../../Common/Composites/ListRow";
 import { PanelHeader } from "../../Common/Composites/PanelHeader";
 import { StatusBadge } from "../../Common/Composites/StatusBadge";
 import { Field } from "../../Common/Composites/Field";
+import { HelpTip } from "../../Common/Composites/HelpTip";
 import { ChatAvatar } from "../../Common/Composites/Chat";
 import { Card } from "../../Common/Card";
 import { AlertBanner } from "../../Common/AlertBanner";
@@ -59,12 +61,21 @@ function Rows({ children }) {
     );
 }
 
-function SwitchRow({ label, on = true }) {
+function SwitchRow({ label, help = null, on = true }) {
     const [v, setV] = useState(on);
     return (
         <ListRow
-            className="rounded-none"
-            title={label}
+            className="rounded-none pr-4"
+            title={
+                help ? (
+                    <span style={row({ gap: 6 })}>
+                        {label}
+                        <HelpTip title={label}>{help}</HelpTip>
+                    </span>
+                ) : (
+                    label
+                )
+            }
             control={
                 <Switch
                     size="sm"
@@ -77,24 +88,53 @@ function SwitchRow({ label, on = true }) {
     );
 }
 
+// The ⓘ beside Budget (John, 2026-12-20).
+const BUDGET_HELP =
+    "The most this team's bots may spend together each day, week or month on an API key. When they reach it, they don't start new runs until the next period or until you raise it. Leave it empty for no limit.";
+
+/** The ⓘ notes on General (John, 2026-12-20): what each setting does. */
+const GENERAL_HELP = {
+    folder: "Folders group dashboards in the left sidebar. A dashboard is in one folder or none. Folders are made in Settings › Dashboards.",
+    theme: "The colors this dashboard uses. Themes are made and installed in Settings › Themes.",
+    scrollable:
+        "On: the page scrolls, and each row is as tall as its number says. Off: the whole page fits the window and its rows share the height.",
+    sidebar:
+        "Adds a side panel to this dashboard that stays put on every page: its list of pages and any widgets you place in it.",
+};
+
 function General({ dash }) {
     return (
         <div style={col({ gap: 16, maxWidth: 640 })}>
             <Field label="Name">
                 <InputText ariaLabel="Name" value={dash} onChange={() => {}} />
             </Field>
-            <Field label="Folder">
+            <Field
+                label="Folder"
+                help={GENERAL_HELP.folder}
+                hintBelow
+                hint={
+                    // No folders yet (the fixture has none): where to make
+                    // one (John, 2026-12-20).
+                    <span>
+                        You have no folders yet.{" "}
+                        <button
+                            type="button"
+                            className="underline underline-offset-2"
+                            onClick={() => {}}
+                        >
+                            Make a folder
+                        </button>
+                    </span>
+                }
+            >
                 <SelectInput
                     ariaLabel="Folder"
                     value="none"
                     onChange={() => {}}
-                    options={[
-                        { value: "none", label: "Not in a folder" },
-                        { value: "work", label: "Work" },
-                    ]}
+                    options={[{ value: "none", label: "Not in a folder" }]}
                 />
             </Field>
-            <Field label="Theme">
+            <Field label="Theme" help={GENERAL_HELP.theme}>
                 <SelectInput
                     ariaLabel="Theme"
                     value="default"
@@ -106,8 +146,12 @@ function General({ dash }) {
                 />
             </Field>
             <Card variant="outline" title="Layout" padding="px-4 py-3">
-                <SwitchRow label="Scrollable" on={false} />
-                <SwitchRow label="Pinned sidebar" />
+                <SwitchRow
+                    label="Scrollable"
+                    help={GENERAL_HELP.scrollable}
+                    on={false}
+                />
+                <SwitchRow label="Pinned sidebar" help={GENERAL_HELP.sidebar} />
             </Card>
         </div>
     );
@@ -310,7 +354,7 @@ function Connections({ dash, llmApiKey = false, initialService = null }) {
         return (
             <ListRow
                 key={u.name}
-                className={`rounded-none border-t ${t.hairline}`}
+                className={`rounded-none border-t pr-4 ${t.hairline}`}
                 title={u.name}
                 meta={u.kind}
                 control={
@@ -347,7 +391,7 @@ function Connections({ dash, llmApiKey = false, initialService = null }) {
                     {list.map((x) => (
                         <ListRow
                             key={x.service}
-                            className={`rounded-none border-b ${t.hairline}`}
+                            className={`rounded-none border-b pr-4 ${t.hairline}`}
                             selected={x.service === svc.service}
                             onClick={() => {
                                 setPicked(x.service);
@@ -373,7 +417,7 @@ function Connections({ dash, llmApiKey = false, initialService = null }) {
                             <Changed n="36">
                                 <Button2
                                     size="sm"
-                                    title={`+ Connect a ${svc.service} account`}
+                                    title={`+ Connect ${/^[aeiou]/i.test(svc.service) ? "an" : "a"} ${svc.service} account`}
                                     onClick={() => setConnecting(svc.service)}
                                 />
                             </Changed>
@@ -381,7 +425,10 @@ function Connections({ dash, llmApiKey = false, initialService = null }) {
                     />
                     <div style={{ ...col({ gap: 12 }), padding: 16 }}>
                         <Changed n="34" block>
-                            <Field label="This dashboard uses">
+                            <Field
+                                label="This dashboard uses"
+                                help="The account every widget and bot on this dashboard uses for this service, unless it picks its own below. Those set to Same as dashboard switch with it."
+                            >
                                 <SelectInput
                                     ariaLabel={`${svc.service} account for this dashboard`}
                                     placeholder={`No ${svc.service} account yet`}
@@ -649,17 +696,20 @@ export function BotGrid({ bots, onOpen, under }) {
                 ) : null;
                 if (!below) return tile;
                 return (
+                    // The tile fills its column like the others; what's
+                    // under it sits centred (John, 2026-12-20).
                     <div
                         key={b.name}
                         style={{
                             display: "flex",
                             flexDirection: "column",
-                            alignItems: "center",
                             gap: 4,
                         }}
                     >
-                        {tile}
-                        {below}
+                        <div className="flex-1 min-h-0 flex flex-col [&>*]:flex-1">
+                            {tile}
+                        </div>
+                        <div style={{ alignSelf: "center" }}>{below}</div>
                     </div>
                 );
             })}
@@ -749,7 +799,16 @@ function Team({ dash, go, call1, added = [], onAddBots, sharedAdding }) {
                     </Card>
                 </Changed>
             ) : null}
-            <Card variant="outline" title="Budget" padding="px-4 py-3">
+            <Card
+                variant="outline"
+                title={
+                    <span style={row({ gap: 6 })}>
+                        Budget
+                        <HelpTip title="Budget">{BUDGET_HELP}</HelpTip>
+                    </span>
+                }
+                padding="px-4 py-3"
+            >
                 <div style={row({ gap: 12 })}>
                     <InputText
                         ariaLabel="Team budget"
@@ -826,7 +885,7 @@ function TeamTasks() {
             <Rows>
                 <ListRow
                     size="lg"
-                    className="rounded-none"
+                    className="rounded-none pr-4"
                     title={two(
                         "Takes tasks via MCP",
                         takes
@@ -845,7 +904,7 @@ function TeamTasks() {
                 {takes ? (
                     <ListRow
                         size="lg"
-                        className="rounded-none"
+                        className="rounded-none pr-4"
                         title={two(
                             "Ask for a passphrase first",
                             asks
@@ -865,10 +924,20 @@ function TeamTasks() {
                 {takes ? (
                     <ListRow
                         size="lg"
-                        className="rounded-none"
+                        className="rounded-none pr-4"
                         title={
-                            <span className={`text-sm font-semibold ${t.text}`}>
-                                Wait for approvals up to
+                            <span style={row({ gap: 6 })}>
+                                <span
+                                    className={`text-sm font-semibold ${t.text}`}
+                                >
+                                    Wait for approvals up to
+                                </span>
+                                <HelpTip title="Wait for approvals up to">
+                                    For tasks given over MCP: when a bot asks
+                                    you to approve something, it waits this long
+                                    for an answer. Then its run stops and the
+                                    task ends as failed.
+                                </HelpTip>
                             </span>
                         }
                         control={
@@ -928,13 +997,8 @@ export function DashboardSettingsScreen({
     }[page];
     return (
         <Overlay>
-            <div
-                style={{
-                    width: "min(1160px, calc(100% - 32px))",
-                    height: 844,
-                    margin: "0 auto",
-                }}
-            >
+            {/* The standard xl window (John, 2026-12-20). */}
+            <div style={XL_WINDOW}>
                 <SettingsModal inline>
                     <SettingsModal.Title
                         title={`${s.dash} settings`}

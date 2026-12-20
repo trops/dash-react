@@ -965,11 +965,22 @@ export function useChecksPage({ s, go }) {
                         {!mine ? (
                             <Caption>
                                 {x.source === "package"
-                                    ? "From a package: read only. Use it on any step and fill in its inputs there."
-                                    : "Built in: read only. Use it on any step and fill in its inputs there."}
+                                    ? "From a package: read only. Use it on any step and fill in its inputs there, or Duplicate it to change it."
+                                    : "Built in: read only. Use it on any step and fill in its inputs there, or Duplicate it to change it."}
                             </Caption>
                         ) : null}
                     </div>
+                    {editing ? null : (
+                        // Duplicate any check, a package's or a built-in
+                        // too: a copy of yours (John, 2026-12-20).
+                        <ButtonIcon3
+                            icon="clone"
+                            variant="outline"
+                            ariaLabel={`Duplicate ${x.name}`}
+                            tooltip="Duplicate"
+                            onClick={() => {}}
+                        />
+                    )}
                     {mine ? (
                         <MenuButton
                             title="Edit ▾"
@@ -1004,8 +1015,8 @@ export function useChecksPage({ s, go }) {
                             disabled
                             tooltip={
                                 x.source === "package"
-                                    ? "It comes from a package, so it can't be changed. + New check makes your own."
-                                    : "It ships with Dash, so it can't be changed. + New check makes your own."
+                                    ? "It comes from a package, so it can't be changed. Duplicate makes your own copy."
+                                    : "It ships with Dash, so it can't be changed. Duplicate makes your own copy."
                             }
                         />
                     )}
@@ -1214,7 +1225,7 @@ export function useChecksPage({ s, go }) {
                 <div style={row({ alignItems: "stretch", gap: 0 })}>
                     <div
                         className={`border-r ${t.hairline}`}
-                        style={{ width: 272, flexShrink: 0 }}
+                        style={{ width: 340, flexShrink: 0 }}
                     >
                         {list}
                     </div>

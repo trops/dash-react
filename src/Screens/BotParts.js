@@ -31,9 +31,22 @@ import { useDashTokens } from "../Hooks/useDashTokens";
 // ---- Layout --------------------------------------------------------------
 
 /**
- * The settings window the mockups draw: 1160 × 844, centred, 28px from the
- * top (the story frame adds 20). Title bar, a menu of groups, the page, and
- * a footer that spans the window.
+ * The standard big window (dash-react Modal's size "xl", John 2026-12-20):
+ * centred, 32px from every edge, 1600 × 1100 at most. Placed inside a
+ * screen-sized layer (the screen map's Overlay).
+ */
+export const XL_WINDOW = {
+    position: "absolute",
+    inset: 0,
+    margin: "auto",
+    width: "min(1600px, calc(100% - 64px))",
+    height: "min(1100px, calc(100% - 64px))",
+};
+
+/**
+ * The settings window the mockups draw: the standard xl window (XL_WINDOW).
+ * Title bar, a menu of groups, the page, and a footer that spans the
+ * window.
  */
 export function BotWindow({
     titleBar,
@@ -50,13 +63,7 @@ export function BotWindow({
     const [query, setQuery] = useState("");
     const match = (s) => s.toLowerCase().includes(query.toLowerCase());
     return (
-        <div
-            style={{
-                width: "min(1160px, calc(100% - 32px))",
-                height: 844,
-                margin: "8px auto",
-            }}
-        >
+        <div style={XL_WINDOW}>
             <SettingsModal inline>
                 {titleBar}
                 <Sidebar width="w-[260px]">
@@ -328,7 +335,7 @@ export function SkillsSection({
         <ListRow
             size="lg"
             testId={`skill-${s.key}`}
-            className="rounded-none"
+            className="rounded-none pr-4"
             chosen={!!on[s.key]}
             leading={
                 <Checkbox
@@ -702,7 +709,7 @@ function ToolPicker({ service, has, setHas }) {
                             <ListRow
                                 flush
                                 size="sm"
-                                className="rounded-none"
+                                className="rounded-none pr-4"
                                 leading={
                                     <Checkbox
                                         checked={n === tools.length}
@@ -837,7 +844,7 @@ export function ToolsSection({
             return (
                 <ListRow
                     size="lg"
-                    className="rounded-none"
+                    className="rounded-none pr-4"
                     title={bold(n)}
                     control={
                         <Button2
@@ -917,7 +924,7 @@ export function ToolsSection({
             <ListRow
                 size="lg"
                 testId={`service-${n}`}
-                className="rounded-none"
+                className="rounded-none pr-4"
                 chosen={on}
                 leading={
                     <Checkbox
@@ -952,6 +959,7 @@ export function ToolsSection({
         <>
             <Field
                 label={askLabel || `When ${bot} wants to change something`}
+                help="Ask me every time: it asks before every tool, reads included. Ask before writes: it reads freely and asks before anything that sends, changes or deletes. Don't ask: it runs most tools without asking; Unattended never asks, and works only inside its folders."
                 hint={
                     hints
                         ? "Writes: editing files, moving tickets, commenting, pushing."
@@ -1054,7 +1062,7 @@ export function CommandsSection({
                     <div key={c} className={i ? `border-t ${t.hairline}` : ""}>
                         <ListRow
                             size="lg"
-                            className="rounded-none"
+                            className="rounded-none pr-4"
                             chosen
                             mono
                             title={c}
@@ -1112,7 +1120,10 @@ export const DEFAULT_TURNS = 40;
  */
 export function MaxTurns({ value, onChange, min = 5, max = 200, step = 5 }) {
     return (
-        <Field label="Max turns per try">
+        <Field
+            label="Max turns per try"
+            help="The most steps one run of this bot may take; a step is one tool use. A run that reaches it stops and says so. Use Dash default to follow Settings › AI models › Run limits."
+        >
             <NumberStepper
                 ariaLabel="Max turns per try"
                 unit="turns"
@@ -1346,7 +1357,7 @@ export function UsedInSection() {
                 <div key={name} className={i ? `border-t ${t.hairline}` : ""}>
                     <ListRow
                         size="lg"
-                        className="rounded-none"
+                        className="rounded-none pr-4"
                         title={
                             <>
                                 {bold(name)}
