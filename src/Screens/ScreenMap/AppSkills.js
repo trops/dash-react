@@ -916,7 +916,9 @@ export function useSkillsPage({ s, go }) {
     }
 
     const body = (
-        <div style={col({ gap: 16 })}>
+        // The app's Skills page ends at the list (its scroll has no bottom
+        // padding past it): in the xl window the whole list fits, as there.
+        <div style={{ ...col({ gap: 16 }), marginBottom: -12 }}>
             <div style={row({ justifyContent: "space-between" })}>
                 <SubHeading as="h1" title="Skills" padding={false} />
                 <MenuButton
