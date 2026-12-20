@@ -525,11 +525,12 @@ export function useSkillsPage({ s, go }) {
         detail = extract ? null : (
             <div style={col({ gap: 12 })}>
                 <SubHeading as="h2" title="From a bot" padding={false} />
-                <Caption>
+                {/* The app's size (SkillExtract: text-sm). */}
+                <span className={`text-sm ${t.muted}`}>
                     Turn part of one bot&apos;s instructions into a skill: pick
                     the bot, tick the paragraphs, then name it. They leave its
                     instructions when you save.
-                </Caption>
+                </span>
                 <SelectInput
                     label="Bot"
                     value={fromBot.bot}
@@ -916,7 +917,9 @@ export function useSkillsPage({ s, go }) {
     }
 
     const body = (
-        <div style={col({ gap: 16 })}>
+        // The app's Skills page ends at the list (its scroll has no bottom
+        // padding past it): in the xl window the whole list fits, as there.
+        <div style={{ ...col({ gap: 16 }), marginBottom: -12 }}>
             <div style={row({ justifyContent: "space-between" })}>
                 <SubHeading as="h1" title="Skills" padding={false} />
                 <MenuButton
