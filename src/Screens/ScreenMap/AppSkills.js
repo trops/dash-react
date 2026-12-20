@@ -525,11 +525,12 @@ export function useSkillsPage({ s, go }) {
         detail = extract ? null : (
             <div style={col({ gap: 12 })}>
                 <SubHeading as="h2" title="From a bot" padding={false} />
-                <Caption>
+                {/* The app's size (SkillExtract: text-sm). */}
+                <span className={`text-sm ${t.muted}`}>
                     Turn part of one bot&apos;s instructions into a skill: pick
                     the bot, tick the paragraphs, then name it. They leave its
                     instructions when you save.
-                </Caption>
+                </span>
                 <SelectInput
                     label="Bot"
                     value={fromBot.bot}
