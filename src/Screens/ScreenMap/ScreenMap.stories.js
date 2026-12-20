@@ -435,6 +435,12 @@ export const BotsAndTeamsAppBot = story(
     "26 The Dash team's bots are application bots, part of Dash itself: their own section, view only, Edit bot greyed out with the reason. Today's \"Edit Dash Lead\" goes."
 );
 
+export const BotsAndTeamsDashTeam = story(
+    { overlay: "appSettings", botsSel: "dash:Builder", dashTeam: true },
+    {},
+    "C5 (John, 2026-12-19): the Dash team's Team page, laid out like a dashboard's Team page: its bots (view only), Pause team and each role's Pause, and Routed via MCP. Its approvals are in the Inbox, like any team's."
+);
+
 export const LeadWindow = story(
     { bot: "Code Factory lead" },
     {},
