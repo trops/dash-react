@@ -42,7 +42,7 @@ const BOTS = {
     Coder: {
         initials: "Co",
         dash: "Code Factory",
-        where: "Step 5 of Fix DASH bugs",
+        where: "Step 3 of Fix DASH bugs",
         soul: "# Coder\n\nWrites the change the plan describes, with tests.\nKeeps each change small and on one branch.\nStops and asks when the plan and the code disagree.",
         runs: [
             ["8:41 today", "DASH-251", "Working", "info"],
@@ -153,7 +153,7 @@ export const ALL_BOTS = [
         teams: [
             team(
                 "Code Factory",
-                "step 5 of Fix DASH bugs",
+                "step 3 of Fix DASH bugs",
                 `Works in dash-core, dash-electron · ${CF}`,
                 CF
             ),
@@ -263,7 +263,7 @@ export const ALL_BOTS = [
         teams: [
             team(
                 "Code Factory",
-                "step 3 of Fix DASH bugs",
+                "step 2 of Fix DASH bugs",
                 `Works in dash-core · ${CF}`,
                 CF
             ),
@@ -291,7 +291,7 @@ export const ALL_BOTS = [
         teams: [
             team(
                 "Code Factory",
-                "step 7 of Fix DASH bugs",
+                "step 4 of Fix DASH bugs",
                 `Works in dash-core, dash-electron · ${CF}`,
                 CF
             ),

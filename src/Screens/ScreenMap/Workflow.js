@@ -99,6 +99,105 @@ export const CODE_STEPS = [
     { k: "stop", name: "You approve opening the PR" },
 ];
 
+/**
+ * Mark 99: a long workflow, John's Code Factory (2026-12-23): 8 bots, 17
+ * checks and a stop for his OK. Each check goes back to its bot, unless said.
+ */
+const checksOf = (back, names, fail) =>
+    names.map((name) => ({ k: "check", name, back, fail, kind: "lib" }));
+// What a check costs, in the words of the app's checkCost.
+const RULE = "Free · instant rule";
+const COSTS = {
+    "Setup passes": "No AI cost · time not known yet",
+    "Validate passes": "No AI cost · time not known yet",
+    "Reviewer approves": "AI · cost not known yet",
+    "The PR's CI passes": "Free · waits for CI",
+    "Lint passes": "No AI cost · time not known yet",
+    "Review approved": "AI · cost not known yet",
+};
+const costText = (st) =>
+    st.k === "stop" ? "Free · waits for you" : COSTS[st.name] || RULE;
+const worker = (name, soul, tools) => ({
+    k: "bot",
+    name,
+    soul,
+    skills: "None",
+    tools,
+});
+export const LONG_STEPS = [
+    worker("Ticket Bot", "Picks the ticket and reads it", "Jira (read)"),
+    ...checksOf("Ticket Bot", ["The ticket has acceptance items"]),
+    worker("Triage", "Picks the repo and plans the fix", "Jira (read)"),
+    ...checksOf(
+        "Triage",
+        ["A repo is picked", "The plan has a cause, a fix and a test"],
+        "ask"
+    ),
+    { k: "stop", name: "Approve the plan" },
+    worker("Workspace Bot", "Sets up the ticket's folder", "Commands"),
+    ...checksOf("Workspace Bot", ["On the ticket's branch", "Setup passes"]),
+    worker("Planner", "Turns the ticket into a short plan", "GitHub (read)"),
+    ...checksOf("Planner", ["Every acceptance item has a test"]),
+    worker("Coder", "Writes the change and its tests", "GitHub (read, push)"),
+    ...checksOf("Coder", [
+        "Only the planned files changed",
+        "Gates unchanged",
+        "Lockfile change is explained",
+        "No new debug lines",
+        "Changed source has tests",
+        "Work is committed",
+        "Validate passes",
+        "Reviewer approves",
+    ]),
+    worker("PR Bot", "Opens the PR", "GitHub (push)"),
+    ...checksOf("PR Bot", ["The PR's CI passes"], "stop"),
+    worker("Merge Bot", "Merges the PR", "GitHub (merge)"),
+    worker("Reporter", "Says how it went on the ticket", "Jira (comment)"),
+    ...checksOf("Reporter", [
+        "The ticket's folder is gone",
+        "The ticket got its comment",
+    ]),
+];
+
+// Only bots are numbered (mark 99): the number of the bot at or before `i`.
+const botNo = (steps, i) =>
+    steps.slice(0, i + 1).filter((x) => x.k === "bot").length;
+
+/** The bot a check at `i` belongs to. */
+const ownerOf = (steps, i) => {
+    for (let j = i; j >= 0; j--) if (steps[j].k === "bot") return steps[j];
+    return null;
+};
+
+/** "Coder · check 2 of 8", "Stop for my OK", "Step 3". */
+const placeOf = (steps, i) => {
+    const st = steps[i];
+    if (st.k === "bot") return `Step ${botNo(steps, i)}`;
+    const owner = ownerOf(steps, i);
+    if (st.k === "stop")
+        return `${owner ? owner.name : "First"} · stop for my OK`;
+    const mine = steps
+        .map((x, j) => j)
+        .filter((j) => steps[j].k === "check" && ownerOf(steps, j) === owner);
+    return `${owner ? owner.name : "First"} · check ${mine.indexOf(i) + 1} of ${mine.length}`;
+};
+
+/** The checks and stops of the bot at `i`, each with its place on the line. */
+const checksAt = (steps, i) => {
+    const out = [];
+    for (let j = i + 1; j < steps.length && steps[j].k !== "bot"; j++)
+        out.push({ st: steps[j], i: j });
+    return out;
+};
+
+/** Where a failed check goes, as its row says it. */
+const failText = (st) =>
+    st.fail === "ask"
+        ? "⏸ ask me"
+        : st.fail === "stop"
+          ? "✕ stop"
+          : `↺ ${st.back}`;
+
 export const SUMMARY_STEP = {
     k: "bot",
     name: "Mail summarizer",
@@ -200,7 +299,7 @@ function KindIcon({ icon, tile, ink }) {
 function Block({ bar = null, dashed = false, selected, children }) {
     return (
         <div
-            className="overflow-hidden"
+            className="overflow-hidden shrink-0"
             style={{
                 border: `1px ${dashed ? "dashed" : "solid"} ${selected ? "var(--accent)" : "var(--hairline-strong)"}`,
                 borderLeft: bar ? `3px solid ${bar}` : undefined,
@@ -216,9 +315,9 @@ function Block({ bar = null, dashed = false, selected, children }) {
 }
 
 /** The gap between blocks: the stem and its inline + (8 + 28 + 8 px). */
-function Gap({ label, onAdd }) {
+function Gap({ label, onAdd, kinds = Object.keys(KINDS) }) {
     return (
-        <div style={{ position: "relative", height: 44 }}>
+        <div style={{ position: "relative", height: 44, flexShrink: 0 }}>
             <div
                 style={{
                     position: "absolute",
@@ -234,9 +333,9 @@ function Gap({ label, onAdd }) {
                     label={label}
                     icon="plus"
                     align="left"
-                    items={Object.entries(KINDS).map(([k, m]) => ({
+                    items={kinds.map((k) => ({
                         key: k,
-                        label: m.label,
+                        label: KINDS[k].label,
                         onSelect: () => onAdd(k),
                     }))}
                 />
@@ -245,24 +344,31 @@ function Gap({ label, onAdd }) {
     );
 }
 
-function StepRow({ step, n, selected, onPick }) {
+function StepRow({ step, n, selected, onPick, checks = [] }) {
     const m = KINDS[step.k];
+    const stops = checks.filter(({ st }) => st.k === "stop").length;
+    // A new check counts once one is picked: until then nothing is saved.
+    const many = checks.filter(
+        ({ st }) => st.k !== "stop" && !st.unpicked
+    ).length;
     return (
         <Block bar={m.bar} selected={selected}>
             <ListRow
                 className="rounded-none px-2 py-1"
                 onClick={onPick}
-                ariaLabel={`Step ${n}: ${step.name}`}
+                ariaLabel={n ? `Step ${n}: ${step.name}` : step.name}
                 ariaCurrent={selected}
                 icon={
                     <span style={row({ gap: 12 })}>
-                        <Tag
-                            rounded="rounded-full"
-                            padding="p-0"
-                            className="w-[22px] h-[22px]"
-                        >
-                            {n}
-                        </Tag>
+                        {n ? (
+                            <Tag
+                                rounded="rounded-full"
+                                padding="p-0"
+                                className="w-[22px] h-[22px]"
+                            >
+                                {n}
+                            </Tag>
+                        ) : null}
                         <KindIcon icon={m.icon} tile={m.tile} ink={m.ink} />
                     </span>
                 }
@@ -270,10 +376,25 @@ function StepRow({ step, n, selected, onPick }) {
                     <span className="text-xs font-semibold">{step.name}</span>
                 }
                 control={
-                    step.k === "check" ? (
-                        <Caption className="font-mono pr-2">
-                            {`↺ ${step.back}`}
-                        </Caption>
+                    checks.length ? (
+                        <Changed n="99">
+                            <span style={row({ gap: 12, paddingRight: 8 })}>
+                                {stops ? (
+                                    <StatusBadge
+                                        dot={false}
+                                        state="warning"
+                                        label="⏸ Your OK"
+                                    />
+                                ) : null}
+                                {many ? (
+                                    <Caption>
+                                        {many === 1
+                                            ? "1 check"
+                                            : `${many} checks`}
+                                    </Caption>
+                                ) : null}
+                            </span>
+                        </Changed>
                     ) : null
                 }
             />
@@ -291,10 +412,24 @@ function Field({ label, children }) {
     );
 }
 
-function Stepper({ label, value, onChange, min, max, step = 1 }) {
+/**
+ * One setting to a line: its name, and its − and + at the right. With a
+ * default, a small "Dash default" while it's on it, else the way back to it.
+ */
+function Stepper({ label, value, onChange, min, max, step = 1, byDefault }) {
     const t = useDashTokens();
     return (
-        <Field label={label}>
+        <div style={row({ gap: 12, padding: "8px 12px" })}>
+            <span className={`flex-1 text-sm ${t.text}`}>{label}</span>
+            {byDefault === undefined ? null : value === byDefault ? (
+                <Caption>Dash default</Caption>
+            ) : (
+                <Button3
+                    size="sm"
+                    title={`Use Dash default (${byDefault})`}
+                    onClick={() => onChange(byDefault)}
+                />
+            )}
             <div style={row({ gap: 8 })}>
                 <ButtonIcon3
                     icon="minus"
@@ -305,7 +440,7 @@ function Stepper({ label, value, onChange, min, max, step = 1 }) {
                 />
                 <span
                     className={`font-mono text-sm text-center ${t.text}`}
-                    style={{ minWidth: 24 }}
+                    style={{ minWidth: 32 }}
                 >
                     {value}
                 </span>
@@ -317,7 +452,7 @@ function Stepper({ label, value, onChange, min, max, step = 1 }) {
                     onClick={() => onChange(Math.min(max, value + step))}
                 />
             </div>
-        </Field>
+        </div>
     );
 }
 
@@ -335,7 +470,14 @@ function DetailHead({ kicker, title, action = null }) {
     );
 }
 
-function StepFooter({ onUp, onDown, onRemove }) {
+function StepFooter({
+    canUp = true,
+    canDown = true,
+    onUp,
+    onDown,
+    onRemove,
+    what = "step",
+}) {
     return (
         <div
             style={row({
@@ -349,6 +491,7 @@ function StepFooter({ onUp, onDown, onRemove }) {
                 variant="outline"
                 size="sm"
                 ariaLabel="Move up"
+                disabled={!canUp}
                 onClick={onUp}
             />
             <ButtonIcon3
@@ -356,11 +499,12 @@ function StepFooter({ onUp, onDown, onRemove }) {
                 variant="outline"
                 size="sm"
                 ariaLabel="Move down"
+                disabled={!canDown}
                 onClick={onDown}
             />
             <div style={{ flex: 1 }} />
             <Button3
-                title="Remove step"
+                title={`Remove ${what}`}
                 size="sm"
                 danger="text"
                 onClick={onRemove}
@@ -533,21 +677,167 @@ function StartsWhen({ w, set, call1 }) {
     );
 }
 
-function BotDetail({ step, idx, footer, onEditBot, teamBots = [] }) {
+/** A part of the bot's panel: its heading, its buttons at the right, its box. */
+function Section({ title, actions = null, children }) {
+    return (
+        <div
+            role="group"
+            aria-label={title}
+            style={{ ...col({ gap: 8 }), paddingTop: 8 }}
+        >
+            <div
+                style={row({
+                    justifyContent: "space-between",
+                    gap: 12,
+                    minHeight: actions ? 32 : undefined,
+                })}
+            >
+                <SubHeading3 as="h3" padding={false} title={title} />
+                {actions ? <div style={row({ gap: 8 })}>{actions}</div> : null}
+            </div>
+            {children}
+        </div>
+    );
+}
+
+/**
+ * Mark 99: a bot's checks and stops, in its own step panel, in the order they
+ * run: the list of its checks window (drag or up and down, what each costs).
+ * Clicking one opens its settings here, with a way back to the bot.
+ */
+function BotChecks({ name, checks, onPick, onMove, onAdd }) {
+    const [from, setFrom] = useState(null);
+    return (
+        <Changed n="99" block>
+            <Section
+                title="Checks"
+                actions={
+                    <>
+                        <Button3 size="sm" onClick={() => onAdd("stop")}>
+                            <Icon icon="plus" />
+                            Add a stop for my OK
+                        </Button3>
+                        <Button2 size="sm" onClick={() => onAdd("check")}>
+                            <Icon icon="plus" />
+                            Add a check
+                        </Button2>
+                    </>
+                }
+            >
+                <Card variant="outline" padding="p-0">
+                    {checks.length ? (
+                        <div role="list" aria-label={`${name}'s checks`}>
+                            {checks.map(({ st, i }, at) => {
+                                const m = KINDS[st.k];
+                                return (
+                                    <div
+                                        role="listitem"
+                                        key={`${st.name}-${i}`}
+                                        draggable
+                                        onDragStart={() => setFrom(i)}
+                                        onDragOver={(e) => e.preventDefault()}
+                                        onDrop={() => {
+                                            if (from !== null) onMove(from, i);
+                                            setFrom(null);
+                                        }}
+                                        onDragEnd={() => setFrom(null)}
+                                        style={{
+                                            ...row({ gap: 4 }),
+                                            paddingLeft: 12,
+                                            paddingRight: 8,
+                                            opacity: from === i ? 0.5 : 1,
+                                            borderTop: at
+                                                ? "1px solid var(--hairline)"
+                                                : undefined,
+                                        }}
+                                    >
+                                        <span
+                                            title="Drag to reorder"
+                                            aria-hidden="true"
+                                            style={{ cursor: "grab" }}
+                                        >
+                                            <Caption>⋮⋮</Caption>
+                                        </span>
+                                        <div style={{ flex: 1, minWidth: 0 }}>
+                                            <ListRow
+                                                size="sm"
+                                                className="rounded-none px-2"
+                                                onClick={() => onPick(i)}
+                                                icon={
+                                                    <FontAwesomeIcon
+                                                        icon={m.icon}
+                                                        className="h-3 w-3"
+                                                        style={{ color: m.ink }}
+                                                    />
+                                                }
+                                                title={
+                                                    <span className="text-xs font-semibold">
+                                                        {st.name}
+                                                    </span>
+                                                }
+                                                meta={costText(st)}
+                                                control={
+                                                    st.k === "check" ? (
+                                                        <Caption className="font-mono pr-2">
+                                                            {failText(st)}
+                                                        </Caption>
+                                                    ) : null
+                                                }
+                                            />
+                                        </div>
+                                        <ButtonIcon3
+                                            icon="arrow-up"
+                                            size="sm"
+                                            ariaLabel={`Move ${st.name} up`}
+                                            disabled={at === 0}
+                                            onClick={() => onMove(i, i - 1)}
+                                        />
+                                        <ButtonIcon3
+                                            icon="arrow-down"
+                                            size="sm"
+                                            ariaLabel={`Move ${st.name} down`}
+                                            disabled={at === checks.length - 1}
+                                            onClick={() => onMove(i, i + 1)}
+                                        />
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <div style={{ padding: "8px 12px" }}>
+                            <Caption block>
+                                No checks yet: {name}&apos;s work goes straight
+                                on.
+                            </Caption>
+                        </div>
+                    )}
+                </Card>
+            </Section>
+        </Changed>
+    );
+}
+
+function BotDetail({
+    step,
+    place,
+    footer,
+    onEditBot,
+    teamBots = [],
+    checks = null,
+}) {
     const t = useDashTokens();
     const [tries, setTries] = useState(3);
-    const [turns, setTurns] = useState(40);
+    const [turns, setTurns] = useState(25);
     const summary = [
         ["SOUL.md", step.soul],
         ["Skills", step.skills],
         ["Tools", step.tools],
         ["Model", "Team default · Standard"],
     ];
-    const repos = /GitHub/.test(step.tools || "");
     return (
         <>
             <DetailHead
-                kicker={`Step ${idx + 1}`}
+                kicker={place}
                 title={step.name}
                 action={
                     <Button2 title="Edit bot" size="sm" onClick={onEditBot} />
@@ -576,54 +866,31 @@ function BotDetail({ step, idx, footer, onEditBot, teamBots = [] }) {
                     ))}
                 </div>
             </Card>
-            <div style={row({ alignItems: "flex-end", gap: 16 })}>
-                <Stepper
-                    label="Number of tries"
-                    value={tries}
-                    min={0}
-                    max={9}
-                    onChange={setTries}
-                />
-                <Stepper
-                    label="Max turns per try"
-                    value={turns}
-                    min={5}
-                    max={200}
-                    step={5}
-                    onChange={setTurns}
-                />
-            </div>
-            {repos ? (
-                <Field label="Repos it works in">
+            <Changed n="99" block>
+                <div role="group" aria-label="Limits">
                     <Card variant="outline" padding="p-0">
-                        {["dash-core", "dash-electron", "dash-react"].map(
-                            (name, i) => (
-                                <div
-                                    key={name}
-                                    style={{
-                                        borderTop: i
-                                            ? "1px solid var(--hairline)"
-                                            : undefined,
-                                    }}
-                                >
-                                    <ListRow
-                                        className="rounded-none"
-                                        chosen
-                                        leading={
-                                            <Checkbox
-                                                checked
-                                                onChange={() => {}}
-                                                ariaLabel={name}
-                                            />
-                                        }
-                                        title={name}
-                                    />
-                                </div>
-                            )
-                        )}
+                        <Stepper
+                            label="Number of tries"
+                            value={tries}
+                            min={1}
+                            max={10}
+                            onChange={setTries}
+                        />
+                        <div style={{ borderTop: "1px solid var(--hairline)" }}>
+                            <Stepper
+                                label="Max turns per try"
+                                value={turns}
+                                min={5}
+                                max={200}
+                                step={5}
+                                byDefault={25}
+                                onChange={setTurns}
+                            />
+                        </div>
                     </Card>
-                </Field>
-            ) : null}
+                </div>
+            </Changed>
+            {checks}
             {footer}
         </>
     );
@@ -634,14 +901,14 @@ function BotDetail({ step, idx, footer, onEditBot, teamBots = [] }) {
  * + › A bot does work: pick a bot from this team, from your other bots or
  * the registry (it joins the team and takes this step), or make a new one.
  */
-function NewBotStep({ idx, footer, team, onMake, onPick, onFind }) {
+function NewBotStep({ place, footer, team, onMake, onPick, onFind }) {
     return (
         <>
-            <DetailHead kicker={`Step ${idx + 1}`} title="New step" />
+            <DetailHead kicker={place} title="New step" />
             <Changed n="31" block>
                 <div style={col({ gap: 8 })}>
                     <Caption block>
-                        Which bot? It lands here, as step {idx + 1}.
+                        Which bot? It lands here, as {place.toLowerCase()}.
                     </Caption>
                     <div style={row({ gap: 8 })}>
                         <Button2 size="sm" onClick={onFind}>
@@ -671,7 +938,7 @@ function NewBotStep({ idx, footer, team, onMake, onPick, onFind }) {
  * as drawn. 96 (John, 2026-12-16): + New check in the panel's header opens
  * Create on the check's ways (98); whichever way, it lands on this step.
  */
-function CheckDetail({ step, idx, footer, onMake, landed = null }) {
+function CheckDetail({ step, place, footer, onMake, landed = null }) {
     const [kind, setKind] = useState(step.kind || "lib");
     const [fail, setFail] = useState("back");
     const inLib = CHECKS.some((x) => x.name === step.name);
@@ -679,7 +946,7 @@ function CheckDetail({ step, idx, footer, onMake, landed = null }) {
     return (
         <>
             <DetailHead
-                kicker={`Step ${idx + 1}`}
+                kicker={place}
                 title={kind === "lib" && picked ? picked : step.name}
                 action={
                     <Changed n="96">
@@ -764,10 +1031,10 @@ function CheckDetail({ step, idx, footer, onMake, landed = null }) {
     );
 }
 
-function StopDetail({ step, idx, footer }) {
+function StopDetail({ step, place, footer }) {
     return (
         <>
-            <DetailHead kicker={`Step ${idx + 1}`} title={step.name} />
+            <DetailHead kicker={place} title={step.name} />
             <Field label="If nobody answers">
                 <SelectInput
                     size="sm"
@@ -1283,7 +1550,7 @@ export function DryRunWindow({ w, groups, open, onClose, onStart }) {
                 options.push(DRY_OPTIONS[next.name]);
             const r = {
                 id,
-                n: i + 1,
+                n: botNo(steps, i),
                 st,
                 included,
                 locked: needsSetup,
@@ -1309,7 +1576,7 @@ export function DryRunWindow({ w, groups, open, onClose, onStart }) {
         const botOn = botIn[owner] !== false;
         return {
             id,
-            n: i + 1,
+            n: null,
             st,
             included: botOn && !skip.includes(id),
             locked: !botOn,
@@ -1477,7 +1744,9 @@ export function DryRunWindow({ w, groups, open, onClose, onStart }) {
                                             role="listitem"
                                             style={{
                                                 ...col({ gap: 8 }),
-                                                padding: "12px 16px",
+                                                padding: r.n
+                                                    ? "12px 16px"
+                                                    : "8px 16px 8px 40px",
                                                 borderTop: i
                                                     ? "1px solid var(--hairline)"
                                                     : undefined,
@@ -1492,7 +1761,11 @@ export function DryRunWindow({ w, groups, open, onClose, onStart }) {
                                                 }}
                                             >
                                                 <Checkbox
-                                                    ariaLabel={`Run step ${r.n}: ${r.st.name}`}
+                                                    ariaLabel={
+                                                        r.n
+                                                            ? `Run step ${r.n}: ${r.st.name}`
+                                                            : `Run ${r.st.name}`
+                                                    }
                                                     checked={r.included}
                                                     disabled={r.locked}
                                                     onChange={(on) =>
@@ -1510,7 +1783,8 @@ export function DryRunWindow({ w, groups, open, onClose, onStart }) {
                                                         whiteSpace: "nowrap",
                                                     }}
                                                 >
-                                                    {r.n}. {r.st.name}
+                                                    {r.n ? `${r.n}. ` : ""}
+                                                    {r.st.name}
                                                 </span>
                                                 <Caption>
                                                     {DRY_KIND[r.st.k]}
@@ -1584,6 +1858,7 @@ const withNewCheck = (steps, s) =>
                       ? steps[s.newCheckAt - 1].name
                       : "the bot before it",
                   kind: "lib",
+                  unpicked: !s.checkLanded,
               },
               ...steps.slice(s.newCheckAt),
           ]
@@ -1600,7 +1875,7 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                 ? [SUMMARY_STEP]
                 : s.pending
                   ? [{ k: "bot", name: "New step", pending: true }]
-                  : withNewCheck(base.steps, s),
+                  : withNewCheck(s.longFlow ? LONG_STEPS : base.steps, s),
         sched: s.dash === "Inbox summary" ? !!s.summaryBot : base.sched,
         on: s.dash === "Inbox summary" ? !!s.summaryBot : base.on,
     }));
@@ -1627,7 +1902,9 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                   ? {
                         k: "check",
                         name: "New check",
-                        back: "the bot before it",
+                        back:
+                            (ownerOf([...w.steps.slice(0, i)], i - 1) || {})
+                                .name || "the bot before it",
                         // 95: a new check starts on Pick a check.
                         kind: "lib",
                     }
@@ -1638,7 +1915,8 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
     const remove = () => {
         if (typeof sel !== "number") return;
         patch({ steps: w.steps.filter((x, j) => j !== sel) });
-        pick("start");
+        // A removed check or stop leaves its bot open (mark 99).
+        pick(owner ? w.steps.indexOf(owner) : "start");
     };
     const cur = typeof sel === "number" ? w.steps[sel] : null;
     // A bot picked for the selected step: this team's, yours or the
@@ -1656,8 +1934,55 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
         steps[sel] = found;
         patch({ steps });
     };
+    // Up and down, as in the app: a check or a stop moves within its bot's
+    // list; a bot moves past the next bot, with its checks and stops.
+    const canMove = (d) => {
+        if (!cur) return false;
+        if (cur.k === "bot") {
+            const n = botNo(w.steps, sel) + d;
+            return n >= 1 && n <= botNo(w.steps, end - 1);
+        }
+        const other = w.steps[sel + d];
+        return !!other && other.k !== "bot";
+    };
+    const move = (d) => {
+        if (!canMove(d)) return;
+        if (cur.k !== "bot") {
+            const steps = [...w.steps];
+            [steps[sel], steps[sel + d]] = [steps[sel + d], steps[sel]];
+            patch({ steps });
+            pick(sel + d);
+            return;
+        }
+        const groups = [];
+        w.steps.forEach((x) => {
+            if (x.k === "bot" || !groups.length) groups.push([x]);
+            else groups[groups.length - 1].push(x);
+        });
+        const g = groups.findIndex((x) => x[0] === cur);
+        [groups[g], groups[g + d]] = [groups[g + d], groups[g]];
+        const steps = groups.flat();
+        patch({ steps });
+        pick(steps.indexOf(cur));
+    };
+    const moveCheck = (a, b) => {
+        const steps = [...w.steps];
+        const [it] = steps.splice(a, 1);
+        steps.splice(b, 0, it);
+        patch({ steps });
+    };
+    const mine =
+        cur && cur.k === "bot" && !cur.pending ? checksAt(w.steps, sel) : [];
+    const owner = cur && cur.k !== "bot" ? ownerOf(w.steps, sel) : null;
     const footer = (
-        <StepFooter onUp={() => {}} onDown={() => {}} onRemove={remove} />
+        <StepFooter
+            canUp={canMove(-1)}
+            canDown={canMove(1)}
+            onUp={() => move(-1)}
+            onDown={() => move(1)}
+            onRemove={remove}
+            what={cur && cur.k !== "bot" ? cur.k : "step"}
+        />
     );
     const disabledWhy = empty ? "Add a step first" : undefined;
     return (
@@ -1844,20 +2169,29 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                                 title={startText(w)}
                             />
                         </Block>
-                        {w.steps.map((st, i) => (
-                            <React.Fragment key={`${st.name}-${i}`}>
-                                <Gap
-                                    label={`Add a step before step ${i + 1}`}
-                                    onAdd={(k) => insert(i, k)}
-                                />
-                                <StepRow
-                                    step={st}
-                                    n={i + 1}
-                                    selected={sel === i}
-                                    onPick={() => toggle(i)}
-                                />
-                            </React.Fragment>
-                        ))}
+                        {/* Mark 99: the line is its bots; a bot's checks and
+                            stops are in its panel. */}
+                        {w.steps.map((st, i) =>
+                            st.k !== "bot" ? null : (
+                                <React.Fragment key={`${st.name}-${i}`}>
+                                    <Gap
+                                        label={`Add a step before step ${botNo(w.steps, i)}`}
+                                        kinds={i ? undefined : ["bot"]}
+                                        onAdd={(k) => insert(i, k)}
+                                    />
+                                    <StepRow
+                                        step={st}
+                                        n={botNo(w.steps, i)}
+                                        checks={checksAt(w.steps, i)}
+                                        selected={
+                                            typeof sel === "number" &&
+                                            ownerOf(w.steps, sel) === st
+                                        }
+                                        onPick={() => toggle(i)}
+                                    />
+                                </React.Fragment>
+                            )
+                        )}
                         <Changed n={empty ? "9" : "10"} block>
                             <Gap
                                 label={
@@ -1865,6 +2199,7 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                                         ? "Add the first step"
                                         : "Add a step at the end"
                                 }
+                                kinds={empty ? ["bot"] : undefined}
                                 onAdd={(k) => insert(end, k)}
                             />
                         </Changed>
@@ -1923,7 +2258,7 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                                     ) : null}
                                     {cur && cur.k === "bot" && cur.pending ? (
                                         <NewBotStep
-                                            idx={sel}
+                                            place={placeOf(w.steps, sel)}
                                             footer={footer}
                                             team={s.dash}
                                             onMake={() =>
@@ -1932,6 +2267,7 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                                                         making: "bot",
                                                         from: "step",
                                                         step: sel,
+                                                        no: botNo(w.steps, sel),
                                                     },
                                                 })
                                             }
@@ -1950,18 +2286,48 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                                                     : []
                                             }
                                             step={cur}
-                                            idx={sel}
+                                            place={placeOf(w.steps, sel)}
                                             footer={footer}
                                             onEditBot={() =>
                                                 go({ bot: cur.name })
                                             }
+                                            checks={
+                                                <BotChecks
+                                                    name={cur.name}
+                                                    checks={mine}
+                                                    onPick={pick}
+                                                    onMove={moveCheck}
+                                                    onAdd={(k) =>
+                                                        insert(
+                                                            sel +
+                                                                1 +
+                                                                mine.length,
+                                                            k
+                                                        )
+                                                    }
+                                                />
+                                            }
                                         />
+                                    ) : null}
+                                    {owner ? (
+                                        <div>
+                                            <Button3
+                                                size="sm"
+                                                ariaLabel={`Back to ${owner.name}`}
+                                                onClick={() =>
+                                                    pick(w.steps.indexOf(owner))
+                                                }
+                                            >
+                                                <Icon icon="arrow-left" />
+                                                {owner.name}
+                                            </Button3>
+                                        </div>
                                     ) : null}
                                     {cur && cur.k === "check" ? (
                                         <CheckDetail
                                             key={sel}
                                             step={cur}
-                                            idx={sel}
+                                            place={placeOf(w.steps, sel)}
                                             footer={footer}
                                             landed={
                                                 sel === s.newCheckAt
@@ -1974,6 +2340,12 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                                                         making: "check",
                                                         from: "step",
                                                         step: sel,
+                                                        owner: (
+                                                            ownerOf(
+                                                                w.steps,
+                                                                sel
+                                                            ) || {}
+                                                        ).name,
                                                     },
                                                 })
                                             }
@@ -1983,7 +2355,7 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                                         <StopDetail
                                             key={sel}
                                             step={cur}
-                                            idx={sel}
+                                            place={placeOf(w.steps, sel)}
                                             footer={footer}
                                         />
                                     ) : null}
@@ -2008,7 +2380,7 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                     <AddBotsWindow
                         team={s.dash}
                         mode="step"
-                        step={sel}
+                        step={botNo(w.steps, sel) - 1}
                         onClose={() => setFinding(false)}
                         onMake={() => {
                             setFinding(false);
@@ -2017,6 +2389,7 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                                     making: "bot",
                                     from: "step",
                                     step: sel,
+                                    no: botNo(w.steps, sel),
                                 },
                             });
                         }}

@@ -1902,7 +1902,7 @@ export function CreateWindow({ s, go }) {
                 <NewBotForm
                     s={s}
                     go={go}
-                    step={c.step || 0}
+                    step={(c.no || (c.step || 0) + 1) - 1}
                     prefill={c.prefill}
                     titleBar={
                         <SettingsModal.Title
