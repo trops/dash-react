@@ -18,9 +18,17 @@ import { SegmentedControl } from "../../Common/SegmentedControl";
 import { SelectableCard } from "../../Common/Composites/SelectableCard";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import {
+    faArrowRightArrowLeft,
+    faChevronRight,
     faCloudArrowDown,
+    faCode,
+    faCodeBranch,
+    faCodePullRequest,
     faCopy,
+    faFileLines,
+    faListCheck,
     faPenToSquare,
+    faPlug,
     faRobot,
     faTerminal,
 } from "@fortawesome/free-solid-svg-icons";
@@ -59,13 +67,30 @@ import { Changed, Icon, col, openBlocked, row } from "./Frame";
  *      yourself (Rules, Script, Tool call), a check from the registry, Copy
  *      one you have. Each ends in Save check.
  *
+ * John's fixes, 2026-12-24: the step's list says what each check uses, with an
+ * icon, and Free or AI; Dash's own starter checks are listed as Built in.
+ *
  * The kinds are the engine's (dash-core Flows/CheckKindEditor.js KINDS):
  * Rules, Script, Tool call and Command run without AI; A bot's verdict is a
  * bot judging each time. Package checks are @trops/dash-check's (they ship
  * with Dash) or a registry package's.
  */
 
-library.add(faCloudArrowDown, faCopy, faPenToSquare, faRobot, faTerminal);
+library.add(
+    faArrowRightArrowLeft,
+    faChevronRight,
+    faCloudArrowDown,
+    faCode,
+    faCodeBranch,
+    faCodePullRequest,
+    faCopy,
+    faFileLines,
+    faListCheck,
+    faPenToSquare,
+    faPlug,
+    faRobot,
+    faTerminal
+);
 
 export const CHECK_KIND = {
     rules: "Rules",
@@ -527,6 +552,41 @@ const GROUPS = [
     ["package", "From packages"],
     ["builtin", "Built in"],
 ];
+// Dash's own starter checks have no @owner/name to install: built in.
+const isStarter = (x) => x.source === "package" && !x.pkg.id.startsWith("@");
+const groupOf = (x) => (isStarter(x) ? "builtin" : x.source);
+
+/** What a check uses: its icon and its word, as the app works it out. */
+const JIRA = ["plug", "Jira"];
+const GITHUB = ["code-pull-request", "GitHub"];
+const COMMAND = ["terminal", "Command"];
+const HANDOFF = ["arrow-right-arrow-left", "Handoff"];
+const GIT = ["code-branch", "Git"];
+const SCRIPT = ["code", "Script"];
+const USES_BY_NAME = {
+    "Validate doesn't rewrite files": COMMAND,
+    "Node tests pass": COMMAND,
+    "The test script is real": ["file-lines", "Files"],
+    "It checked the work isn't already done": HANDOFF,
+    "Nothing is left for the user to decide": HANDOFF,
+    "The handoff has these keys": HANDOFF,
+    "It accounted for work finished since the ticket was filed": JIRA,
+    "Jira ticket exists": JIRA,
+    "Github issue exists": ["plug", "GitHub"],
+    "The PR has the latest base": GITHUB,
+    "The PR's CI passed": GITHUB,
+    "Plan has sections": SCRIPT,
+    "Changelog has an entry": SCRIPT,
+};
+const USES_BY_KIND = {
+    rules: ["list-check", "Rules"],
+    script: SCRIPT,
+    command: COMMAND,
+    tool: JIRA,
+    bot: ["robot", "A bot judges"],
+};
+export const usesOf = (x) =>
+    USES_BY_NAME[x.name] || USES_BY_KIND[x.kind] || GIT;
 
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
@@ -675,10 +735,10 @@ export function Inputs({ check }) {
     );
 }
 
-const kickerOf = (x) =>
+export const kickerOf = (x) =>
     x.source === "yours"
         ? "Your check"
-        : x.source === "package"
+        : x.source === "package" && !isStarter(x)
           ? `From a package · ${x.pkg.id}`
           : "Built in · ships with Dash";
 
@@ -776,7 +836,7 @@ export function useChecksPage({ s, go }) {
                 }}
             >
                 {GROUPS.map(([key, label]) => {
-                    const items = shown.filter((x) => x.source === key);
+                    const items = shown.filter((x) => groupOf(x) === key);
                     return (
                         <div
                             key={key}
@@ -805,6 +865,8 @@ export function useChecksPage({ s, go }) {
                                                 <Changed n="97">
                                                     {`came with ${x.came}`}
                                                 </Changed>
+                                            ) : isStarter(x) ? (
+                                                usesOf(x)[1]
                                             ) : x.source === "package" ? (
                                                 x.pkg.id
                                             ) : (
@@ -964,9 +1026,11 @@ export function useChecksPage({ s, go }) {
                         )}
                         {!mine ? (
                             <Caption>
-                                {x.source === "package"
-                                    ? "From a package: read only. Use it on any step and fill in its inputs there, or Duplicate it to change it."
-                                    : "Built in: read only. Use it on any step and fill in its inputs there, or Duplicate it to change it."}
+                                {isStarter(x)
+                                    ? "Built in: read only. Use it on any step as it is, or Duplicate it to change it."
+                                    : x.source === "package"
+                                      ? "From a package: read only. Use it on any step as it is, or Duplicate it to change it."
+                                      : "Built in: read only. Use it on any step and fill in its inputs there, or Duplicate it to change it."}
                             </Caption>
                         ) : null}
                     </div>
@@ -1296,114 +1360,136 @@ export function useChecksPage({ s, go }) {
 
 /* ---- Workflow › a check step › Pick a check (marks 95, 96) ------------------ */
 
+// A long list to read: softer than a title, with the rest quieter.
+const SOFT = { color: "var(--text-2)" };
+const QUIET = { color: "var(--text-3)" };
+const LINE = { borderTop: "1px solid var(--hairline)" };
+
 /**
- * The library, grouped by source, in a step's panel. Picking one puts it
- * on the step. A new one is made with the panel header's + New check (96).
+ * The library, grouped by source, in a bot's panel (95). A click opens that
+ * check's page; nothing is on the bot until Add check there. It takes the
+ * height that's left in the panel, and scrolls.
  */
-export function CheckPicker({ picked, onPick, extra = null }) {
-    const t = useDashTokens();
+export function CheckPicker({ seen = null, onPick }) {
     const [query, setQuery] = useState("");
-    const lib = extra ? [extra, ...CHECKS] : CHECKS;
     const q = query.trim().toLowerCase();
-    const shown = lib.filter((x) => !q || x.name.toLowerCase().includes(q));
-    const cur = lib.find((x) => x.name === picked) || null;
+    const shown = CHECKS.filter((x) => !q || x.name.toLowerCase().includes(q));
+    const meta = (x) =>
+        [
+            usesOf(x)[1],
+            x.came
+                ? `came with ${x.came}`
+                : groupOf(x) === "package"
+                  ? x.pkg.id
+                  : null,
+        ]
+            .filter(Boolean)
+            .join(" · ");
     return (
-        <div style={col({ gap: 12 })}>
-            <Changed n="95" block>
-                <div style={col({ gap: 8 })}>
-                    <SearchInput
-                        placeholder="Find a check"
-                        ariaLabel="Find a check"
-                        value={query}
-                        onChange={setQuery}
-                    />
-                    <Card variant="outline" padding="p-1">
-                        <div
-                            style={{
-                                maxHeight: 268,
-                                overflow: "auto",
-                                // As the app's global thin scrollbar.
-                                scrollbarWidth: "thin",
-                            }}
-                        >
-                            {GROUPS.map(([key, label]) => {
-                                const items = shown.filter(
-                                    (x) => x.source === key
-                                );
-                                return (
-                                    <div key={key}>
-                                        <div
-                                            style={{
-                                                ...row({
-                                                    justifyContent:
-                                                        "space-between",
-                                                }),
-                                                padding: "8px 8px 2px",
-                                            }}
-                                        >
-                                            <SectionLabel text={label} />
-                                            <Caption>{items.length}</Caption>
-                                        </div>
-                                        {items.map((x) => (
-                                            <ListRow
-                                                key={x.name}
-                                                size="sm"
-                                                title={x.name}
-                                                meta={
-                                                    x === extra
-                                                        ? "Just made"
-                                                        : x.came
-                                                          ? `came with ${x.came}`
-                                                          : CHECK_KIND[x.kind]
-                                                }
-                                                selected={x.name === picked}
-                                                onClick={() => onPick(x.name)}
-                                            />
-                                        ))}
-                                        {!items.length ? (
-                                            <div
-                                                style={{
-                                                    padding: "2px 8px 6px",
-                                                }}
-                                            >
-                                                <Caption block>
-                                                    {q
-                                                        ? "None match."
-                                                        : "None yet."}
-                                                </Caption>
-                                            </div>
-                                        ) : null}
+        <Changed n="95" fill>
+            <div style={{ ...col({ gap: 8 }), flex: "1 0 auto" }}>
+                <SearchInput
+                    placeholder="Find a check"
+                    ariaLabel="Find a check"
+                    value={query}
+                    onChange={setQuery}
+                />
+                <div
+                    style={{
+                        position: "relative",
+                        flex: "1 0 auto",
+                        minHeight: 268,
+                    }}
+                >
+                    <div
+                        style={{
+                            position: "absolute",
+                            inset: 0,
+                            overflow: "auto",
+                            // As the app's global thin scrollbar.
+                            scrollbarWidth: "thin",
+                            border: "1px solid var(--hairline-strong)",
+                            borderRadius: "var(--r-lg)",
+                        }}
+                    >
+                        {GROUPS.map(([key, label], at) => {
+                            const items = shown.filter(
+                                (x) => groupOf(x) === key
+                            );
+                            return (
+                                <div key={key}>
+                                    <div
+                                        className="px-3 pt-3 pb-1.5"
+                                        style={{
+                                            ...row({
+                                                justifyContent: "space-between",
+                                            }),
+                                            ...(at ? LINE : {}),
+                                        }}
+                                    >
+                                        <SectionLabel text={label} />
+                                        <span className="text-xs" style={QUIET}>
+                                            {items.length}
+                                        </span>
                                     </div>
-                                );
-                            })}
-                        </div>
-                    </Card>
+                                    {items.map((x) => (
+                                        <div key={x.name} style={LINE}>
+                                            <ListRow
+                                                className="rounded-none"
+                                                size="sm"
+                                                icon={
+                                                    <FontAwesomeIcon
+                                                        icon={usesOf(x)[0]}
+                                                        className="h-3.5 w-3.5"
+                                                        style={QUIET}
+                                                    />
+                                                }
+                                                title={
+                                                    <span style={SOFT}>
+                                                        {x.name}
+                                                    </span>
+                                                }
+                                                meta={
+                                                    <span style={QUIET}>
+                                                        {meta(x)}
+                                                    </span>
+                                                }
+                                                ariaLabel={x.name}
+                                                selected={x.name === seen}
+                                                onClick={() => onPick(x)}
+                                                control={
+                                                    <span
+                                                        className="flex items-center gap-3 pr-3 text-xs"
+                                                        style={QUIET}
+                                                    >
+                                                        {x.kind === "bot"
+                                                            ? "AI"
+                                                            : "Free"}
+                                                        <FontAwesomeIcon
+                                                            icon="chevron-right"
+                                                            className="h-3 w-3"
+                                                        />
+                                                    </span>
+                                                }
+                                            />
+                                        </div>
+                                    ))}
+                                    {!items.length ? (
+                                        <div className="px-3 py-2" style={LINE}>
+                                            <Caption block>
+                                                {q
+                                                    ? "None match."
+                                                    : "None yet."}
+                                            </Caption>
+                                        </div>
+                                    ) : null}
+                                </div>
+                            );
+                        })}
+                    </div>
                 </div>
-            </Changed>
-            {cur ? (
-                <div style={col({ gap: 8 })}>
-                    <span className={`text-sm ${t.text}`}>{cur.what}</span>
-                    <KindLine check={cur} />
-                    {cur.inputs.map(([k, what, def]) => (
-                        <div key={k} style={col({ gap: 4 })}>
-                            <span className={`text-xs font-semibold ${t.text}`}>
-                                {what}
-                            </span>
-                            <InputText
-                                ariaLabel={what}
-                                value={def}
-                                onChange={() => {}}
-                            />
-                        </div>
-                    ))}
-                </div>
-            ) : (
-                <Caption block>
-                    Pick one above. A check runs on this step&apos;s work before
-                    the job goes on.
-                </Caption>
-            )}
-        </div>
+            </div>
+        </Changed>
     );
 }
 

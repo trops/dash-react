@@ -161,6 +161,8 @@ export function Changed({
     block = false,
     inside = false,
     beside = false,
+    // Takes the height that's left, as what it's around does.
+    fill = false,
     children,
 }) {
     const on = useContext(MarksContext);
@@ -170,7 +172,8 @@ export function Changed({
             data-change={n}
             style={{
                 position: "relative",
-                display: block ? "block" : "inline-flex",
+                display: fill ? "flex" : block ? "block" : "inline-flex",
+                ...(fill ? { flexDirection: "column", flex: "1 0 auto" } : {}),
                 outline: "2px solid var(--red)",
                 outlineOffset: 4,
                 borderRadius: 8,
