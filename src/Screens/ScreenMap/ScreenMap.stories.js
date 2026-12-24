@@ -681,16 +681,16 @@ export const CreateCheckSaved = story(
 );
 
 export const WorkflowNewCheck = story(
-    { screen: "workflow", sel: 3, newCheckAt: 3 },
+    { screen: "workflow", sel: 3, newCheckAt: 4 },
     { call1: "B" },
-    "Change to the approved DASH-337 board. 95 + › Check the work: a new check step starts on Pick a check, which lists the library grouped by source (Your checks · From packages · Built in) with a search; the picked check's inputs follow. 96 + New check in the panel's header, across from the step's title (as Settings' + New check), opens Create on the check's ways. Run a command and A bot's verdict are as drawn."
+    "Change to the approved DASH-337 board. 95 + › Check the work opens Add a check in that bot's panel: Pick a check lists the library grouped by source (Your checks · From packages · Built in) with a search, what each check uses, and Free or AI. A click opens that check's page; nothing is on the bot until Add check there (John, 2026-12-24). 96 + New check in the panel's header, across from the step's title (as Settings' + New check), opens Create on the check's ways. Run a command and A bot's verdict are as drawn."
 );
 
 export const WorkflowNewCheckMake = story(
     {
         screen: "workflow",
         sel: 3,
-        newCheckAt: 3,
+        newCheckAt: 4,
         create: { making: "check", from: "step", step: 3, owner: "Planner" },
     },
     {},
@@ -701,11 +701,11 @@ export const WorkflowNewCheckLanded = story(
     {
         screen: "workflow",
         sel: 3,
-        newCheckAt: 3,
+        newCheckAt: 4,
         checkLanded: "Plan lists files and their tests",
     },
     { call1: "B" },
-    "96 After Save check and Done (any way): the new check is in Planner's checks, picked in Pick a check under Your checks (Just made), with its inputs. It's in Settings › Workflow checks too."
+    "96 After Save check and Done (any way): the new check's page opens, with its name, its settings and If it fails; Add check puts it in Planner's checks. It's in Settings › Workflow checks too."
 );
 
 // ---- One bot on many teams (John, 2026-12-11) ------------------------------------

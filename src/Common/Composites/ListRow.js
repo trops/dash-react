@@ -104,7 +104,7 @@ export const ListRow = ({
                 {...(!onClick && toggle ? expandAria : {})}
                 aria-current={selected || ariaCurrent ? "true" : undefined}
                 aria-label={ariaLabel || undefined}
-                className={`dr-list-row-main flex-1 min-w-0 flex flex-row ${twoLines ? "items-start" : "items-center"} gap-2.5 ${leading || flush ? "pl-1" : "pl-3"} pr-3 ${size === "lg" ? "py-4" : size === "sm" ? "py-1.5" : "py-2"} text-left`}
+                className={`dr-list-row-main flex-1 min-w-0 flex flex-row ${twoLines ? "items-start" : "items-center"} gap-2.5 ${leading ? "pl-2" : flush ? "pl-1" : "pl-3"} pr-3 ${size === "lg" ? "py-4" : size === "sm" ? "py-1.5" : "py-2"} text-left`}
             >
                 {icon ? (
                     <span

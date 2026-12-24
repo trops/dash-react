@@ -201,3 +201,14 @@ Approved by name; drawn so the story check matches the app:
 - ⓘ notes (dash-react `HelpTip`, `Field help`) on Dashboard settings › General (Folder, Theme, Scrollable, Pinned sidebar), Connections' "This dashboard uses", Team's Budget and "Wait for approvals up to", the bot's "When … wants to change something" and "Max turns per try".
 - General's Folder: "You have no folders yet. Make a folder" when there are none.
 - The lead's tile on the Team page is the other tiles' size; a list row's details open in an inset box.
+
+## Dash Test fixes, batch 3 (John, 2026-12-23 and 24)
+
+Approved in Dash Test; drawn so the story check matches the app:
+
+- Workflow: the details panel is always the full height, its last row at the bottom. A picked block has one outline in the accent: no glow, no coloured edge. A bot's name is 14px.
+- A bot's checks: a trash on each row, beside ↑ ↓.
+- Adding a check takes two steps: Add a check (the list), then that check's page with **Cancel** and **Add check**. The list is softer to read and says what each check uses (Jira, Git, Command, …), with an icon, and Free or AI.
+- A check on a bot: its changes wait for **Save** (or **Discard**). One of yours has its name to change; a package's or a built-in one is read only, with **Duplicate**.
+- Dash's own starter checks are listed under Built in.
+- Lists everywhere: the second line is quieter than the first, and an open row's details box keeps clear of the list's edges.

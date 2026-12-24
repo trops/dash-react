@@ -21,7 +21,14 @@ import { SubHeading, SubHeading3 } from "../../Common/Text/Heading";
 import { Caption } from "../../Common/Text/Caption";
 import { useDashTokens } from "../../Hooks/useDashTokens";
 import { AddBotsWindow, TeamBotChoices, choiceFor } from "./Bots";
-import { CHECKS, CheckPicker, MADE_CHECK } from "./AppChecks";
+import {
+    CHECKS,
+    CheckPicker,
+    KindLine,
+    MADE_CHECK,
+    Runs,
+    kickerOf,
+} from "./AppChecks";
 import {
     BackTo,
     Changed,
@@ -210,21 +217,18 @@ const KINDS = {
     bot: {
         icon: "diamond",
         label: "A bot does work",
-        bar: "var(--accent)",
         tile: "var(--accent-soft)",
         ink: "var(--accent-text)",
     },
     check: {
         icon: "check",
         label: "Check the work",
-        bar: "var(--green)",
         tile: "var(--green-soft)",
         ink: "var(--green)",
     },
     stop: {
         icon: "pause",
         label: "Stop for my OK",
-        bar: "var(--amber)",
         tile: "var(--amber-soft)",
         ink: "var(--amber)",
     },
@@ -296,17 +300,14 @@ function KindIcon({ icon, tile, ink }) {
     );
 }
 
-function Block({ bar = null, dashed = false, selected, children }) {
+/** Picked: its outline in the accent, and nothing else (John, 2026-12-24). */
+function Block({ dashed = false, selected, children }) {
     return (
         <div
             className="overflow-hidden shrink-0"
             style={{
                 border: `1px ${dashed ? "dashed" : "solid"} ${selected ? "var(--accent)" : "var(--hairline-strong)"}`,
-                borderLeft: bar ? `3px solid ${bar}` : undefined,
                 borderRadius: 10,
-                boxShadow: selected
-                    ? "0 0 0 4px var(--accent-soft)"
-                    : undefined,
             }}
         >
             {children}
@@ -347,12 +348,9 @@ function Gap({ label, onAdd, kinds = Object.keys(KINDS) }) {
 function StepRow({ step, n, selected, onPick, checks = [] }) {
     const m = KINDS[step.k];
     const stops = checks.filter(({ st }) => st.k === "stop").length;
-    // A new check counts once one is picked: until then nothing is saved.
-    const many = checks.filter(
-        ({ st }) => st.k !== "stop" && !st.unpicked
-    ).length;
+    const many = checks.length - stops;
     return (
-        <Block bar={m.bar} selected={selected}>
+        <Block selected={selected}>
             <ListRow
                 className="rounded-none px-2 py-1"
                 onClick={onPick}
@@ -373,7 +371,9 @@ function StepRow({ step, n, selected, onPick, checks = [] }) {
                     </span>
                 }
                 title={
-                    <span className="text-xs font-semibold">{step.name}</span>
+                    <span className="font-semibold" style={{ fontSize: 14 }}>
+                        {step.name}
+                    </span>
                 }
                 control={
                     checks.length ? (
@@ -456,14 +456,34 @@ function Stepper({ label, value, onChange, min, max, step = 1, byDefault }) {
     );
 }
 
-function DetailHead({ kicker, title, action = null }) {
+function DetailHead({ kicker, title, action = null, onTitle = null }) {
     return (
-        <div style={row({ justifyContent: "space-between", gap: 12 })}>
-            <div style={col()}>
+        <div
+            style={row({
+                justifyContent: "space-between",
+                alignItems: "flex-end",
+                gap: 12,
+            })}
+        >
+            <div
+                style={{
+                    ...col(onTitle ? { gap: 4 } : undefined),
+                    minWidth: 0,
+                    flex: onTitle ? 1 : undefined,
+                }}
+            >
                 <SectionLabel variant="sans" weight="regular" className="pt-1">
                     {kicker}
                 </SectionLabel>
-                <SubHeading3 as="h2" padding={false} title={title} />
+                {onTitle ? (
+                    <InputText
+                        ariaLabel="Name"
+                        value={title}
+                        onChange={onTitle}
+                    />
+                ) : (
+                    <SubHeading3 as="h2" padding={false} title={title} />
+                )}
             </div>
             {action}
         </div>
@@ -477,6 +497,8 @@ function StepFooter({
     onDown,
     onRemove,
     what = "step",
+    // Its Discard and Save, at the right; Remove then goes beside ↑ ↓.
+    children = null,
 }) {
     return (
         <div
@@ -484,6 +506,8 @@ function StepFooter({
                 gap: 8,
                 paddingTop: 12,
                 borderTop: "1px solid var(--hairline)",
+                // At the bottom of the full-height panel.
+                marginTop: "auto",
             })}
         >
             <ButtonIcon3
@@ -502,13 +526,15 @@ function StepFooter({
                 disabled={!canDown}
                 onClick={onDown}
             />
-            <div style={{ flex: 1 }} />
+            {children ? null : <div style={{ flex: 1 }} />}
             <Button3
                 title={`Remove ${what}`}
                 size="sm"
                 danger="text"
                 onClick={onRemove}
             />
+            {children ? <div style={{ flex: 1 }} /> : null}
+            {children}
         </div>
     );
 }
@@ -702,10 +728,18 @@ function Section({ title, actions = null, children }) {
 
 /**
  * Mark 99: a bot's checks and stops, in its own step panel, in the order they
- * run: the list of its checks window (drag or up and down, what each costs).
+ * run: drag or up and down, what each costs, and a trash to remove it.
  * Clicking one opens its settings here, with a way back to the bot.
  */
-function BotChecks({ name, checks, onPick, onMove, onAdd }) {
+function BotChecks({
+    name,
+    checks,
+    added = null,
+    onPick,
+    onMove,
+    onRemove,
+    onAdd,
+}) {
     const [from, setFrom] = useState(null);
     return (
         <Changed n="99" block>
@@ -742,62 +776,77 @@ function BotChecks({ name, checks, onPick, onMove, onAdd }) {
                                         }}
                                         onDragEnd={() => setFrom(null)}
                                         style={{
-                                            ...row({ gap: 4 }),
-                                            paddingLeft: 12,
-                                            paddingRight: 8,
                                             opacity: from === i ? 0.5 : 1,
                                             borderTop: at
                                                 ? "1px solid var(--hairline)"
                                                 : undefined,
                                         }}
                                     >
-                                        <span
-                                            title="Drag to reorder"
-                                            aria-hidden="true"
-                                            style={{ cursor: "grab" }}
-                                        >
-                                            <Caption>⋮⋮</Caption>
-                                        </span>
-                                        <div style={{ flex: 1, minWidth: 0 }}>
-                                            <ListRow
-                                                size="sm"
-                                                className="rounded-none px-2"
-                                                onClick={() => onPick(i)}
-                                                icon={
-                                                    <FontAwesomeIcon
-                                                        icon={m.icon}
-                                                        className="h-3 w-3"
-                                                        style={{ color: m.ink }}
-                                                    />
-                                                }
-                                                title={
-                                                    <span className="text-xs font-semibold">
-                                                        {st.name}
-                                                    </span>
-                                                }
-                                                meta={costText(st)}
-                                                control={
-                                                    st.k === "check" ? (
-                                                        <Caption className="font-mono pr-2">
+                                        <ListRow
+                                            size="sm"
+                                            className="rounded-none pr-2"
+                                            leading={
+                                                <span
+                                                    title="Drag to reorder"
+                                                    aria-hidden="true"
+                                                    style={{ cursor: "grab" }}
+                                                >
+                                                    <Caption>⋮⋮</Caption>
+                                                </span>
+                                            }
+                                            selected={i === added}
+                                            onClick={() => onPick(i)}
+                                            icon={
+                                                <FontAwesomeIcon
+                                                    icon={m.icon}
+                                                    className="h-3 w-3"
+                                                    style={{ color: m.ink }}
+                                                />
+                                            }
+                                            title={
+                                                <span className="text-xs font-semibold">
+                                                    {st.name}
+                                                </span>
+                                            }
+                                            meta={costText(st)}
+                                            control={
+                                                <div style={row({ gap: 4 })}>
+                                                    {st.k === "check" ? (
+                                                        <Caption className="font-mono whitespace-nowrap pr-2">
                                                             {failText(st)}
                                                         </Caption>
-                                                    ) : null
-                                                }
-                                            />
-                                        </div>
-                                        <ButtonIcon3
-                                            icon="arrow-up"
-                                            size="sm"
-                                            ariaLabel={`Move ${st.name} up`}
-                                            disabled={at === 0}
-                                            onClick={() => onMove(i, i - 1)}
-                                        />
-                                        <ButtonIcon3
-                                            icon="arrow-down"
-                                            size="sm"
-                                            ariaLabel={`Move ${st.name} down`}
-                                            disabled={at === checks.length - 1}
-                                            onClick={() => onMove(i, i + 1)}
+                                                    ) : null}
+                                                    <ButtonIcon3
+                                                        icon="arrow-up"
+                                                        size="sm"
+                                                        ariaLabel={`Move ${st.name} up`}
+                                                        disabled={at === 0}
+                                                        onClick={() =>
+                                                            onMove(i, i - 1)
+                                                        }
+                                                    />
+                                                    <ButtonIcon3
+                                                        icon="arrow-down"
+                                                        size="sm"
+                                                        ariaLabel={`Move ${st.name} down`}
+                                                        disabled={
+                                                            at ===
+                                                            checks.length - 1
+                                                        }
+                                                        onClick={() =>
+                                                            onMove(i, i + 1)
+                                                        }
+                                                    />
+                                                    <ButtonIcon3
+                                                        icon="trash"
+                                                        size="sm"
+                                                        ariaLabel={`Remove ${st.name}`}
+                                                        onClick={() =>
+                                                            onRemove(i)
+                                                        }
+                                                    />
+                                                </div>
+                                            }
                                         />
                                     </div>
                                 );
@@ -931,26 +980,83 @@ function NewBotStep({ place, footer, team, onMake, onPick, onFind }) {
     );
 }
 
+const FAILS = [
+    { value: "back", label: "Send back" },
+    { value: "ask", label: "Ask me" },
+    { value: "keep", label: "Keep going" },
+    { value: "stop", label: "Stop the job" },
+];
+
+function IfItFails({ fail, onFail, back }) {
+    return (
+        <Card variant="outline" title="If it fails" padding="px-4 pt-2 pb-4">
+            <div style={col({ gap: 12 })}>
+                <SegmentedControl
+                    ariaLabel="If it fails"
+                    size="sm"
+                    value={fail}
+                    onChange={onFail}
+                    options={FAILS}
+                />
+                {fail === "back" ? (
+                    <Field label="To">
+                        <SelectInput
+                            size="sm"
+                            ariaLabel="Send back to"
+                            value={back}
+                            options={[{ value: back, label: back }]}
+                        />
+                    </Field>
+                ) : null}
+            </div>
+        </Card>
+    );
+}
+
+/** A new check's last row: Cancel, and Add check, which puts it on the bot. */
+function AddFooter({ why = null, onCancel, onAdd }) {
+    return (
+        <div
+            style={{
+                ...row({ justifyContent: "flex-end", gap: 8 }),
+                paddingTop: 12,
+                borderTop: "1px solid var(--hairline)",
+                marginTop: "auto",
+            }}
+        >
+            <Button3 title="Cancel" size="sm" onClick={onCancel} />
+            <Button
+                title="Add check"
+                size="sm"
+                disabled={!!why}
+                tooltip={why || undefined}
+                onClick={onAdd}
+            />
+        </div>
+    );
+}
+
 /**
- * A check step. 95 (DASH-350, a change to the approved DASH-337 board):
- * Pick a check lists the library (Settings › Workflow checks) grouped by
- * source, and a new check step starts on it. Run a command and A bot's verdict are
- * as drawn. 96 (John, 2026-12-16): + New check in the panel's header opens
- * Create on the check's ways (98); whichever way, it lands on this step.
+ * A new check's first page (95, 96). Pick a check lists the library: a click
+ * opens that check's page. Run a command and A bot's verdict have their
+ * settings here. Nothing is on the bot until Add check (John, 2026-12-24).
  */
-function CheckDetail({ step, place, footer, onMake, landed = null }) {
-    const [kind, setKind] = useState(step.kind || "lib");
+function AddCheckPanel({ owner, seen, onPick, onMake, onCancel, onAdd }) {
+    const [kind, setKind] = useState("lib");
+    const [cmd, setCmd] = useState("");
     const [fail, setFail] = useState("back");
-    const inLib = CHECKS.some((x) => x.name === step.name);
-    const [picked, setPicked] = useState(landed || (inLib ? step.name : null));
     return (
         <>
             <DetailHead
-                kicker={place}
-                title={kind === "lib" && picked ? picked : step.name}
+                kicker={`${owner} · new check`}
+                title="Add a check"
                 action={
                     <Changed n="96">
-                        <Button2 size="sm" onClick={onMake}>
+                        <Button2
+                            size="sm"
+                            ariaLabel="New check"
+                            onClick={onMake}
+                        >
                             <Icon icon="plus" />
                             New check
                         </Button2>
@@ -968,19 +1074,16 @@ function CheckDetail({ step, place, footer, onMake, landed = null }) {
                     { value: "bot", label: "A bot's verdict" },
                 ]}
             />
+            {kind === "lib" ? (
+                <CheckPicker seen={seen} onPick={onPick} />
+            ) : null}
             {kind === "cmd" ? (
                 <InputText
                     ariaLabel="Command"
-                    value={step.cmd || "npm test"}
-                    onChange={() => {}}
+                    placeholder="npm test"
+                    value={cmd}
+                    onChange={setCmd}
                     inputClassName="font-mono"
-                />
-            ) : null}
-            {kind === "lib" ? (
-                <CheckPicker
-                    picked={picked}
-                    onPick={setPicked}
-                    extra={landed ? { ...MADE_CHECK, name: landed } : null}
                 />
             ) : null}
             {kind === "bot" ? (
@@ -994,39 +1097,141 @@ function CheckDetail({ step, place, footer, onMake, landed = null }) {
                     <Caption>passes when it approves</Caption>
                 </div>
             ) : null}
-            <Card
-                variant="outline"
-                title="If it fails"
-                padding="px-4 pt-2 pb-4"
-            >
-                <div style={col({ gap: 12 })}>
-                    <SegmentedControl
-                        ariaLabel="If it fails"
-                        size="sm"
-                        value={fail}
-                        onChange={setFail}
-                        options={[
-                            { value: "back", label: "Send back" },
-                            { value: "ask", label: "Ask me" },
-                            { value: "keep", label: "Keep going" },
-                            { value: "stop", label: "Stop the job" },
-                        ]}
+            {kind !== "lib" ? (
+                <>
+                    <IfItFails fail={fail} onFail={setFail} back={owner} />
+                    <AddFooter
+                        why={
+                            kind === "cmd" && !cmd.trim()
+                                ? "Type a command first"
+                                : null
+                        }
+                        onCancel={onCancel}
+                        onAdd={() =>
+                            onAdd(
+                                kind === "cmd"
+                                    ? "Command passes"
+                                    : "Review approved"
+                            )
+                        }
                     />
-                    {fail === "back" ? (
-                        <Field label="To">
-                            <SelectInput
-                                size="sm"
-                                ariaLabel="Send back to"
-                                value={step.back}
-                                options={[
-                                    { value: step.back, label: step.back },
-                                ]}
-                            />
-                        </Field>
+                </>
+            ) : null}
+        </>
+    );
+}
+
+/**
+ * One check: what it checks, its settings and If it fails. A package's or a
+ * built-in one is read only, with Duplicate for a copy of yours. `onAdd`: it's
+ * new; else its changes wait for Save (John, 2026-12-24).
+ */
+function CheckPage({ check, place, back, footer, onAdd = null, onCancel }) {
+    const t = useDashTokens();
+    const mine = check.source === "yours";
+    const [name, setName] = useState(check.name);
+    const [fail, setFail] = useState("back");
+    const inputs =
+        check.kind === "command"
+            ? [["command", "Command", check.runs.join("\n")], ...check.inputs]
+            : check.inputs;
+    const [vals, setVals] = useState(() =>
+        Object.fromEntries(inputs.map(([k, , def]) => [k, def]))
+    );
+    const dirty =
+        name !== check.name ||
+        fail !== "back" ||
+        inputs.some(([k, , def]) => vals[k] !== def);
+    const discard = () => {
+        setName(check.name);
+        setFail("back");
+        setVals(Object.fromEntries(inputs.map(([k, , def]) => [k, def])));
+    };
+    return (
+        <>
+            <DetailHead
+                kicker={place}
+                title={name}
+                onTitle={mine ? setName : null}
+                action={
+                    mine ? null : (
+                        <Button2 size="sm" ariaLabel="Duplicate">
+                            <Icon icon="clone" />
+                            Duplicate
+                        </Button2>
+                    )
+                }
+            />
+            <Card variant="outline" padding="px-4 py-3">
+                <div style={col({ gap: 8 })}>
+                    <div style={col({ gap: 4 })}>
+                        <span className={`text-xs ${t.muted}`}>
+                            What it checks
+                        </span>
+                        <span className={`text-sm ${t.text}`}>
+                            {check.what}
+                        </span>
+                    </div>
+                    {["rules", "script"].includes(check.kind) ? (
+                        <Runs check={check} />
                     ) : null}
+                    <KindLine check={check} />
+                    {mine ? null : (
+                        <Caption block>
+                            {`${kickerOf(check).split(" · ")[0]}: read only. Use it as it is, or duplicate it to change it.`}
+                        </Caption>
+                    )}
                 </div>
             </Card>
-            {footer}
+            {inputs.length ? (
+                <div role="group" aria-label="Settings" style={col({ gap: 8 })}>
+                    <SubHeading3 as="h3" padding={false} title="Settings" />
+                    <Card variant="outline" padding="p-0">
+                        {inputs.map(([k, label], at) => (
+                            <div
+                                key={k}
+                                className="grid items-center gap-3 px-3 py-2"
+                                style={{
+                                    gridTemplateColumns:
+                                        "minmax(0,2fr) minmax(0,3fr)",
+                                    borderTop: at
+                                        ? "1px solid var(--hairline)"
+                                        : undefined,
+                                }}
+                            >
+                                <span className="text-sm">{label}</span>
+                                {mine ? (
+                                    <InputText
+                                        ariaLabel={label}
+                                        value={vals[k]}
+                                        onChange={(v) =>
+                                            setVals((x) => ({ ...x, [k]: v }))
+                                        }
+                                    />
+                                ) : (
+                                    <span className={`text-sm ${t.muted}`}>
+                                        {vals[k] || "None"}
+                                    </span>
+                                )}
+                            </div>
+                        ))}
+                    </Card>
+                </div>
+            ) : null}
+            <IfItFails fail={fail} onFail={setFail} back={back} />
+            {onAdd ? (
+                <AddFooter onCancel={onCancel} onAdd={() => onAdd(name)} />
+            ) : (
+                <StepFooter {...footer} what="check">
+                    <Button3
+                        title="Discard"
+                        size="sm"
+                        disabled={!dirty}
+                        onClick={discard}
+                    />
+                    <Button title="Save" size="sm" disabled={!dirty} />
+                </StepFooter>
+            )}
         </>
     );
 }
@@ -1846,24 +2051,6 @@ export function DryRunWindow({ w, groups, open, onClose, onStart }) {
 
 // ---- The screen ---------------------------------------------------------------
 
-/** A new check step at s.newCheckAt (96: the one a new check lands on). */
-const withNewCheck = (steps, s) =>
-    typeof s.newCheckAt === "number"
-        ? [
-              ...steps.slice(0, s.newCheckAt),
-              {
-                  k: "check",
-                  name: s.checkLanded || "New check",
-                  back: steps[s.newCheckAt - 1]
-                      ? steps[s.newCheckAt - 1].name
-                      : "the bot before it",
-                  kind: "lib",
-                  unpicked: !s.checkLanded,
-              },
-              ...steps.slice(s.newCheckAt),
-          ]
-        : steps.slice();
-
 export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
     const lead = LEADS[s.dash];
     const base = WORKFLOWS[s.dash];
@@ -1875,7 +2062,7 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                 ? [SUMMARY_STEP]
                 : s.pending
                   ? [{ k: "bot", name: "New step", pending: true }]
-                  : withNewCheck(s.longFlow ? LONG_STEPS : base.steps, s),
+                  : (s.longFlow ? LONG_STEPS : base.steps).slice(),
         sched: s.dash === "Inbox summary" ? !!s.summaryBot : base.sched,
         on: s.dash === "Inbox summary" ? !!s.summaryBot : base.on,
     }));
@@ -1886,8 +2073,29 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
     );
     const groups = setupGroups(s.dash, w.steps);
     const problems = setupProblems(groups, open);
-    const sel = s.sel === undefined ? "start" : s.sel;
-    const pick = (v) => set({ sel: v });
+    // A new check for the bot before `adding`: `draft` is the one whose page
+    // is open. Nothing is on the bot until Add check.
+    const [adding, setAdding] = useState(
+        typeof s.newCheckAt === "number" ? s.newCheckAt : null
+    );
+    const [draft, setDraft] = useState(
+        s.checkLanded ? { ...MADE_CHECK, name: s.checkLanded } : null
+    );
+    const [seen, setSeen] = useState(null);
+    const [added, setAdded] = useState(null);
+    const sel =
+        adding !== null
+            ? w.steps.indexOf(ownerOf(w.steps, adding - 1))
+            : s.sel === undefined
+              ? "start"
+              : s.sel;
+    const pick = (v) => {
+        setAdding(null);
+        setDraft(null);
+        setSeen(null);
+        setAdded(null);
+        set({ sel: v });
+    };
     // Clicking the picked block again picks nothing: the panel shows How it
     // runs (call 1 B).
     const toggle = (v) => pick(sel === v ? null : v);
@@ -1895,22 +2103,30 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
     const empty = !w.steps.some((x) => !x.pending);
     const end = w.steps.length;
     const insert = (i, k) => {
+        if (k === "check") {
+            pick(w.steps.indexOf(ownerOf(w.steps, i - 1)));
+            setAdding(i);
+            return;
+        }
         const item =
             k === "bot"
                 ? { k: "bot", name: "New step", pending: true }
-                : k === "check"
-                  ? {
-                        k: "check",
-                        name: "New check",
-                        back:
-                            (ownerOf([...w.steps.slice(0, i)], i - 1) || {})
-                                .name || "the bot before it",
-                        // 95: a new check starts on Pick a check.
-                        kind: "lib",
-                    }
-                  : { k: "stop", name: "You approve" };
+                : { k: "stop", name: "You approve" };
         patch({ steps: [...w.steps.slice(0, i), item, ...w.steps.slice(i)] });
         pick(i);
+    };
+    const addCheck = (name) => {
+        const bot = ownerOf(w.steps, adding - 1);
+        const at = adding;
+        patch({
+            steps: [
+                ...w.steps.slice(0, at),
+                { k: "check", name, back: bot.name, kind: "lib" },
+                ...w.steps.slice(at),
+            ],
+        });
+        pick(w.steps.indexOf(bot));
+        setAdded(at);
     };
     const remove = () => {
         if (typeof sel !== "number") return;
@@ -1974,15 +2190,24 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
     const mine =
         cur && cur.k === "bot" && !cur.pending ? checksAt(w.steps, sel) : [];
     const owner = cur && cur.k !== "bot" ? ownerOf(w.steps, sel) : null;
+    const moves = {
+        canUp: canMove(-1),
+        canDown: canMove(1),
+        onUp: () => move(-1),
+        onDown: () => move(1),
+        onRemove: remove,
+    };
     const footer = (
-        <StepFooter
-            canUp={canMove(-1)}
-            canDown={canMove(1)}
-            onUp={() => move(-1)}
-            onDown={() => move(1)}
-            onRemove={remove}
-            what={cur && cur.k !== "bot" ? cur.k : "step"}
-        />
+        <StepFooter {...moves} what={cur && cur.k !== "bot" ? cur.k : "step"} />
+    );
+    const newFor = adding !== null ? w.steps[sel] : null;
+    const goBack = (label, onClick) => (
+        <div>
+            <Button3 size="sm" ariaLabel={`Back to ${label}`} onClick={onClick}>
+                <Icon icon="arrow-left" />
+                {label}
+            </Button3>
+        </div>
     );
     const disabledWhy = empty ? "Add a step first" : undefined;
     return (
@@ -2228,140 +2453,161 @@ export function WorkflowScreen({ s, set, go, call1 = "A", call3 = "A" }) {
                         style={{
                             flex: "1 1 0",
                             minWidth: 0,
+                            minHeight: 0,
                             borderLeft: "1px solid var(--hairline)",
-                            overflow: "auto",
+                            overflow: "hidden",
+                            padding: "16px 24px",
                         }}
                     >
-                        <div
-                            style={{
-                                position: "sticky",
-                                top: 0,
-                                padding: "16px 24px",
-                            }}
-                        >
-                            <Panel2
-                                height=""
-                                scrollable={false}
-                                defaultPadding="p-4"
+                        {/* Always the full height; it scrolls when what's
+                                in it is taller (John, 2026-12-23). */}
+                        <Panel2 height="h-full" scrollable defaultPadding="p-4">
+                            <div
+                                style={{
+                                    ...col({ gap: 12 }),
+                                    flex: "1 0 auto",
+                                }}
                             >
-                                <div style={col({ gap: 12 })}>
-                                    {sel === null ? <HowItRuns /> : null}
-                                    {sel === "start" ? (
-                                        <StartsWhen
-                                            w={w}
-                                            set={patch}
-                                            call1={call1}
+                                {newFor && draft ? (
+                                    <>
+                                        {goBack("All checks", () => {
+                                            setSeen(draft.name);
+                                            setDraft(null);
+                                        })}
+                                        <CheckPage
+                                            key={draft.name}
+                                            check={draft}
+                                            place={`${newFor.name} · new check`}
+                                            back={newFor.name}
+                                            onAdd={addCheck}
+                                            onCancel={() => pick(sel)}
                                         />
-                                    ) : null}
-                                    {sel === "end" ? (
-                                        <EndDetail w={w} call3={call3} />
-                                    ) : null}
-                                    {cur && cur.k === "bot" && cur.pending ? (
-                                        <NewBotStep
-                                            place={placeOf(w.steps, sel)}
-                                            footer={footer}
-                                            team={s.dash}
-                                            onMake={() =>
-                                                go({
-                                                    create: {
-                                                        making: "bot",
-                                                        from: "step",
-                                                        step: sel,
-                                                        no: botNo(w.steps, sel),
-                                                    },
-                                                })
-                                            }
-                                            onFind={() => setFinding(true)}
-                                            onPick={pickBot}
-                                        />
-                                    ) : null}
-                                    {cur && cur.k === "bot" && !cur.pending ? (
-                                        <BotDetail
-                                            key={sel}
-                                            teamBots={
-                                                s.dash === "Code Factory"
-                                                    ? CODE_TEAM.slice(1).map(
-                                                          (b) => b.name
-                                                      )
-                                                    : []
-                                            }
-                                            step={cur}
-                                            place={placeOf(w.steps, sel)}
-                                            footer={footer}
-                                            onEditBot={() =>
-                                                go({ bot: cur.name })
-                                            }
-                                            checks={
-                                                <BotChecks
-                                                    name={cur.name}
-                                                    checks={mine}
-                                                    onPick={pick}
-                                                    onMove={moveCheck}
-                                                    onAdd={(k) =>
-                                                        insert(
-                                                            sel +
-                                                                1 +
-                                                                mine.length,
-                                                            k
-                                                        )
-                                                    }
-                                                />
-                                            }
-                                        />
-                                    ) : null}
-                                    {owner ? (
-                                        <div>
-                                            <Button3
-                                                size="sm"
-                                                ariaLabel={`Back to ${owner.name}`}
-                                                onClick={() =>
-                                                    pick(w.steps.indexOf(owner))
-                                                }
-                                            >
-                                                <Icon icon="arrow-left" />
-                                                {owner.name}
-                                            </Button3>
-                                        </div>
-                                    ) : null}
-                                    {cur && cur.k === "check" ? (
-                                        <CheckDetail
-                                            key={sel}
-                                            step={cur}
-                                            place={placeOf(w.steps, sel)}
-                                            footer={footer}
-                                            landed={
-                                                sel === s.newCheckAt
-                                                    ? s.checkLanded
-                                                    : null
-                                            }
+                                    </>
+                                ) : null}
+                                {newFor && !draft ? (
+                                    <>
+                                        {goBack(newFor.name, () => pick(sel))}
+                                        <AddCheckPanel
+                                            owner={newFor.name}
+                                            seen={seen}
+                                            onPick={setDraft}
+                                            onCancel={() => pick(sel)}
+                                            onAdd={addCheck}
                                             onMake={() =>
                                                 go({
                                                     create: {
                                                         making: "check",
                                                         from: "step",
-                                                        step: sel,
-                                                        owner: (
-                                                            ownerOf(
-                                                                w.steps,
-                                                                sel
-                                                            ) || {}
-                                                        ).name,
+                                                        step: adding,
+                                                        owner: newFor.name,
                                                     },
                                                 })
                                             }
                                         />
-                                    ) : null}
-                                    {cur && cur.k === "stop" ? (
-                                        <StopDetail
-                                            key={sel}
-                                            step={cur}
-                                            place={placeOf(w.steps, sel)}
-                                            footer={footer}
-                                        />
-                                    ) : null}
-                                </div>
-                            </Panel2>
-                        </div>
+                                    </>
+                                ) : null}
+                                {sel === null ? <HowItRuns /> : null}
+                                {sel === "start" ? (
+                                    <StartsWhen
+                                        w={w}
+                                        set={patch}
+                                        call1={call1}
+                                    />
+                                ) : null}
+                                {sel === "end" ? (
+                                    <EndDetail w={w} call3={call3} />
+                                ) : null}
+                                {cur && cur.k === "bot" && cur.pending ? (
+                                    <NewBotStep
+                                        place={placeOf(w.steps, sel)}
+                                        footer={footer}
+                                        team={s.dash}
+                                        onMake={() =>
+                                            go({
+                                                create: {
+                                                    making: "bot",
+                                                    from: "step",
+                                                    step: sel,
+                                                    no: botNo(w.steps, sel),
+                                                },
+                                            })
+                                        }
+                                        onFind={() => setFinding(true)}
+                                        onPick={pickBot}
+                                    />
+                                ) : null}
+                                {!newFor &&
+                                cur &&
+                                cur.k === "bot" &&
+                                !cur.pending ? (
+                                    <BotDetail
+                                        key={sel}
+                                        teamBots={
+                                            s.dash === "Code Factory"
+                                                ? CODE_TEAM.slice(1).map(
+                                                      (b) => b.name
+                                                  )
+                                                : []
+                                        }
+                                        step={cur}
+                                        place={placeOf(w.steps, sel)}
+                                        footer={footer}
+                                        onEditBot={() => go({ bot: cur.name })}
+                                        checks={
+                                            <BotChecks
+                                                name={cur.name}
+                                                checks={mine}
+                                                added={added}
+                                                onPick={pick}
+                                                onMove={moveCheck}
+                                                onRemove={(i) =>
+                                                    patch({
+                                                        steps: w.steps.filter(
+                                                            (x, j) => j !== i
+                                                        ),
+                                                    })
+                                                }
+                                                onAdd={(k) =>
+                                                    insert(
+                                                        sel + 1 + mine.length,
+                                                        k
+                                                    )
+                                                }
+                                            />
+                                        }
+                                    />
+                                ) : null}
+                                {owner
+                                    ? goBack(owner.name, () =>
+                                          pick(w.steps.indexOf(owner))
+                                      )
+                                    : null}
+                                {cur && cur.k === "check" ? (
+                                    <CheckPage
+                                        key={sel}
+                                        check={
+                                            CHECKS.find(
+                                                (x) => x.name === cur.name
+                                            ) || {
+                                                ...MADE_CHECK,
+                                                name: cur.name,
+                                            }
+                                        }
+                                        place={placeOf(w.steps, sel)}
+                                        back={cur.back}
+                                        footer={moves}
+                                    />
+                                ) : null}
+                                {cur && cur.k === "stop" ? (
+                                    <StopDetail
+                                        key={sel}
+                                        step={cur}
+                                        place={placeOf(w.steps, sel)}
+                                        footer={footer}
+                                    />
+                                ) : null}
+                            </div>
+                        </Panel2>
                     </aside>
                 </div>
                 {s.setup ? (

@@ -809,8 +809,10 @@
 [data-design="aurora"] .dr-list-row-title {
     color: var(--text) !important;
 }
+/* The line under a title is quieter than the title, so the two are easy to
+   tell apart (John, 2026-12-24); .dr-role-muted and captions match it. */
 [data-design="aurora"] .dr-list-row-meta {
-    color: var(--text-2) !important;
+    color: var(--text-3) !important;
 }
 [data-design="aurora"] .dr-list-row-icon {
     color: var(--text-3) !important;
@@ -835,14 +837,20 @@
 [data-design="aurora"] .dr-list-row-chevron:hover {
     background: var(--raised) !important;
 }
-/* Open details sit edge to edge under the row in an accent-tinted band
-   (the mockups' `.skd`): the accent mixed into the page surface, with an
-   accent hairline above and below. */
+/* Open details sit in an accent-tinted box under the row, clear of the
+   list's sides (John, 2026-12-24). A flush row has no side padding of its
+   own, so neither does its box. */
 [data-design="aurora"] .dr-list-row-details {
     color: var(--text-2) !important;
     background: color-mix(in srgb, var(--accent) 10%, var(--bg)) !important;
-    border-color: color-mix(in srgb, var(--accent) 45%, var(--bg)) !important;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--bg)) !important;
     border-radius: var(--r-sm) !important;
+    flex-basis: calc(100% - 24px) !important;
+    margin: 0 12px 10px !important;
+}
+[data-design="aurora"] .dr-list-row[data-flush="true"] .dr-list-row-details {
+    flex-basis: 100% !important;
+    margin: 0 0 10px !important;
 }
 /* A row's hover tint stops at the row line once its details are open. */
 [data-design="aurora"]
@@ -1066,7 +1074,9 @@
     color: var(--text-2) !important;
 }
 [data-design="aurora"] .dr-caption-text {
-    color: var(--text-3);
+    /* !important as .dr-paragraph's: the theme's own shade won over it. Only
+       emitted when the caller gave no colour. */
+    color: var(--text-3) !important;
 }
 
 /* Tabs (Tabs, Tabs2, Tabs3): the wrapper adds no fill of its own (it sits on
@@ -1123,7 +1133,7 @@
     color: var(--text) !important;
 }
 [data-design="aurora"] .dr-role-muted {
-    color: var(--text-2) !important;
+    color: var(--text-3) !important;
 }
 [data-design="aurora"] .dr-role-faint {
     color: var(--text-3) !important;
