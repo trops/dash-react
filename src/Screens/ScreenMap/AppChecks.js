@@ -125,7 +125,7 @@ export const CHECKS = [
         inputs: [
             ["labels", "The labels a ticket may have", "bug, feature, chore"],
         ],
-        used: [["Code Factory", "Fix DASH bugs", "step 2, after Triage"]],
+        used: [["Code Factory", "Fix DASH bugs", "checks Triage"]],
         made: "You described it in Create on Dec 9.",
     }),
     yours({
@@ -134,7 +134,7 @@ export const CHECKS = [
         what: "The repo's lint finds no problems in the change.",
         runs: ["npm run lint"],
         cost: "No AI cost · ~1 min",
-        used: [["Code Factory", "Fix DASH bugs", "step 6, after Coder"]],
+        used: [["Code Factory", "Fix DASH bugs", "checks Coder"]],
         made: "You wrote it on a bot's Checks on Nov 27.",
     }),
     yours({
@@ -148,7 +148,7 @@ export const CHECKS = [
         inputs: [
             ["bot", "Which bot judges", "Reviewer (a step can pick another)"],
         ],
-        used: [["Code Factory", "Fix DASH bugs", "step 8, after Reviewer"]],
+        used: [["Code Factory", "Fix DASH bugs", "checks Reviewer"]],
         made: "You set it on a bot's Checks on Nov 30.",
     }),
     yours({
@@ -1438,7 +1438,7 @@ function ForPill({ text }) {
 
 const forText = (s, c) =>
     c.from === "step"
-        ? `${s.dash} — Fix DASH bugs, step ${(c.step || 0) + 1}`
+        ? `${s.dash} — Fix DASH bugs, ${c.owner}'s checks`
         : c.change
           ? `changing "${c.change}"`
           : null;
@@ -1467,7 +1467,7 @@ function CheckDescribe({ s, c, set, draft, setDraft, ui, onBack, finish }) {
                             </span>
                             <span className={`text-sm ${t.text}`}>
                                 {c.from === "step"
-                                    ? `It's on step ${(c.step || 0) + 1} of Fix DASH bugs, and in Settings › Workflow checks for any other workflow.`
+                                    ? `It's in ${c.owner}'s checks on Fix DASH bugs, and in Settings › Workflow checks for any other workflow.`
                                     : "It's in Settings › Workflow checks. Pick it on any workflow's check step."}
                             </span>
                         </div>

@@ -247,6 +247,35 @@ export const WorkflowHowItRuns = story(
     "Call 1 B with nothing picked in the line (click the picked block again): 57 How it runs. Stop and ask me before Starting the work and Merging, then Budget… (the workflow's budget). No standard format row: always on (John 2026-12-16)."
 );
 
+// Approved by John, 2026-12-23 (mark 99): a bot's checks are in its step.
+
+const IN_STEP =
+    "99 (John, 2026-12-23) John's Code Factory: 8 bots, 17 checks and a stop. The line is its bots; each says how many checks it has, and Your OK when a job waits there. Clicking a bot shows its checks and stops in its panel, under Number of tries, in the order they run: drag or up and down, what each costs, where a failed one goes. Clicking one opens its settings there, with a way back to the bot. Only bots are numbered.";
+
+export const WorkflowBotWithChecks = story(
+    { screen: "workflow", longFlow: true, sel: 2 },
+    { call1: "B" },
+    IN_STEP
+);
+
+export const WorkflowManyChecks = story(
+    { screen: "workflow", longFlow: true },
+    { call1: "B" },
+    IN_STEP
+);
+
+export const WorkflowCheckPicked = story(
+    { screen: "workflow", longFlow: true, sel: 13 },
+    { call1: "B" },
+    IN_STEP
+);
+
+export const WorkflowManyChecksDryRun = story(
+    { screen: "workflow", longFlow: true, dryRun: true },
+    { call1: "B" },
+    "99 Dry run lists every step as before, so each check can be left out; only bots are numbered, as on the line, and checks and stops sit under their bot."
+);
+
 // ---- The simple task: a new dashboard's first workflow ---------------------------
 
 export const EmptyWorkflow = story(
@@ -303,7 +332,7 @@ export const CreateBot = story(
     {
         screen: "workflow",
         sel: 2,
-        create: { making: "bot", from: "step", step: 2 },
+        create: { making: "bot", from: "step", step: 2, no: 2 },
     },
     {},
     "66 A Workflow step's + Make a new bot opens the window on Making: a bot — for the Code Factory dashboard, and the bot's ways: Ask AI, a bot from the registry, a copy, a blank bot (the New bot form), a bot file. As today once open; Ask AI is this window's conversation, its results in Outputs."
@@ -331,7 +360,7 @@ export const CreateBlankBot = story(
     {
         screen: "workflow",
         sel: 2,
-        create: { making: "bot", from: "step", step: 2, way: "blank" },
+        create: { making: "bot", from: "step", step: 2, no: 2, way: "blank" },
     },
     {},
     "A blank bot, inside Create: the whole New bot form (Name and SOUL.md with Start from, Skills, Tools and permissions, Commands, Model; Show results on the dashboard, Test, Close, Create bot), with Create's title (Making a bot, where it goes beside it) and ← Back. 70 no Let <lead> walk me through it. Create bot ends on the made screen; Done closes Create."
@@ -359,7 +388,7 @@ export const CreateBotAskAi = story(
     {
         screen: "workflow",
         sel: 2,
-        create: { making: "bot", from: "step", step: 2, way: "ai" },
+        create: { making: "bot", from: "step", step: 2, no: 2, way: "ai" },
     },
     {},
     "Ask AI, as today: What should the bot do?, where it goes, starters and the box, in this window; Outputs on the right fills as the team plans and builds it. Nothing here is new."
@@ -373,6 +402,7 @@ export const CreateBotAskAiStarted = story(
             making: "bot",
             from: "step",
             step: 2,
+            no: 2,
             way: "ai",
             asked: [
                 "Watch CI on dash-core and open a fix job when a build goes red.",
@@ -661,10 +691,10 @@ export const WorkflowNewCheckMake = story(
         screen: "workflow",
         sel: 3,
         newCheckAt: 3,
-        create: { making: "check", from: "step", step: 3 },
+        create: { making: "check", from: "step", step: 3, owner: "Planner" },
     },
     {},
-    "96 The step's + New check opens Create over the workflow on the check's ways (98), For: Code Factory — Fix DASH bugs, step 4: Describe it, Run a command, A bot's verdict, Write it yourself, the registry or a copy. Whichever way, Save check puts it on the step."
+    "96 The step's + New check opens Create over the workflow on the check's ways (98), For: Code Factory — Fix DASH bugs, Planner's checks: Describe it, Run a command, A bot's verdict, Write it yourself, the registry or a copy. Whichever way, Save check puts it in that bot's checks."
 );
 
 export const WorkflowNewCheckLanded = story(
@@ -675,7 +705,7 @@ export const WorkflowNewCheckLanded = story(
         checkLanded: "Plan lists files and their tests",
     },
     { call1: "B" },
-    "96 After Save check and Done (any way): the new check is on step 4, picked in Pick a check under Your checks (Just made), with its inputs. It's in Settings › Workflow checks too."
+    "96 After Save check and Done (any way): the new check is in Planner's checks, picked in Pick a check under Your checks (Just made), with its inputs. It's in Settings › Workflow checks too."
 );
 
 // ---- One bot on many teams (John, 2026-12-11) ------------------------------------

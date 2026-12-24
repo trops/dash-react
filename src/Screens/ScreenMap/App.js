@@ -34,6 +34,8 @@ const START = {
     // Just downloaded from the registry: the team can't take work yet
     // (Jira, Slack and GitHub not connected, no Work folder).
     setupFails: false,
+    // Mark 99: the long workflow.
+    longFlow: false,
     // The Workflow's Dry run window (mark 86, DASH-349).
     dryRun: false,
     sel: "start",

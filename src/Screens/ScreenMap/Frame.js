@@ -224,9 +224,9 @@ export const openBlocked = (team) =>
 export const CODE_TEAM = [
     { initials: "CL", name: "Code Factory lead", role: "Lead" },
     { initials: "Tr", name: "Triage", role: "Step 1" },
-    { initials: "Pl", name: "Planner", role: "Step 3" },
-    { initials: "Co", name: "Coder", role: "Step 5" },
-    { initials: "Re", name: "Reviewer", role: "Step 7" },
+    { initials: "Pl", name: "Planner", role: "Step 2" },
+    { initials: "Co", name: "Coder", role: "Step 3" },
+    { initials: "Re", name: "Reviewer", role: "Step 4" },
     { initials: "PR", name: "Plan Reviewer", role: "Not in the workflow" },
     { initials: "Te", name: "Tester", role: "Not in the workflow" },
 ];
