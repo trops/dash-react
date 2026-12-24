@@ -347,7 +347,10 @@ function Gap({ label, onAdd, kinds = Object.keys(KINDS) }) {
 function StepRow({ step, n, selected, onPick, checks = [] }) {
     const m = KINDS[step.k];
     const stops = checks.filter(({ st }) => st.k === "stop").length;
-    const many = checks.length - stops;
+    // A new check counts once one is picked: until then nothing is saved.
+    const many = checks.filter(
+        ({ st }) => st.k !== "stop" && !st.unpicked
+    ).length;
     return (
         <Block bar={m.bar} selected={selected}>
             <ListRow
@@ -1855,6 +1858,7 @@ const withNewCheck = (steps, s) =>
                       ? steps[s.newCheckAt - 1].name
                       : "the bot before it",
                   kind: "lib",
+                  unpicked: !s.checkLanded,
               },
               ...steps.slice(s.newCheckAt),
           ]
