@@ -152,6 +152,31 @@ describe("ChatComposer", () => {
         expect(onSend).not.toHaveBeenCalled();
     });
 
+    test("a leading button, and it sends without words when ready", () => {
+        const onSend = jest.fn();
+        const { rerender } = wrap(
+            <Composer
+                onSend={onSend}
+                leading={<button type="button">Add a picture</button>}
+            />
+        );
+        const add = screen.getByRole("button", { name: "Add a picture" });
+        const box = screen.getByRole("textbox");
+        expect(
+            add.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING
+        ).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
+        rerender(
+            <ThemeContext.Provider
+                value={{ currentTheme: {}, themeVariant: "dark" }}
+            >
+                <Composer onSend={onSend} ready />
+            </ThemeContext.Provider>
+        );
+        fireEvent.click(screen.getByRole("button", { name: "Send" }));
+        expect(onSend).toHaveBeenCalledWith("");
+    });
+
     test("busy shows Stop", () => {
         const onStop = jest.fn();
         wrap(<Composer initial="x" busy onStop={onStop} />);

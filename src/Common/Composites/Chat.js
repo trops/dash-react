@@ -308,7 +308,10 @@ export const ChatToolCall = ({
  *
  * Enter sends, Shift+Enter is a new line. `onKeyDown` runs first, so callers
  * can intercept keys (e.g. an @-mention menu) — calling `preventDefault()`
- * stops the send. `above` renders over the box (menus, recipient chips).
+ * stops the send. `above` renders over the box (menus, recipient chips),
+ * `leading` before the text area (a button that adds a picture).
+ *
+ * `ready` lets it send with no words: something else is going along.
  */
 export const ChatComposer = forwardRef(function ChatComposer(
     {
@@ -325,12 +328,15 @@ export const ChatComposer = forwardRef(function ChatComposer(
         rows = 2,
         onKeyDown = null,
         above = null,
+        leading = null,
+        ready = false,
         className = "",
     },
     ref
 ) {
     const t = useChatTokens();
-    const canSend = !disabled && !busy && String(value).trim() !== "";
+    const canSend =
+        !disabled && !busy && (ready || String(value).trim() !== "");
     const send = () => {
         if (canSend) onSend(value);
     };
@@ -340,6 +346,7 @@ export const ChatComposer = forwardRef(function ChatComposer(
         >
             {above}
             <div className="flex flex-row items-end gap-2">
+                {leading}
                 <textarea
                     ref={ref}
                     value={value}
