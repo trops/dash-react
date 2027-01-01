@@ -1,14 +1,28 @@
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useDashTokens } from "@dash/Hooks/useDashTokens";
 
 const WIDTH = 280;
 const GAP = 8;
+// The least room between the note and the window's edge.
+const EDGE = 8;
+
+/**
+ * Where the note's top goes: under the ⓘ, over it when it doesn't fit under,
+ * and when it fits neither way, as low as keeps all of it on screen.
+ */
+export function noteTop({ top, bottom }, height, windowHeight) {
+    const under = bottom + GAP;
+    if (under + height <= windowHeight - EDGE) return under;
+    const over = top - GAP - height;
+    return over >= EDGE ? over : Math.max(EDGE, windowHeight - height - EDGE);
+}
 
 /**
  * HelpTip — the ⓘ beside a setting's name (John, 2026-12-20): click it for
  * a short note on what the setting does; click away or press Escape to
- * close. The note is portaled and `fixed`, so a panel's overflow can't clip
+ * close. It opens under the ⓘ, or over it near the bottom of the window.
+ * The note is portaled and `fixed`, so a panel's overflow can't clip
  * it. Field draws one when given `help`.
  *
  * @param {object} props
@@ -25,14 +39,20 @@ export function HelpTip({ children, title = "", testId }) {
     const pop = useRef(null);
     const id = `dr-help-${useId().replace(/:/g, "")}`;
 
-    useEffect(() => {
+    // Before paint: the note is measured, then shown where it fits.
+    useLayoutEffect(() => {
         if (!open) return undefined;
         const place = () => {
             const r = btn.current && btn.current.getBoundingClientRect();
             if (!r) return;
             const vw = window.innerWidth || 1024;
-            const left = Math.max(8, Math.min(r.left - 12, vw - WIDTH - 8));
-            setPos({ top: r.bottom + GAP, left });
+            const left = Math.max(
+                EDGE,
+                Math.min(r.left - 12, vw - WIDTH - EDGE)
+            );
+            const height = pop.current ? pop.current.offsetHeight : 0;
+            const top = noteTop(r, height, window.innerHeight || 768);
+            setPos({ top, left });
         };
         place();
         const away = (e) => {
@@ -59,7 +79,7 @@ export function HelpTip({ children, title = "", testId }) {
     }, [open]);
 
     const note =
-        open && pos && typeof document !== "undefined"
+        open && typeof document !== "undefined"
             ? createPortal(
                   <div
                       ref={pop}
@@ -67,7 +87,12 @@ export function HelpTip({ children, title = "", testId }) {
                       role="note"
                       data-testid={testId ? `${testId}-note` : undefined}
                       className={`dr-help-note dr-modal-surface fixed z-[60] rounded-lg border px-3.5 py-3 text-sm leading-5 shadow-xl ${t.text}`}
-                      style={{ top: pos.top, left: pos.left, width: WIDTH }}
+                      style={{
+                          top: pos ? pos.top : 0,
+                          left: pos ? pos.left : 0,
+                          width: WIDTH,
+                          visibility: pos ? undefined : "hidden",
+                      }}
                   >
                       {title ? (
                           <div className="font-semibold mb-1">{title}</div>
